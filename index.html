@@ -347,7 +347,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
       <button id="startBtn" type="button">새로 시작</button>
       <button id="startCoop" type="button" class="ghost" hidden>친구 방 들어가기</button>
     </div>
-    <p class="note">v0.17 · 녹스바르를 쓰러뜨리면 나오는 반전 영상(그늘왕 모르벤), 1200칸 세상과 새 지역 모래언덕(모래우물마을), 더위와 추위(지역 전용 옷), 활과 대검, 탐험가의 지도와 미니맵(M), 보관 상자, 중반 보스는 아무 순서로(잡을수록 다음 보스가 세져), 후반 보스 강화, 불씨석 보상과 가게 값 조정 · v0.15 · 1.5배 넓은 세상, 마을 5곳과 주민 부탁, 망루·야영지, 마을 습격·등불 축제·떠돌이 상단, 후반 보스 마지막 단계 패턴, 같이하기에서 몬스터·보스 공유 · v0.14 · 새 지역 노을들판과 필드 보스, 밤에만 나오는 몬스터, 도전과제(J), 처음 목표 5단계 · v0.13 · 장비는 옮겨서 착용, 단서는 사당 4곳 + 성소 하나로 정리, 뜨거운 층 잿불 요새와 하늘 끝 별의 신전(수문장 보스), 음악 새로 · v0.12 · 맵 1.6배, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
+    <p class="note">v0.18 · 잿빛 하늘과 어두운 음악, 피난처 하나뿐인 멸망한 세계, v0.17 · 녹스바르를 쓰러뜨리면 나오는 반전 영상(그늘왕 모르벤), 1200칸 세상과 새 지역 모래언덕(모래우물마을), 더위와 추위(지역 전용 옷), 활과 대검, 탐험가의 지도와 미니맵(M), 보관 상자, 중반 보스는 아무 순서로(잡을수록 다음 보스가 세져), 후반 보스 강화, 불씨석 보상과 가게 값 조정 · v0.15 · 1.5배 넓은 세상, 마을 5곳과 주민 부탁, 망루·야영지, 마을 습격·등불 축제·떠돌이 상단, 후반 보스 마지막 단계 패턴, 같이하기에서 몬스터·보스 공유 · v0.14 · 새 지역 노을들판과 필드 보스, 밤에만 나오는 몬스터, 도전과제(J), 처음 목표 5단계 · v0.13 · 장비는 옮겨서 착용, 단서는 사당 4곳 + 성소 하나로 정리, 뜨거운 층 잿불 요새와 하늘 끝 별의 신전(수문장 보스), 음악 새로 · v0.12 · 맵 1.6배, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
   </div>
 </div>
 
@@ -6642,7 +6642,7 @@ function stepEarly(dt) {
   if (!started || prog.boar || (earlyT -= dt) > 0) return;
   earlyT = 1.5;
   const q = EARLY.find(e => !prog[e[0]]);
-  if (q && q[2]()) { prog[q[0]] = 1; saveDirty = true; sfx("chest"); toast("목표 완료! " + q[1].replace(/^\d\/5 · /, "")); goalKey = ""; updateGoal(); }
+  if (q && q[2]()) { prog[q[0]] = 1; saveDirty = true; sfx("chest"); toast("목표 완료! " + q[1].replace(/^\d\/\d · /, "")); goalKey = ""; updateGoal(); }
 }
 // 목표 카드: 첫 보스(멧수)까지만 길잡이, 그 뒤엔 단서로
 const GOAL_EARLY = GOALS.boar;
@@ -7697,7 +7697,8 @@ tileImg[LETTER] = makeTex(S, S, set => { for (let y = 4; y < 12; y++) for (let x
 tileImg[TMAP] = makeTex(S, S, set => { for (let y = 3; y < 13; y++) for (let x = 2; x < 14; x++) set(x, y, (x + y) % 5 === 0 ? "#c8a870" : "#e0c890"); for (const [x, y] of [[4, 5], [6, 7], [8, 6], [10, 9]]) set(x, y, "#6a4a2a"); set(10, 9, "#c8401a"); set(11, 10, "#c8401a"); set(9, 10, "#c8401a"); set(11, 8, "#c8401a"); });
 for (const t of [LETTER, TMAP]) iconURL[t] = tileImg[t].toDataURL();
 
-const VNAMES = { moss: "버들마을", field: "노을마을", wind: "바람골", frost: "서리마을", swamp: "늪가마을" };
+const VNAMES = { moss: "버들마을", field: "노을마을", wind: "바람골 피난처", frost: "서리벽 피난처", swamp: "늪가 피난처" };
+const REFUGE_NAMES = { wind: "바람골 피난처", frost: "서리벽 피난처", swamp: "늪가 피난처" };
 const FOLKNAMES = ["한별", "다온", "보름", "누리", "가람", "솔이", "도담", "하늬", "여울", "새벽", "바다", "이랑", "단비", "초롱", "모래", "윤슬", "미르", "아라", "해솔", "달래", "구름", "노을", "버들", "나래", "보미"];
 const ROLES = {
   elder:  { title: "촌장", hair: "#d8d8d8", shirt: "#7a3a4a", pants: "#3a2a2a", hat: "#4a2a3a", beard: true },
@@ -7720,8 +7721,9 @@ function addVillages(r) {
   const onTop = s => { let m = 1e9; for (let x = Math.max(0, s.x0); x <= Math.min(W - 1, s.x1); x++) m = Math.min(m, surface[x]); return s.y1 >= m - 8 && s.y0 <= m + 30; };
   const surf = structs.filter(onTop);
   const busy = (a, b) => surf.some(s => b > s.x0 - 8 && a < s.x1 + 8) || out.some(v => b > v.x0 - 20 && a < v.x1 + 20) || Math.abs((a + b) / 2 - spawnX) < 30;
-  const order = ["moss", "field", "desert", "wind", "frost", "swamp"];
+  const order = ["frost", "swamp", "wind"]; // v0.18: 살아남은 피난처는 후반 지역에 하나뿐
   for (const bk of order) {
+    if (out.length) break;
     const VW = W >= 900 ? 48 : 42;
     let best = null;
     for (let a = 12; a < W - VW - 12; a += 3) {
@@ -8168,7 +8170,7 @@ function endVRaid(v) {
 ACH.push(
   ["vil1", "이웃 돕기", "마을 주민의 부탁 하나 들어주기", () => (prog.vr || 0) >= 1, "마을"],
   ["vil5", "마을의 일꾼", "부탁 다섯 개 들어주기", () => (prog.vr || 0) >= 5, "마을"],
-  ["vilall", "길 위의 등불지기", "마을 다섯 곳을 모두 찾아가기", () => villages.length && villages.every(v => prog["vv_" + v.vid]), "마을"],
+  ["vilall", "길 위의 등불지기", "마지막 피난처 찾아가기", () => villages.length && villages.every(v => prog["vv_" + v.vid]), "마을"],
   ["vdef", "마을 지킴이", "마을 습격을 막아내기", () => (prog.vdef || 0) >= 1, "마을"],
 );
 { const _s = stepAch; stepAch = dt => { const v = nearVillage(0); if (v && !prog["vv_" + v.vid]) { prog["vv_" + v.vid] = 1; saveDirty = true; } _s(dt); }; }
@@ -8798,7 +8800,185 @@ function playNoxCut(done) {
   rb.addEventListener("click", () => { document.getElementById("ending").hidden = true; playNoxCut(() => { document.getElementById("ending").hidden = false; }); });
 }
 
-const LK12 = { playNoxCut, NOXCUT_LINES, get cutPause() { return cutPause; }, simStep: dt => { stepPlayer(dt); stepBosses(dt); stepMonsters(dt); player.hurtT -= dt; player.attackCd -= dt; }, bossBoxesX: b => bossBoxes(b), ACC_MAP, STORE, openStore, closeStore, get storeMap() { return storeMap; }, get explored() { return explored; }, paintMap, HIDE, canCraft, SAND, SANDSTONE, AMBERORE, CACTUS, AMBER, CFIBER, SNOWFUR, FUR_HELM, FUR_BODY, FUR_LEGS, SND_HELM, SND_BODY, SND_LEGS, D_CACTUS, D_WARM, ARROW, BOW_W, BOW_I, BOW_F, BOW_A, GS_I, GS_F, GS_A, TEMP, stepTemp, fireBow, biomeAt, get NEWDESERT() { return NEWDESERT; }, midCount, applyOrder, qValue, lockText,  startEventX: k => startEvent(k), computeLightX: () => computeLight(), villages: () => villages, folk: () => folk, folkQuest, questOf, acceptQuest, finishQuest, openFolk, VR, startVRaid, LETTER, TMAP, addVillages,  damageBossX: (b, d, s) => damageBoss(b, d, s), hitMonsterX: (m, d) => hitMonster(m, d), PAT, CO, coApply, coPres, coMsg, coGuestStep, withPlayerAt, bossPhase, crossBeam, pillarAt, get bosses() { return bosses; }, get shots() { return shots; }, spawnBoss: k => spawnBoss(k), stepBossesX: dt => stepBosses(dt), stepMonstersX: dt => stepMonsters(dt), stepNetX: () => stepNet(), BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
+// =====================================================================
+// v0.18: 멸망한 세계 분위기 — 목표 카드 정리, 피난처 하나, 숨어 사는 생존자, 어두운 음악
+// =====================================================================
+// ---- 처음 길잡이에서 집 짓기 빼기 (1/4 ~ 4/4) ----
+{
+  const hi = EARLY.findIndex(e => e[0] === "q_house");
+  if (hi >= 0) EARLY.splice(hi, 1);
+  EARLY.forEach((e, i) => { e[1] = e[1].replace(/^\d\/\d · /, (i + 1) + "/" + EARLY.length + " · "); });
+}
+// ---- 멧수를 잡은 뒤엔 목표 카드를 숨겨. 그다음은 스스로 찾아가기 ----
+{
+  const _ug = updateGoal;
+  updateGoal = () => { _ug(); if (prog.boar) goalEl.textContent = ""; };
+  const _kb = killBoss;
+  killBoss = b => {
+    const first = b.kind === "boar" && !b.hidden && !prog.boar;
+    _kb(b);
+    if (first) setTimeout(() => toast("이제부턴 길잡이 없이 가. 길이 막히면 늙은 등불지기나 사당 지하 비석을 찾아봐"), 2600);
+    updateGoal();
+  };
+}
+// ---- 생존자들: 해진 옷, 낮엔 조심스럽게 조금만, 밤엔 불빛 곁에서 꼼짝 안 해 ----
+function wornColor(h) {
+  if (typeof h !== "string" || h[0] !== "#" || h.length !== 7) return h;
+  const c = hx(h), g = (c[0] + c[1] + c[2]) / 3;
+  return "#" + c.map(v => Math.round((v * 0.55 + g * 0.45) * 0.8)).map(v => v.toString(16).padStart(2, "0")).join("");
+}
+for (const k of Object.keys(NPCS)) { const N = NPCS[k]; for (const p of ["shirt", "pants", "hat"]) if (N[p]) N[p] = wornColor(N[p]); }
+{
+  const _sf = stepFolk;
+  stepFolk = dt => {
+    const night = isNightNow();
+    for (const f of folk) {
+      if (f.walk > 0 && f.walk - dt > 0) continue;
+      // 새로 걸음을 정할 때: 밤에는 멈춤, 낮에도 대부분 제자리
+      f.walk = 3 + Math.random() * 5;
+      f.dir = night || Math.random() < 0.75 ? 0 : Math.random() < 0.5 ? -1 : 1;
+      f.walk += dt; // 원래 함수가 이번 프레임에 다시 정하지 않게
+    }
+    _sf(dt);
+    for (const f of folk) if (f.dir) f.vx *= 0.55; // 느릿느릿 (다음 프레임 위치엔 이미 반영된 뒤라 살짝만)
+  };
+  const _sn = stepNpcs;
+  stepNpcs = dt => {
+    const night = isNightNow();
+    for (const n of npcs) if (n.walk <= dt) { n.walk = 3 + Math.random() * 4; n.dir = night || Math.random() < 0.6 ? 0 : (n.home ? Math.sign(n.home.x - n.x) || (Math.random() < 0.5 ? -1 : 1) : 0); }
+    _sn(dt);
+    for (const n of npcs) if (n.home && Math.abs(n.x - n.home.x) > 2.5) n.dir = Math.sign(n.home.x - n.x);
+  };
+}
+// 이사 알림도 생존자답게
+{
+  const _t = toast;
+  toast = (m, ...a) => _t(typeof m === "string" ? m.replace(/^(.+)이\(가\) 집에 이사 왔어! 우클릭으로 말 걸기$/, "살아남은 $1이(가) 네 등불을 보고 집에 숨어들었어. 우클릭으로 말 걸기") : m, ...a);
+}
+// 예전 월드: 마을 건물은 남기되 사람은 피난처 한 곳에만
+{
+  const _lw = loadWorld;
+  loadWorld = d => {
+    _lw(d);
+    if (villages.length > 1) {
+      const pick = ["frost", "swamp", "wind"].map(bk => villages.find(v => v.bk === bk)).find(Boolean) || villages[villages.length - 1];
+      villages = [pick]; folkFromVillages();
+    }
+    if (villages[0] && REFUGE_NAMES[villages[0].bk]) villages[0].name = REFUGE_NAMES[villages[0].bk];
+    for (const f of folk) f.vname = villages[0] ? villages[0].name : f.vname;
+  };
+}
+// ---- 음악: 예전 잔잔한 낮 곡은 오프닝의 옛 시절에만. 평소엔 어둡고 긴장되게 ----
+TRACKS.calm = TRACKS.day;
+TRACKS.day = { bpm: 92, bars: 16, gain: 1.35,
+  // D 단조, 반음 위(Eb)를 섞어 불안하게
+  prog: [[50, "min"], [50, "min"], [46, "maj"], [51, "maj"], [50, "min"], [48, "maj"], [46, "maj"], [45, "maj"]],
+  mel: [[M(0, 74, 1.5), M(1.5, 75, .5), M(2, 74, 2)], [M(0, 72, 1), M(1, 70, 1), M(2, 69, 2)], [M(0, 70, 1), M(1, 74, 1), M(2, 77, 1.5), M(3.5, 75, .5)], [M(0, 74, 3), M(3, 75, 1)],
+    [M(0, 77, 1), M(1, 75, .5), M(1.5, 74, .5), M(2, 72, 2)], [M(0, 72, 1), M(1, 67, 1), M(2, 69, 2)], [M(0, 70, 1.5), M(1.5, 69, .5), M(2, 67, 1), M(3, 65, 1)], [M(0, 64, 1), M(1, 61, 1), M(2, 62, 2)]],
+  bar(o, i, t, bd) {
+    const [r, ty] = this.prog[i % 8], c = chord(r, ty);
+    // 낮게 꿈틀대는 8분음 저음 (심장 박동처럼 흔들림)
+    for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r - 12 + (k === 3 || k === 7 ? 1 : 0) * (i % 4 === 3 ? 1 : 0), 0.38, bd, k % 2 ? 0.55 : 0.85, o);
+    drum(o, t, "ltom", 0.75); drum(o, t + 0.5 * bd, "ltom", 0.45); drum(o, t + 2 * bd, "ltom", 0.6);
+    if (i >= 4) { drum(o, t + 3 * bd, "tom", 0.35); for (let k = 0; k < 4; k++) drum(o, t + (k + 0.5) * bd, "hat", 0.35); }
+    if (i % 2 === 0) c.forEach(m => play("pad", t, m, 7.8, bd, 0.65, o));
+    play("pluck", t + 1 * bd, c[2] + 12, 0.4, bd, 0.5, o); play("pluck", t + 2.5 * bd, c[1] + 12, 0.4, bd, 0.45, o);
+    if (i >= 8) for (const [b, m, d] of this.mel[i % 8]) play("lead", t + b * bd, m - 12, d * 0.9, bd, 0.55, o);
+    else if (i % 4 === 2) play("bell", t + 3 * bd, r + 25, 1, bd, 0.4, o); // 반음 어긋난 종
+  } };
+TRACKS.night = { bpm: 70, bars: 16, gain: 1.6,
+  prog: [[45, "min"], [46, "maj"], [45, "min"], [41, "maj"], [45, "min"], [46, "maj"], [43, "min"], [44, "maj"]],
+  mel: [[M(0, 76, 2), M(2, 77, 2)], [M(0, 76, 1), M(1, 74, 1), M(2, 72, 2)], [M(0, 69, 3), M(3, 70, 1)], [M(0, 69, 4)]],
+  bar(o, i, t, bd) {
+    const [r, ty] = this.prog[i % 8], c = chord(r, ty);
+    play("pad", t, r - 12, 3.9, bd, 1.3, o); c.forEach(m => play("choir", t, m + 12, 3.9, bd, 0.5, o));
+    // 쿵-쿵 심장 소리
+    drum(o, t, "kick", 0.8); drum(o, t + 0.35 * bd, "kick", 0.5); drum(o, t + 2 * bd, "kick", 0.7); drum(o, t + 2.35 * bd, "kick", 0.45);
+    for (let k = 0; k < 4; k++) play("pluck", t + k * bd, (k % 2 ? c[0] : c[0] + 1) + 24, 0.3, bd, 0.32, o); // 반음 떨림
+    if (i >= 4 && i % 2) for (const [b, m, d] of this.mel[(i >> 1) % 4]) play("bell", t + b * bd, m - 12, d, bd, 0.7, o);
+    if (i % 4 === 3) { play("brass", t + 2 * bd, r, 1.8, bd, 0.6, o); drum(o, t + 3.5 * bd, "tom", 0.5); }
+  } };
+TRACKS.cave = { bpm: 66, bars: 8, gain: 1.9,
+  prog: [[50, "min"], [51, "maj"], [50, "min"], [48, "min"]],
+  bar(o, i, t, bd) {
+    const [r, ty] = this.prog[i % 4], c = chord(r, ty);
+    play("pad", t, r - 12, 3.9, bd, 1.3, o); play("pad", t, c[1], 3.9, bd, 0.5, o);
+    drum(o, t, "ltom", 0.55); drum(o, t + 2.5 * bd, "ltom", 0.4);
+    const pent = [0, 1, 5, 7, 8].map(x => r + 12 + x);
+    [[0, 0], [1.5, 1], [2.5, 3], [3.25, 4]].forEach(([b, k], n) => { if ((i + n) % 3 !== 2) play("pluck", t + b * bd, pent[(k + i) % 5], 1, bd, 0.5, o); });
+    if (i % 2) play("bell", t + 3.5 * bd, pent[(i * 3) % 5] + 12, 1, bd, 0.45, o);
+  } };
+{ // 오프닝의 옛 시절, 녹스바르 처치 뒤 아침은 잔잔한 곡
+  const _wt = wantTrack;
+  wantTrack = () => { const w = _wt(); return w === "day" && (OP.on || !started) ? "calm" : w; };
+}
+// ---- 배경: 해가 삼켜진 세상은 잿빛. 녹스바르를 쓰러뜨리면 원래 하늘이 돌아와 ----
+const SKY_OLD = { day: SKY.day.slice(), dusk: SKY.dusk.slice(), night: SKY.night.slice() };
+const SKY_ASH = {
+  day:   ["#23212c", "#403a44", "#6c5d5a", "#9c7a5c"],
+  dusk:  ["#160f1c", "#3a2234", "#7a3a34", "#b0582e"],
+  night: ["#020306", "#07081a", "#100f24", "#1e1424"],
+};
+for (const cl of clouds) { // 잿빛 구름 한 벌 더
+  const a = cl.art; a.dayOld = a.day; a.duskOld = a.dusk;
+  const tint = (img, col) => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c; };
+  a.dayAsh = tint(a.dayOld, "rgba(62,54,58,0.62)"); a.duskAsh = tint(a.duskOld, "rgba(70,30,34,0.5)");
+}
+const ASHFALL = Array.from({ length: 70 }, (_, i) => ({ x: hash2(i, 41), y: hash2(i, 42), s: 0.4 + hash2(i, 43) * 0.8, w: hash2(i, 44) * 6 }));
+{
+  const _bg = drawBackgroundOver;
+  drawBackgroundOver = (w, h) => {
+    const ashen = !prog.nox, P = ashen ? SKY_ASH : SKY_OLD;
+    for (const k of ["day", "dusk", "night"]) for (let i = 0; i < 4; i++) SKY[k][i] = P[k][i];
+    for (const cl of clouds) { cl.art.day = ashen ? cl.art.dayAsh : cl.art.dayOld; cl.art.dusk = ashen ? cl.art.duskAsh : cl.art.duskOld; }
+    _bg(w, h);
+    if (!ashen) return;
+    // 먼지 낀 아지랑이: 아래쪽이 탁한 갈색으로 흐려져
+    const hz = ctx.createLinearGradient(0, h * 0.35, 0, h);
+    hz.addColorStop(0, "rgba(60,48,46,0)"); hz.addColorStop(1, "rgba(52,40,38,0.38)");
+    ctx.fillStyle = hz; ctx.fillRect(0, h * 0.35, w, h * 0.65);
+    // 하늘에서 천천히 내리는 재
+    const nf = 1 - Math.max(0, Math.min(1, (skyF - 0.08) / 0.92));
+    ctx.fillStyle = nf > 0.5 ? "rgba(150,140,150,0.45)" : "rgba(190,176,168,0.55)";
+    for (const p of ASHFALL) {
+      const y = ((p.y * h + time * 14 * p.s) % h + h) % h, x = ((p.x * w - time * 9 * p.s + Math.sin(time * 0.7 + p.w) * 12 - cam.x * TS * 0.05) % w + w) % w;
+      const sz = PX * (p.s > 0.9 ? 2 : 1);
+      ctx.fillRect(Math.round(x / PX) * PX, Math.round(y / PX) * PX, sz, sz);
+    }
+  };
+  const _fm = fxMood;
+  fxMood = () => {
+    _fm();
+    if (prog.nox || dim === "abyss") return;
+    const T = FX.tgt;
+    T.sat *= 0.74; T.tint = [T.tint[0] * 0.98, T.tint[1] * 0.93, T.tint[2] * 0.9]; T.bloom *= 0.85;
+  };
+}
+
+// 곡을 소리 파일로 미리 뽑아보기 (시험용)
+async function renderTrack(name, secs) {
+  const sr = 44100, oc = new OfflineAudioContext(2, sr * secs, sr), save = { ...AU };
+  try {
+    AU.ctx = oc; AU.master = oc.createGain();
+    const comp = oc.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; AU.master.connect(comp); comp.connect(oc.destination);
+    AU.music = oc.createGain(); AU.music.gain.value = 0.5 * 0.55; AU.music.connect(AU.master);
+    const len = sr * 2.6, ir = oc.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    AU.verb = oc.createConvolver(); AU.verb.buffer = ir; const vg = oc.createGain(); vg.gain.value = 0.55; AU.verb.connect(vg); vg.connect(AU.music);
+    const nb = oc.createBuffer(1, sr, sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; AU.noise = nb;
+    const T = TRACKS[name], bd = 60 / T.bpm, g = oc.createGain(); g.gain.value = T.gain || 1; g.connect(AU.music);
+    for (let b = 0, t = 0.1; t < secs - 0.5; b++, t += bd * 4) T.bar(g, b % T.bars, t, bd);
+    const buf = await oc.startRendering();
+    const L = buf.getChannelData(0), R = buf.getChannelData(1), n = L.length, out = new DataView(new ArrayBuffer(44 + n * 4));
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, "RIFF"); out.setUint32(4, 36 + n * 4, true); ws(8, "WAVEfmt "); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 2, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 4, true); out.setUint16(32, 4, true); out.setUint16(34, 16, true); ws(36, "data"); out.setUint32(40, n * 4, true);
+    for (let i = 0; i < n; i++) { out.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i])) * 32767, true); out.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[i])) * 32767, true); }
+    let s = ""; const u8 = new Uint8Array(out.buffer); for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+    return btoa(s);
+  } finally { Object.assign(AU, save); }
+}
+
+const LK12 = { renderTrack, EARLY, wornColor, SKY, SKY_ASH, get villagesX() { return villages; }, get folkX() { return folk; }, playNoxCut, NOXCUT_LINES, get cutPause() { return cutPause; }, simStep: dt => { stepPlayer(dt); stepBosses(dt); stepMonsters(dt); player.hurtT -= dt; player.attackCd -= dt; }, bossBoxesX: b => bossBoxes(b), ACC_MAP, STORE, openStore, closeStore, get storeMap() { return storeMap; }, get explored() { return explored; }, paintMap, HIDE, canCraft, SAND, SANDSTONE, AMBERORE, CACTUS, AMBER, CFIBER, SNOWFUR, FUR_HELM, FUR_BODY, FUR_LEGS, SND_HELM, SND_BODY, SND_LEGS, D_CACTUS, D_WARM, ARROW, BOW_W, BOW_I, BOW_F, BOW_A, GS_I, GS_F, GS_A, TEMP, stepTemp, fireBow, biomeAt, get NEWDESERT() { return NEWDESERT; }, midCount, applyOrder, qValue, lockText,  startEventX: k => startEvent(k), computeLightX: () => computeLight(), villages: () => villages, folk: () => folk, folkQuest, questOf, acceptQuest, finishQuest, openFolk, VR, startVRaid, LETTER, TMAP, addVillages,  damageBossX: (b, d, s) => damageBoss(b, d, s), hitMonsterX: (m, d) => hitMonster(m, d), PAT, CO, coApply, coPres, coMsg, coGuestStep, withPlayerAt, bossPhase, crossBeam, pillarAt, get bosses() { return bosses; }, get shots() { return shots; }, spawnBoss: k => spawnBoss(k), stepBossesX: dt => stepBosses(dt), stepMonstersX: dt => stepMonsters(dt), stepNetX: () => stepNet(), BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
 
 function newGame(s) {
   NEWFIELD = true; NEWDESERT = true;
