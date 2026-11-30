@@ -342,7 +342,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
       <button id="startBtn" type="button">새로 시작</button>
       <button id="startCoop" type="button" class="ghost" hidden>친구 방 들어가기</button>
     </div>
-    <p class="note">v0.14 · 새 지역 노을들판과 필드 보스, 밤에만 나오는 몬스터, 도전과제(J), 처음 목표 5단계 · v0.13 · 장비는 옮겨서 착용, 단서는 사당 4곳 + 성소 하나로 정리, 뜨거운 층 잿불 요새와 하늘 끝 별의 신전(수문장 보스), 음악 새로 · v0.12 · 맵 1.6배, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
+    <p class="note">v0.15 · 1.5배 넓은 세상, 마을 5곳과 주민 부탁, 망루·야영지, 마을 습격·등불 축제·떠돌이 상단, 후반 보스 마지막 단계 패턴, 같이하기에서 몬스터·보스 공유 · v0.14 · 새 지역 노을들판과 필드 보스, 밤에만 나오는 몬스터, 도전과제(J), 처음 목표 5단계 · v0.13 · 장비는 옮겨서 착용, 단서는 사당 4곳 + 성소 하나로 정리, 뜨거운 층 잿불 요새와 하늘 끝 별의 신전(수문장 보스), 음악 새로 · v0.12 · 맵 1.6배, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
   </div>
 </div>
 
@@ -464,7 +464,7 @@ const biomeAt = x => BKEYS[biomeOf[Math.max(0, Math.min(W - 1, Math.floor(x)))]]
 let dim = "over";
 const ISLE_Y = 122;
 const layerAt = (x, y) => dim === "abyss" ? "abyss" : y >= ISLE_Y - 4 ? "sky" : y < HOT_Y ? "hot" : y < CRYSTAL_Y ? "crystal" : null;
-const regionName = (x, y) => { const sn = structName(x, y); if (sn) return sn; if (inDungeon(x, y)) return "잊힌 성소"; const l = layerAt(x, y); return l ? LAYERS[l].name : BIOMES[biomeAt(x)].name; };
+const regionName = (x, y) => { const sn = structName(x, y); if (sn) return sn; const vn = villageName(x, y); if (vn) return vn; if (inDungeon(x, y)) return "잊힌 성소"; const l = layerAt(x, y); return l ? LAYERS[l].name : BIOMES[biomeAt(x)].name; };
 for (const t of [SOIL, STONE, EMBER, TRUNK]) INFO[t].place = true;
 INFO[STONE].hard = 1.5; INFO[EMBER].hard = 2.4;
 const placeable = t => !!INFO[t].place;
@@ -582,7 +582,7 @@ function perlin(seed) {
 // =====================================================================
 // 월드
 // =====================================================================
-const W_NEW = 640, H = 150;
+const W_NEW = 960, H = 150;
 let W = W_NEW; // 맵 가로 크기. 옛 저장(400칸)은 그 크기 그대로 열어
 let world, wall, surface, light, seed;
 const idx = (x, y) => y * W + x;
@@ -3078,6 +3078,7 @@ function stepNet() {
     if (!player.grounded) pose = player.vy > 0 ? "jump" : "fall"; else if (moving) { pose = "run"; fr = Math.floor(player.anim) % 6; }
     const pres = { x: +player.x.toFixed(2), y: +player.y.toFixed(2), f: player.face, p: pose, fr, g: [player.gear.head, player.gear.body, player.gear.legs], d: player.dead ? 1 : 0, dm: dim === "abyss" ? 1 : 0 };
     if (net.host) pres.clk = Math.round(dayClock);
+    coPres(pres);
     net.roomObj.presence(pres).catch(() => {});
   }
   // 손님은 방장의 시간을 따라감
@@ -3556,7 +3557,7 @@ function v8Snap() {
 }
 function loadV8(d) {
   resetProg();
-  if (d.prog) for (const k of Object.keys(d.prog)) if (BOSS_KEYS.includes(k) || /^(h_|c_|rp_|m|q_|g_|o_|a_|ar_)/.test(k)) prog[k] = +d.prog[k] || 0;
+  if (d.prog) for (const k of Object.keys(d.prog)) if (BOSS_KEYS.includes(k) || /^(h_|c_|rp_|m|q_|g_|o_|a_|ar_|v)/.test(k)) prog[k] = +d.prog[k] || 0;
   overGate = d.overGate && isFinite(d.overGate.x) ? { x: d.overGate.x | 0, y: d.overGate.y | 0 } : null;
   if (d.abyss && d.abyss.world) {
     const A = genAbyss(seed);
@@ -4063,13 +4064,13 @@ function stepBosses(dt) {
   updateGoal();
   if (activeSet() === "sun" && !player.dead && player.hp < maxHP()) player.hp = Math.min(maxHP(), player.hp + 3 * dt);
   if (targonTimer > 0 && !player.dead) { targonTimer -= dt; if (targonTimer <= 0) { targonTimer = -1; if (dim === "abyss" && !prog.targon && !bosses.length) spawnBoss("targon"); } }
-  if (player.dead && bosses.length) { const names = [...new Set(bosses.map(b => BOSS[b.kind].name))]; bosses.length = 0; shots.length = 0; toast(names.join(", ") + "이(가) 떠났어"); if (dim === "abyss" && !prog.targon) targonTimer = -1; }
+  if (player.dead && bosses.length && !coKeep()) { const names = [...new Set(bosses.map(b => BOSS[b.kind].name))]; bosses.length = 0; shots.length = 0; toast(names.join(", ") + "이(가) 떠났어"); if (dim === "abyss" && !prog.targon) targonTimer = -1; }
   stepShots(dt);
   for (const b of bosses.slice()) {
     b.t += dt; b.hurt -= dt;
     AI[b.kind](b, dt);
     if (!bosses.includes(b)) continue;
-    if (Math.hypot(b.x - player.x, b.y - player.y) > 110) { leaveBoss(b, BOSS[b.kind].name + "이(가) 너를 놓쳤어"); continue; }
+    if (!b.remote && Math.hypot(b.x - player.x, b.y - player.y) > 110 && !coNear(b, 110)) { leaveBoss(b, BOSS[b.kind].name + "이(가) 너를 놓쳤어"); continue; }
     if (player.dead || player.hurtT > 0) continue;
     for (const bx of bossBoxes(b)) {
       if (!bx.dmg) continue;
@@ -4085,7 +4086,7 @@ function renderBossBar() {
   const pr = bosses.filter(b => b.kind === "priest");
   const name = pr.length ? "불꽃 사제 셋 · 남은 " + pr.length : bossLabel(bosses[0]) + (bosses[0].hidden ? " · 히든" : "") + (bosses[0].p2 ? " · 분노" : "");
   const hp = pr.length ? pr.reduce((a, b) => a + Math.max(0, b.hp), 0) + (3 - pr.length) * 0 : Math.max(0, bosses[0].hp);
-  const max = pr.length ? BOSS.priest.hp * 3 : bosses[0].max;
+  const max = pr.length ? Math.max(BOSS.priest.hp, pr[0].max) * 3 : bosses[0].max;
   const key = name + Math.ceil(hp);
   if (key === lastBar) return;
   lastBar = key; bossBarEl.hidden = false;
@@ -4315,7 +4316,7 @@ function drawBossFx(ox, oy, w, h) {
       ctx.globalCompositeOperation = "lighter";
       if (b.beams) for (const bm of b.beams) for (const [x0, y0, x1, y1] of bm) {
         const A = [ox + x0 * TS, oy - y0 * TS], B = [ox + x1 * TS, oy - y1 * TS];
-        if (b.s === "aim") { ctx.strokeStyle = "rgba(255,90,120," + (0.35 + 0.3 * Math.sin(time * 30)) + ")"; ctx.lineWidth = PX; }
+        if (b.s === "aim" || b.beamWarn) { ctx.strokeStyle = "rgba(255,90,120," + (0.35 + 0.3 * Math.sin(time * 30)) + ")"; ctx.lineWidth = PX; }
         else { ctx.strokeStyle = "rgba(120,220,255,0.9)"; ctx.lineWidth = PX * 7; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = PX * 3; }
         ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke();
       }
@@ -4350,8 +4351,9 @@ function drawBossFx(ox, oy, w, h) {
     const x = ox + s.x * TS, y = oy - s.y * TS;
     if (s.pillar) {
       const on = s.delay <= 0, hh = s.tall * TS, wd = s.r * 2 * TS;
-      if (!on) { ctx.fillStyle = "rgba(200,110,255," + (0.25 + 0.2 * Math.sin(time * 25)) + ")"; ctx.fillRect(x - wd / 2, y - PX * 2, wd, PX * 2); continue; }
-      const g = ctx.createLinearGradient(x - wd, 0, x + wd, 0); g.addColorStop(0, "rgba(192,112,255,0)"); g.addColorStop(0.5, "rgba(255,210,255,0.9)"); g.addColorStop(1, "rgba(192,112,255,0)");
+      const wc = s.wc || "200,110,255", wc2 = s.wc2 || "255,210,255";
+      if (!on) { ctx.fillStyle = "rgba(" + wc + "," + (0.25 + 0.2 * Math.sin(time * 25)) + ")"; ctx.fillRect(x - wd / 2, y - PX * 2, wd, PX * 2); if (s.warn) { ctx.fillStyle = "rgba(" + wc + ",0.10)"; ctx.fillRect(x - wd / 2, y - hh, wd, hh); } continue; }
+      const g = ctx.createLinearGradient(x - wd, 0, x + wd, 0); g.addColorStop(0, "rgba(" + wc + ",0)"); g.addColorStop(0.5, "rgba(" + wc2 + ",0.9)"); g.addColorStop(1, "rgba(" + wc + ",0)");
       ctx.fillStyle = g; ctx.fillRect(x - wd, y - hh, wd * 2, hh); continue;
     }
     if (s.tall) { const g = ctx.createLinearGradient(0, y - s.tall * TS, 0, y + PX * 4); g.addColorStop(0, "rgba(255,120,40,0)"); g.addColorStop(1, "rgba(255,190,90,0.95)"); ctx.fillStyle = g; ctx.fillRect(x - s.r * TS, y - s.tall * TS, s.r * 2 * TS, s.tall * TS + PX * 4); continue; }
@@ -6973,7 +6975,7 @@ function stepEvents(dt) {
       if (EVT.k && !EVENTS[EVT.k].night && ph === "dusk") endEvent();
       if (dim === "over" && prog.boar && !bosses.length) {
         if (ph === "night" && !raid && Math.random() < 0.3) startEvent(Math.random() < 0.55 ? "meteor" : "fog");
-        if (ph === "day" && Math.random() < 0.3) startEvent(["harvest", "market", "mole"][Math.floor(Math.random() * 3)]);
+        if (ph === "day" && Math.random() < 0.3) startEvent(["harvest", "market", "mole", "festival", "caravan"][Math.floor(Math.random() * 5)]);
       }
     }
   }
@@ -7286,7 +7288,875 @@ function renderAch() {
   shoot = o => { const s = _sh(o); if (cur && s.hostile !== false) { let m = SHOTMUL[cur.kind] || 1; if (cur.hidden && HIDDEN[cur.hidden].shotMul) m *= HIDDEN[cur.hidden].shotMul; s.dmg = Math.round(s.dmg * m); if (s.boomDmg) s.boomDmg = Math.round(s.boomDmg * m); } return s; };
   window.__bal = { SHOTMUL };
 }
-const LK12 = { BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
+// ---------- v0.15 후반 보스: 체력이 줄면 단계가 올라가고, 예고가 보이는 큰 패턴을 써 ----------
+// 초반(멧수, 땅굴어미, 흐림)은 그대로 두고 서리껍질부터 단계가 붙어. 늦게 나오는 보스일수록 패턴이 빨라
+const PAT = {
+  shell:  { at: 0.4, every: 7.5, title: "서리껍질이 땅을 얼린다", sub: "바닥에 빛이 보이면 그 자리를 피해" },
+  eye:    { at: 0.4, every: 8.5, title: "수정눈이 빛을 가둔다", sub: "네 갈래 빛이 돌아. 빛줄기 사이로 움직여" },
+  targon: { at: 0.4, every: 8, title: "타르곤이 용암을 깨운다", sub: "불기둥이 줄지어 솟아. 비어 있는 틈으로" },
+  priest: { at: 1.01, every: 9, title: "마지막 사제의 심판", sub: "불기둥이 너를 따라와. 계속 움직여", last: true },
+  nox:    { at: 0.3, every: 9, title: "녹스바르가 해를 삼킨다", sub: "별이 떨어질 자리가 빛나. 고리 탄을 피하면서" },
+  morven: { at: 0.33, every: 10, title: "", sub: "" },
+};
+function pillarAt(x, delay, o) {
+  let y = Math.floor(player.y + 3);
+  for (let k = 0; k < 14 && !isSolid(Math.floor(x), y - 1); k++) y--;
+  return shoot(Object.assign({ x, y: y + 0.1, vx: 0, vy: 0, delay, live: false, life: delay + 0.55, tall: 5, r: 0.6, dmg: 34, solid: false, pillar: true, pierce: true, warn: true }, o));
+}
+function bossPhase(b) {
+  const P = PAT[b.kind]; if (!P) return 1;
+  if (P.last) return bosses.filter(o => o.kind === "priest").length === 1 ? 3 : 1;
+  return b.hp < b.max * P.at ? 3 : 1;
+}
+const PATTERN = {
+  // 얼음 가시가 보스 쪽에서 너한테로 줄지어 솟아. 두 줄이 엇갈려
+  shell(b) {
+    const dir = Math.sign(pcx() - b.x) || 1;
+    for (let i = 0; i < 9; i++) pillarAt(b.x + dir * (3 + i * 2.2), 0.9 + i * 0.16, { dmg: 40, tall: 3.2, wc: "120,200,255", wc2: "235,250,255" });
+    for (let i = 0; i < 5; i++) pillarAt(pcx() + (i - 2) * 4.4 + 2.2, 1.9, { dmg: 40, tall: 3.2, wc: "120,200,255", wc2: "235,250,255" });
+    sfx("melt");
+  },
+  // 십자 빛줄기가 천천히 돌아 (예고 1초)
+  eye(b) { b.s = "cross"; b.st = 3.4; b.cross = Math.random() * 6.283; b.cdir = Math.random() < 0.5 ? -1 : 1; sfx("charge"); },
+  // 불기둥 줄. 3칸 틈 하나만 비어 있어, 두 번 연달아
+  targon(b) {
+    for (let w = 0; w < 2; w++) {
+      const gap = pcx() + (Math.random() - 0.5) * 10 + (w ? 6 * (Math.random() < 0.5 ? -1 : 1) : 0);
+      for (let x = pcx() - 18; x <= pcx() + 18; x += 1.6) if (Math.abs(x - gap) > 1.8) pillarAt(x, 1.2 + w * 1.5, { dmg: 44, fire: true, wc: "255,120,40", wc2: "255,230,150", tall: 4 });
+    }
+    sfx("boom"); shake = Math.max(shake, 0.25);
+  },
+  // 너를 따라오는 불기둥 다섯 번
+  priest(b) { b.chase = 5; b.ct = 0; },
+  // 별비(예고 기둥) + 고리 탄
+  nox(b) {
+    for (let i = 0; i < 12; i++) pillarAt(pcx() + (Math.random() - 0.5) * 30, 1 + Math.random() * 0.8, { dmg: 46, fire: true, wc: "255,210,90", wc2: "255,250,220", tall: 6, r: 0.75 });
+    pillarAt(pcx(), 1.1, { dmg: 46, fire: true, wc: "255,210,90", wc2: "255,250,220", tall: 6, r: 0.75 });
+    const n = 18;
+    for (let k = 0; k < n; k++) { const a = k / n * 6.283; shoot({ x: b.x, y: b.y + 2, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, dmg: 34, fire: true, r: 0.38, col: "#ff8a3a", col2: "#fff1c2", solid: false, life: 4 }); }
+    sfx("laser");
+  },
+  // 모르벤은 원래 3단계가 있어서, 3단계에 그늘 기둥만 더해
+  morven(b) { if ((b.ph || 1) < 3) return; for (let i = -3; i <= 3; i++) pillarAt(pcx() + i * 3.2, 1 + Math.abs(i) * 0.12, { dmg: 60, wc: "120,80,200", wc2: "230,210,255", tall: 5 }); },
+};
+{
+  for (const k of Object.keys(PATTERN)) {
+    if (!AI[k]) continue;
+    const f = AI[k];
+    AI[k] = function (b, dt) {
+      const ph = bossPhase(b);
+      if (ph === 3 && !b.p3) {
+        b.p3 = true; b.pt = 2.2; b.dmgMul = (b.dmgMul || 1) * 1.1;
+        const P = PAT[b.kind];
+        if (P.title) { showBanner(b.hidden ? HIDDEN[b.hidden].name + " · 마지막 단계" : P.title, P.sub); shake = Math.max(shake, 0.4); sfx("roar"); }
+      }
+      if (b.s === "cross") return crossBeam(b, dt);
+      const r = f.call(this, b, dt);
+      if (b.p3 && bosses.includes(b)) {
+        b.pt -= dt;
+        if (b.pt <= 0 && (b.kind !== "eye" || b.s === "hover")) { b.pt = PAT[b.kind].every * (b.hidden ? 0.85 : 1); PATTERN[b.kind](b); }
+        if (b.chase > 0) { b.ct -= dt; if (b.ct <= 0) { b.ct = 0.55; b.chase--; pillarAt(pcx(), 0.75, { dmg: 40, fire: true, wc: "255,90,60", wc2: "255,220,160", tall: 5 }); } }
+      }
+      return r;
+    };
+  }
+}
+function crossBeam(b, dt) {
+  b.st -= dt;
+  const ex = b.x, ey = b.y + 1.6, warm = b.st > 2.4;
+  flyTo(b, b.x, b.y, 1, 0.5, dt);
+  if (!warm) b.cross += b.cdir * dt * 0.85;
+  b.look = b.cross;
+  b.beams = [0, 1.571, 3.142, 4.712].map(o => castBeam(ex, ey, b.cross + o, 40, 0));
+  b.beamWarn = warm;
+  if (!warm) for (const bm of b.beams) for (const s of bm) if (segDist(pcx(), pcy(), ...s) < 0.8) hurt(36, s[0]);
+  if (b.st <= 0) { b.s = "hover"; b.st = 1.6; b.beams = null; b.beamWarn = false; }
+}
+// ---------- v0.15 같이하기: 방장 화면이 몬스터와 보스를 돌리고, 친구 화면은 그걸 똑같이 보면서 같이 싸워 ----------
+// 방장 → 친구: presence(w)로 몬스터·보스 위치, "g" 토픽으로 투사체·처치·전리품
+// 친구 → 방장: "g" 토픽으로 때린 피해, 소환 요청, 새로 생긴 몬스터
+const CO = { lost: {}, mid: 1, bid: 1, out: { s: [], d: [], k: [], l: [] }, outT: 0, inb: { h: [], b: [], u: [], a: [] }, inT: 0, lastW: null, was: false, cur: null, pgT: 0 };
+const coMK = () => CO.mk || (CO.mk = Object.keys(MON));
+const coDim = () => dim === "abyss" ? 1 : 0;
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+function coOthers(all) {
+  if (!net.roomObj) return [];
+  const key = (all ? "a" : "s") + time;
+  if (CO.ck === key) return CO.cv;
+  CO.ck = key;
+  return CO.cv = net.peers.filter(p => !p.sameTab && p.presence && isFinite(p.presence.x) && isFinite(p.presence.y) && (all || ((p.presence.dm ? 1 : 0) === coDim() && !p.presence.d)))
+    .map(p => ({ x: +p.presence.x, y: +p.presence.y, peer: p.peer }));
+}
+const coPlayers = () => 1 + coOthers(false).length;
+function coHostPeer() { return net.guest ? net.peers.find(p => !p.sameTab && p.presence && p.presence.h === 1) : null; }
+function coMyPeer() { const me = net.peers.find(p => p.sameTab); return me ? me.peer : ""; }
+// 친구 화면: 방장이 같은 세계(지상/심연)에 있으면 몬스터는 방장 것을 그대로 보여줘
+function coMirror() { const h = coHostPeer(); return !!(h && h.presence.w && (h.presence.dm ? 1 : 0) === coDim()); }
+function coHosting() { return !!(net.host && net.roomObj && coOthers(false).length); }
+function withPlayerAt(t, fn) {
+  const s = { x: player.x, y: player.y, dead: player.dead, hurtT: player.hurtT };
+  player.x = t.x; player.y = t.y; player.dead = false; player.hurtT = 999;
+  try { return fn(); } finally { player.x = s.x; player.y = s.y; player.dead = s.dead; player.hurtT = s.hurtT; }
+}
+function coNearest(x, y) {
+  let best = null, bd = player.dead ? 1e9 : Math.hypot(player.x - x, player.y - y);
+  for (const t of coOthers(false)) { const d = Math.hypot(t.x - x, t.y - y); if (d < bd) { bd = d; best = t; } }
+  return best; // null이면 방장 자신
+}
+const coKeep = () => coMirror() || (net.host && coOthers(false).length > 0);
+const coNear = (b, r) => coOthers(false).some(t => Math.hypot(t.x - b.x, t.y - b.y) < r);
+
+// ---- 방장: 몬스터 번호, 인원수만큼 체력 ----
+{
+  const _am = addMonster;
+  addMonster = (kind, x, y) => {
+    _am(kind, x, y);
+    const m = monsters[monsters.length - 1];
+    m.id = CO.mid++;
+    if (net.host && !MON[kind].animal) { const n = coPlayers(); if (n > 1) m.hp = Math.round(m.hp * (1 + 0.3 * (n - 1))); }
+    if (coMirror()) m.pend = true; // 친구 화면에서 생긴 몬스터는 방장한테 넘겨
+  };
+}
+// ---- 몬스터: 가까운 사람을 쫓아. 방장 화면이 사람마다 따로 돌려 ----
+{
+  const _sm = stepMonsters;
+  stepMonsters = dt => {
+    if (coMirror()) return coGuestStep(dt);
+    if (CO.was) { CO.was = false; for (const m of monsters) { delete m.rid; } for (const b of bosses) { b.remote = false; } }
+    const T = coHosting() ? coOthers(false) : [];
+    if (!T.length) return _sm(dt);
+    const all = monsters.splice(0), groups = T.map(() => []), mine = [];
+    for (const m of all) { const t = coNearest(m.x, m.y); if (t) groups[T.findIndex(q => q.peer === t.peer)].push(m); else mine.push(m); }
+    const out = [];
+    monsters.push(...mine); _sm(dt); out.push(...monsters.splice(0));
+    T.forEach((t, i) => withPlayerAt(t, () => { monsters.push(...groups[i]); _sm(dt); out.push(...monsters.splice(0)); }));
+    monsters.push(...out);
+  };
+}
+// ---- 보스: 가까운 사람을 노려. 인원수만큼 체력과 공격이 올라가 ----
+{
+  for (const k of Object.keys(AI)) {
+    const f = AI[k];
+    AI[k] = function (b, dt) {
+      if (b.remote) return coMirrorBoss(b, dt);
+      if (!b.id) b.id = CO.bid++;
+      if (net.host && net.roomObj && !b.cn) {
+        const n = coPlayers(); b.cn = n;
+        if (n > 1) { const hf = 1 + 0.65 * (n - 1); b.max = Math.round(b.max * hf); b.hp = Math.round(b.hp * hf); b.cdm = 1 + 0.12 * (n - 1); b.dmgMul = (b.dmgMul || 1) * b.cdm; toast("같이 " + n + "명이라 " + bossLabel(b) + "이(가) 더 강해졌어"); }
+      }
+      CO.cur = b;
+      try {
+        const t = coHosting() ? coNearest(b.x, b.y) : null;
+        const r = t ? withPlayerAt(t, () => f.call(this, b, dt)) : f.call(this, b, dt);
+        // 친구를 노린 빛줄기에 방장이 서 있어도 맞아
+        if (t && b.beams && (b.s === "beam" || (b.s === "cross" && !b.beamWarn))) for (const bm of b.beams) for (const s of bm) if (segDist(pcx(), pcy(), ...s) < 0.8) hurt(36, s[0]);
+        return r;
+      } finally { CO.cur = null; }
+    };
+  }
+  const _sh = shoot;
+  shoot = o => {
+    const s = _sh(o);
+    if (CO.cur && CO.cur.cdm && s.hostile !== false) { s.dmg = Math.round(s.dmg * CO.cur.cdm); if (s.boomDmg) s.boomDmg = Math.round(s.boomDmg * CO.cur.cdm); }
+    if (s.hostile !== false && coHosting()) { const c = {}; for (const key in s) { const v = s[key]; if (typeof v === "number") c[key] = r2(v); else if (typeof v === "boolean" || typeof v === "string") c[key] = v; } CO.out.s.push(c); }
+    return s;
+  };
+}
+// ---- 방장이 보내는 화면 상태 (presence) ----
+const BSKIP = new Set(["x", "y", "vx", "vy", "segs", "beams", "grp", "id", "rid", "remote", "tx", "ty", "kind", "tsegs", "cn"]);
+function coPres(pres) {
+  pres.h = net.host ? 1 : undefined;
+  if (!net.host) { delete pres.h; return; }
+  pres.ev = EVT.k || "";
+  pres.pg = [...BOSS_KEYS, "morven"].reduce((a, k, i) => a | (prog[k] ? 1 << i : 0), 0);
+  const T = coOthers(false);
+  if (!T.length) { pres.w = 0; return; }
+  const mk = coMK(), list = [];
+  for (const m of monsters) { let d = 1e9; for (const t of T) d = Math.min(d, Math.hypot(t.x - m.x, t.y - m.y)); if (d < 55) list.push([d, m]); }
+  list.sort((a, b) => a[0] - b[0]);
+  const ms = [];
+  for (const [, m] of list.slice(0, 40)) ms.push(m.id, mk.indexOf(m.kind), Math.round(m.x * 10), Math.round(m.y * 10), (m.face > 0 ? 1 : 0) | (m.grounded ? 2 : 0) | (Math.abs(m.vx) > 0.3 ? 4 : 0) | (m.angry ? 8 : 0) | (m.hurt > 0 ? 16 : 0));
+  const bs = bosses.map(b => {
+    const o = { i: b.id || 0, k: b.kind, x: r1(b.x), y: r1(b.y) };
+    for (const key in b) { if (BSKIP.has(key)) continue; const v = b[key]; if (typeof v === "number") o["_" + key] = r2(v); else if (typeof v === "boolean" || typeof v === "string") o["_" + key] = v; }
+    if (b.segs) o.sg = b.segs.flatMap(s => [r1(s.x), r1(s.y), r2(s.a)]);
+    if (b.beams) o.bm = b.beams.map(bm => bm.map(sg => sg.map(r1)));
+    if (b.grp) o.gc = b.grp.cur ? b.grp.cur.id || 0 : 0;
+    return o;
+  });
+  pres.w = { m: ms, b: bs };
+  // 4KB를 넘지 않게 멀리 있는 몬스터부터 뺌
+  while (JSON.stringify(pres).length > 3800 && pres.w.m.length) pres.w.m.length -= 5;
+}
+// ---- 친구 화면: 방장이 보낸 상태를 그대로 보여줘 ----
+function coApply(w) {
+  if (!CO.was) { CO.was = true; monsters.length = 0; bosses.length = 0; shots.length = 0; }
+  const mk = coMK(), seen = new Set(), byId = new Map(monsters.filter(m => m.rid).map(m => [m.rid, m]));
+  const a = Array.isArray(w.m) ? w.m : [];
+  for (let i = 0; i + 4 < a.length; i += 5) {
+    const id = a[i], kind = mk[a[i + 1]]; if (!kind) continue;
+    seen.add(id);
+    let m = byId.get(id);
+    const x = a[i + 2] / 10, y = a[i + 3] / 10, fl = a[i + 4];
+    if (!m) { m = { kind, x, y, vx: 0, vy: 0, hp: MON[kind].hp, grounded: true, hop: 1, hurt: 0, face: 1, t: Math.random() * 10, sq: 1, rid: id }; monsters.push(m); }
+    m.tx = x; m.ty = y; m.face = fl & 1 ? 1 : -1; m.grounded = !!(fl & 2); m.mv = !!(fl & 4); m.angry = !!(fl & 8); if (fl & 16) m.hurt = Math.max(m.hurt, 0.12);
+  }
+  for (let i = monsters.length - 1; i >= 0; i--) {
+    const m = monsters[i];
+    if (!m.rid || seen.has(m.rid)) continue;
+    monsters.splice(i, 1);
+    // 내가 방금 때린 몬스터가 사라졌으면 쓰러진 거야
+    if (m.hitT && time - m.hitT < 1.2) { const d = MON[m.kind]; sfx("kill"); for (let j = 0; j < 16; j++) parts.push({ x: m.x, y: m.y + d.h / 2, vx: (Math.random() - 0.5) * 9, vy: Math.random() * 7, life: 0.6, max: 0.6, col: d.pc[Math.random() < 0.6 ? 0 : 1], size: 2, grav: 18 }); }
+  }
+  const bseen = new Set(), grp = { cur: null, t: 7 };
+  for (const o of Array.isArray(w.b) ? w.b : []) {
+    if (!BOSS[o.k] || !AI[o.k]) continue;
+    bseen.add(o.i);
+    let b = bosses.find(q => q.remote && q.rid === o.i);
+    if (!b) { b = mkBoss(o.k, o.x, o.y); b.remote = true; b.rid = o.i; b.id = o.i; bosses.push(b); if (o._hidden) showBanner(HIDDEN[o._hidden] ? HIDDEN[o._hidden].name : BOSS[o.k].name, "친구 월드의 보스"); else showBanner(BOSS[o.k].name, BOSS[o.k].sub); }
+    for (const key in o) if (key[0] === "_") b[key.slice(1)] = o[key];
+    b.tx = o.x; b.ty = o.y;
+    if (Array.isArray(o.sg)) { const s = []; for (let j = 0; j + 2 < o.sg.length; j += 3) s.push({ x: o.sg[j], y: o.sg[j + 1], a: o.sg[j + 2] }); b.tsegs = s; if (!b.segs || b.segs.length !== s.length) b.segs = s.map(q => ({ ...q })); }
+    b.beams = Array.isArray(o.bm) ? o.bm : null;
+    if (o.k === "priest") { b.grp = grp; b.gcid = o.gc; }
+  }
+  for (const b of bosses) if (b.kind === "priest" && b.grp === grp) grp.cur = bosses.find(q => q.rid === b.gcid) || null;
+  for (let i = bosses.length - 1; i >= 0; i--) if (!bosses[i].remote || !bseen.has(bosses[i].rid)) { const b = bosses.splice(i, 1)[0]; if (b.remote) CO.lost[b.rid] = { b, t: time }; }
+}
+function coGuestStep(dt) {
+  const h = coHostPeer(), w = h && h.presence.w;
+  if (w && w !== CO.lastW) { CO.lastW = w; coApply(w); }
+  // 친구 화면에서 새로 생긴 몬스터(습격, 봉인 수호자 등)는 방장한테 보내
+  for (let i = monsters.length - 1; i >= 0; i--) {
+    const m = monsters[i];
+    if (!m.pend) continue;
+    const tags = {}; for (const key of ["wave", "ward", "life", "night", "g"]) if (m[key] !== undefined) tags[key] = m[key];
+    CO.inb.a.push([m.kind, r1(m.x), r1(m.y), tags]); monsters.splice(i, 1);
+  }
+  for (const m of monsters) {
+    const d = MON[m.kind];
+    m.t += dt; m.hurt -= dt; m.cool = (m.cool || 0) - dt;
+    const k = Math.min(1, dt * 12), ox = m.x;
+    m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k;
+    m.vx = m.mv ? (m.x - ox) / Math.max(dt, 1e-3) || m.face : 0;
+    m.sq += (1 - m.sq) * (1 - Math.exp(-dt * 10));
+    if (d.dmg > 0 && (!d.animal || m.angry) && !player.dead && m.hurt <= 0 && m.cool <= 0 && player.hurtT <= 0 &&
+        Math.abs(m.x - player.x) < (d.w + PW) / 2 && m.y < player.y + PH && m.y + d.h > player.y) { hurt(d.dmg, m.x); m.cool = 1.5; }
+  }
+  coFlushIn();
+}
+function coMirrorBoss(b, dt) {
+  const k = Math.min(1, dt * 12);
+  b.x += (b.tx - b.x) * k; b.y += (b.ty - b.y) * k;
+  if (b.tsegs && b.segs) b.segs.forEach((s, i) => { const q = b.tsegs[i]; if (q) { s.x += (q.x - s.x) * k; s.y += (q.y - s.y) * k; s.a = q.a; } });
+  if (b.beams && (b.s === "beam" || (b.s === "cross" && !b.beamWarn))) for (const bm of b.beams) for (const s of bm) if (segDist(pcx(), pcy(), ...s) < 0.8) hurt(b.s === "cross" ? 36 : 40, s[0]);
+}
+// ---- 친구 화면: 때리면 방장한테 피해를 보내 ----
+{
+  const _hm = hitMonster;
+  hitMonster = (m, dmg) => {
+    if (!m.rid || !coMirror()) return _hm(m, dmg);
+    const v = dmg + dmgBonus(), dir = Math.sign(m.x - player.x) || player.face;
+    CO.inb.h.push([m.rid, v, dir]);
+    m.hurt = 0.25; sfx("hit");
+    const d = MON[m.kind];
+    for (let i = 0; i < 6; i++) parts.push({ x: m.x, y: m.y + d.h / 2, vx: (Math.random() - 0.5) * 7, vy: Math.random() * 5, life: 0.4, max: 0.4, col: d.animal ? "#c95a55" : d.pc[0], size: 1, grav: 20 });
+    m.hitT = time;
+  };
+  const _db = damageBoss;
+  damageBoss = (b, dmg, src) => {
+    if (!b.remote) return _db(b, dmg, src);
+    if (b.dead) return;
+    const v = dmg + dmgBonus();
+    CO.inb.b.push([b.rid, v, src || ""]);
+    b.hurt = 0.12; sfx("hit");
+    nums.push({ x: b.x + (Math.random() - 0.5) * 2, y: b.y + (BOSS[b.kind].h || 2) + 0.5, v: Math.round(v), t: 0.8, weak: false });
+  };
+  // 소환은 방장 화면에서 일어나게
+  const fwd = (o) => { CO.inb.u.push(Object.assign({ x: r1(player.x), y: r1(player.y) }, o)); };
+  const _sg = spawnGuardian; spawnGuardian = s => coMirror() ? fwd({ g: s.k }) : _sg(s);
+  const _shd = spawnHidden; spawnHidden = k => coMirror() ? fwd({ hk: k }) : _shd(k);
+  const _sb = spawnBoss; spawnBoss = kind => coMirror() ? fwd({ k: kind }) : _sb(kind);
+}
+function coFlushIn() {
+  if (time - CO.inT < 0.12) return;
+  CO.inT = time;
+  const I = CO.inb;
+  if (!I.h.length && !I.b.length && !I.u.length && !I.a.length) return;
+  const msg = { y: "i", h: I.h.splice(0, 60), b: I.b.splice(0, 30), u: I.u.splice(0, 4), a: I.a.splice(0, 12) };
+  if (net.roomObj) net.roomObj.emit("g", msg).catch(() => {});
+}
+// ---- 방장 화면: 받은 피해를 적용하고, 결과를 나눠 ----
+function coFlushOut() {
+  if (!coHosting()) { CO.out.s.length = 0; CO.out.d.length = 0; CO.out.k.length = 0; CO.out.l.length = 0; return; }
+  if (time - CO.outT < 0.15) return;
+  CO.outT = time;
+  const O = CO.out;
+  if (!O.s.length && !O.d.length && !O.k.length && !O.l.length) return;
+  const msg = { y: "o", s: [], d: O.d.splice(0, 30), k: O.k.splice(0), l: O.l.splice(0, 8) };
+  let size = JSON.stringify(msg).length;
+  while (O.s.length) { const c = O.s.shift(), n = JSON.stringify(c).length + 1; if (size + n > 3800) { O.s.length = 0; break; } msg.s.push(c); size += n; }
+  if (net.roomObj) net.roomObj.emit("g", msg).catch(() => {});
+}
+function coRemoteHit(m, dmg, dir, peer) {
+  const d = MON[m.kind];
+  m.hp -= dmg; m.hurt = 0.25; m.angry = true; m.vx = dir * 8; m.vy = 6;
+  if (m.hp > 0) return;
+  monsters.splice(monsters.indexOf(m), 1); onMonsterKilled(m);
+  const loot = [];
+  for (const [t, chance, n] of d.drops) if (Math.random() < chance) loot.push([t, n]);
+  if (EVT.k === "fog" && !d.animal) for (const [t, chance, n] of d.drops) if (Math.random() < chance) loot.push([t, n]);
+  if (loot.length) CO.out.l.push([peer, r1(m.x), r1(m.y + 0.4), loot]);
+}
+function coMsg(msg) {
+  if (msg.sameTab) return;
+  const d = msg.data || {};
+  if (d.y === "i" && net.host) {
+    for (const [id, v, dir] of Array.isArray(d.h) ? d.h : []) { const m = monsters.find(q => q.id === id); if (m && isFinite(v)) coRemoteHit(m, Math.min(400, +v), Math.sign(dir) || 1, msg.peer); }
+    for (const [id, v, src] of Array.isArray(d.b) ? d.b : []) { const b = bosses.find(q => q.id === id); if (b && isFinite(v)) damageBoss(b, Math.min(400, +v) - dmgBonus(), src); }
+    const who = coOthers(true).find(t => t.peer === msg.peer);
+    for (const u of Array.isArray(d.u) ? d.u : []) {
+      if (bosses.length || !who) continue;
+      const at = { x: +u.x || who.x, y: +u.y || who.y };
+      if (Math.abs(at.x - who.x) > 20 || Math.abs(at.y - who.y) > 20) continue;
+      withPlayerAt(at, () => {
+        if (u.g) { const st = structs.find(s => s.k === u.g); if (st) spawnGuardian(st); }
+        else if (u.hk && HIDDEN[u.hk]) spawnHidden(u.hk);
+        else if (u.k && BOSS[u.k]) spawnBoss(u.k);
+      });
+    }
+    for (const [kind, x, y, tags] of Array.isArray(d.a) ? d.a : []) {
+      if (!MON[kind] || !isFinite(x) || !isFinite(y) || !who || Math.hypot(x - who.x, y - who.y) > 60) continue;
+      addMonster(kind, x, y); const m = monsters[monsters.length - 1];
+      if (tags) for (const key of ["wave", "ward", "life", "night", "g"]) if (tags[key] !== undefined && typeof tags[key] !== "object") m[key] = tags[key];
+    }
+  }
+  if (d.y === "o" && net.guest) {
+    const me = coMyPeer();
+    for (const c of Array.isArray(d.s) ? d.s : []) if (c && isFinite(c.x) && isFinite(c.y) && coMirror()) shots.push(Object.assign({ r: 0.32, life: 4, grav: 0, hostile: true, dmg: 10, col: "#ffb04a", col2: "#fff1c2", t: 0, solid: true }, c));
+    for (const [kind, wave] of Array.isArray(d.d) ? d.d : []) { if (!MON[kind]) continue; if (!MON[kind].animal) prog.a_kills = (prog.a_kills || 0) + 1; if (wave) coWaveKill(wave); }
+    for (const id of Array.isArray(d.k) ? d.k : []) {
+      let b = bosses.find(q => q.remote && q.rid === id);
+      if (!b && CO.lost[id] && time - CO.lost[id].t < 5) { b = CO.lost[id].b; bosses.push(b); }
+      delete CO.lost[id];
+      if (!b) continue;
+      b.remote = false; b.x = player.x; b.y = player.y + 0.5; killBoss(b);
+    }
+    for (const [to, x, y, loot] of Array.isArray(d.l) ? d.l : []) if (to === me) for (const [t, n] of loot) if (INFO[t]) dropItem(x, y, t, Math.min(20, n | 0));
+  }
+}
+{
+  const _omk = onMonsterKilled;
+  onMonsterKilled = m => { _omk(m); if (coHosting()) CO.out.d.push([m.kind, m.wave || 0]); };
+  const _kb = killBoss;
+  killBoss = b => { if (coHosting() && b.id) CO.out.k.push(b.id); return _kb(b); };
+  const _er = enterRoom;
+  enterRoom = async (code, asHost) => { await _er(code, asHost); net.roomObj.on("g", coMsg); };
+  const _sn = stepNet;
+  stepNet = () => {
+    _sn();
+    if (!net.roomObj) return;
+    coFlushOut();
+    if (net.guest) {
+      coFlushIn();
+      const h = coHostPeer();
+      if (h) {
+        const ev = h.presence.ev || "";
+        if (ev !== EVT.k && (ev === "" || EVENTS[ev])) { if (ev) startEvent(ev); else endEvent(); }
+        const pg = h.presence.pg | 0;
+        [...BOSS_KEYS, "morven"].forEach((k, i) => { if (pg & (1 << i) && !prog[k]) { prog[k] = 1; updateGoal(); } });
+      }
+    }
+  };
+}
+function coWaveKill(k) {
+  const st = structs.find(s => s.k === k); if (!st || sealOpen(st)) return;
+  const w = WV[st.k] || (WV[st.k] = { kills: 0, t: 0, amb: 3 }); w.kills++;
+  const left = waveNeed(st) - w.kills; if (left <= 0) openSeal(st); else toast("봉인을 지키는 것 " + left + " 남았어");
+}
+// ---------- v0.15 넓은 세상: 마을, 주민, 부탁, 망루와 야영지, 새 이벤트 ----------
+const LETTER = INFO.length, TMAP = LETTER + 1;
+INFO.push(
+  { name: "편지", stack: 1, special: "다른 마을 촌장에게 전해줘" },
+  { name: "보물 지도", stack: 1, special: "지도에 그려진 곳을 파면 상자가 있어. 화면 가장자리 화살표를 따라가" },
+);
+tileImg[LETTER] = makeTex(S, S, set => { for (let y = 4; y < 12; y++) for (let x = 2; x < 14; x++) set(x, y, y === 4 || y === 11 || x === 2 || x === 13 ? "#a08a6a" : "#efe2c4"); for (let k = 0; k < 6; k++) { set(2 + k, 4 + k, "#a08a6a"); set(13 - k, 4 + k, "#a08a6a"); } set(7, 8, "#c8401a"); set(8, 8, "#c8401a"); });
+tileImg[TMAP] = makeTex(S, S, set => { for (let y = 3; y < 13; y++) for (let x = 2; x < 14; x++) set(x, y, (x + y) % 5 === 0 ? "#c8a870" : "#e0c890"); for (const [x, y] of [[4, 5], [6, 7], [8, 6], [10, 9]]) set(x, y, "#6a4a2a"); set(10, 9, "#c8401a"); set(11, 10, "#c8401a"); set(9, 10, "#c8401a"); set(11, 8, "#c8401a"); });
+for (const t of [LETTER, TMAP]) iconURL[t] = tileImg[t].toDataURL();
+
+const VNAMES = { moss: "버들마을", field: "노을마을", wind: "바람골", frost: "서리마을", swamp: "늪가마을" };
+const FOLKNAMES = ["한별", "다온", "보름", "누리", "가람", "솔이", "도담", "하늬", "여울", "새벽", "바다", "이랑", "단비", "초롱", "모래", "윤슬", "미르", "아라", "해솔", "달래", "구름", "노을", "버들", "나래", "보미"];
+const ROLES = {
+  elder:  { title: "촌장", hair: "#d8d8d8", shirt: "#7a3a4a", pants: "#3a2a2a", hat: "#4a2a3a", beard: true },
+  farmer: { title: "농부", hair: "#8a5a2a", shirt: "#6a8a3a", pants: "#4a3a2a", hat: "#d8b860" },
+  hunter: { title: "사냥꾼", hair: "#3a2a1a", shirt: "#5a4a2a", pants: "#3a3a2a", hat: "#3a5a3a" },
+  miner:  { title: "광부", hair: "#2a2a2a", shirt: "#6a6a7a", pants: "#3a3a44", hat: "#c9a24a", apron: true },
+  healer: { title: "약초꾼", hair: "#c87a9a", shirt: "#e0d8ff", pants: "#5a4a7a" },
+  kid:    { title: "아이", hair: "#c8862a", shirt: "#3a8ac8", pants: "#3a4a6a" },
+  trader: { title: "상단 주인", hair: "#4a2a1a", shirt: "#c88a2a", pants: "#3a2a1a", hat: "#8a2a2a" },
+};
+for (const k of Object.keys(ROLES)) {
+  const R = ROLES[k];
+  NPCS["f_" + k] = { name: R.title, cond: () => false, hair: R.hair, shirt: R.shirt, pants: R.pants, hat: R.hat, beard: R.beard, apron: R.apron, lines: () => [""], shop: [] };
+  BART["npc_f_" + k] = f => npcPaint("f_" + k, f);
+}
+let villages = [], folk = [], folkTimer = 0;
+// ---- 마을 짓기 ----
+function addVillages(r) {
+  const out = [], spawnX = W >> 1;
+  const onTop = s => { let m = 1e9; for (let x = Math.max(0, s.x0); x <= Math.min(W - 1, s.x1); x++) m = Math.min(m, surface[x]); return s.y1 >= m - 8 && s.y0 <= m + 30; };
+  const surf = structs.filter(onTop);
+  const busy = (a, b) => surf.some(s => b > s.x0 - 8 && a < s.x1 + 8) || out.some(v => b > v.x0 - 20 && a < v.x1 + 20) || Math.abs((a + b) / 2 - spawnX) < 30;
+  const order = ["moss", "field", "wind", "frost", "swamp"];
+  for (const bk of order) {
+    const VW = W >= 900 ? 48 : 42;
+    let best = null;
+    for (let a = 12; a < W - VW - 12; a += 3) {
+      const b = a + VW;
+      if (biomeAt(a) !== bk || biomeAt(b) !== bk || busy(a, b)) continue;
+      let mn = 1e9, mx = -1e9, bad = false, wet = 0;
+      for (let x = a; x <= b; x++) { const s = surface[x]; mn = Math.min(mn, s); mx = Math.max(mx, s); for (let y = s - 3; y <= s + 3; y++) { const t = getBlock(x, y); if (t === WATER) wet++; if (t === DBRICK || t === BRICK || t === ALTAR || (t !== WATER && INFO[t] && INFO[t].hard < 0)) bad = true; } }
+      if (bad) continue;
+      const score = mx - mn + wet * 0.15 + Math.abs((a + b) / 2 - (bk === "moss" ? spawnX - 70 : (a + b) / 2)) * 0.05 + r() * 2;
+      if (!best || score < best.score) best = { a, b, score };
+    }
+    if (!best) continue;
+    out.push(buildVillage(best.a, best.b, bk, out.length, r));
+  }
+  return out;
+}
+function buildVillage(x0, x1, bk, vid, r) {
+  let sum = 0; for (let x = x0; x <= x1; x++) sum += surface[x];
+  const gy = Math.round(sum / (x1 - x0 + 1)), B = BIOMES[bk];
+  const set = (x, y, t) => { if (inBounds(x, y)) world[idx(x, y)] = t; };
+  const setW = (x, y, t) => { if (inBounds(x, y)) wall[idx(x, y)] = t; };
+  // 땅 고르기 (가장자리는 비스듬히)
+  for (let x = x0 - 6; x <= x1 + 6; x++) {
+    if (x < 1 || x >= W - 1) continue;
+    const edge = x < x0 ? (x0 - x) / 6 : x > x1 ? (x - x1) / 6 : 0;
+    const tgt = Math.round(gy + (surface[x] - gy) * edge);
+    for (let y = Math.min(surface[x], tgt) - 4; y <= tgt + 24; y++) {
+      if (!inBounds(x, y)) continue;
+      const t = world[idx(x, y)];
+      if (t === BEDROCK || (t !== WATER && INFO[t] && INFO[t].hard < 0)) continue;
+      if (y > tgt) { world[idx(x, y)] = AIR; if (y > tgt) wall[idx(x, y)] = AIR; }
+      else if (y === tgt) world[idx(x, y)] = B.top;
+      else if (y > tgt - 4 || t === WATER) { world[idx(x, y)] = B.soil; if (y < tgt) wall[idx(x, y)] = B.soil; }
+      else if (t === AIR || t === WATER) world[idx(x, y)] = STONE;
+    }
+    surface[x] = tgt;
+  }
+  const v = { vid, bk, name: VNAMES[bk] || "마을", x0, x1, gy, houses: [], folk: [] };
+  // 집 3채 (가운데 집이 촌장 집), 사이에 광장
+  const n = x1 - x0 >= 48 ? 3 : 3, HW = 10, gap = Math.floor((x1 - x0 + 1 - n * HW) / (n + 1));
+  const roles = ["farmer", "elder", "miner"], roles2 = ["hunter", "healer", "kid"];
+  for (let h = 0; h < n; h++) {
+    const hx0 = x0 + gap + h * (HW + gap), hx1 = hx0 + HW - 1, fy = gy, top = gy + 6;
+    for (let x = hx0; x <= hx1; x++) { set(x, fy, PLANK); for (let y = fy + 1; y < top; y++) { set(x, y, AIR); setW(x, y, PLANK); } }
+    for (let y = fy + 1; y < top; y++) { set(hx0, y, PLANK); set(hx1, y, PLANK); }
+    // 지붕: 벽돌 두 줄, 위로 갈수록 좁게
+    for (let x = hx0 - 1; x <= hx1 + 1; x++) set(x, top, BRICK);
+    for (let x = hx0 + 1; x <= hx1 - 1; x++) set(x, top + 1, BRICK);
+    for (let x = hx0 + 3; x <= hx1 - 3; x++) set(x, top + 2, BRICK);
+    const doorX = h === 0 ? hx1 : hx0, winX = h === 0 ? hx0 : hx1;
+    set(doorX, fy + 1, DOOR); set(doorX, fy + 2, DOOR);
+    set(winX, fy + 3, GLASS); set(winX, fy + 4, GLASS);
+    const inX = h === 0 ? hx0 + 1 : hx1 - 1;
+    set(inX, fy + 1, BENCH); set(Math.round((hx0 + hx1) / 2), fy + 4, TORCH);
+    set(inX + (h === 0 ? 2 : -2), fy + 1, TABLE); set(inX + (h === 0 ? 3 : -3), fy + 1, CHAIR);
+    set(Math.round((hx0 + hx1) / 2) + (h === 0 ? 1 : -1), top - 1, LANTERN);
+    if (h === 1) set(inX + (h === 0 ? 4 : -4), fy + 1, CHEST);
+    else set(inX + (h === 0 ? 1 : -1), fy + 3, SHELF);
+    v.houses.push([hx0, hx1]);
+    const cx = (hx0 + hx1) / 2;
+    v.folk.push({ id: vid * 10 + h * 2, role: roles[h], x: cx - 1.5, y: fy + 1, hx0: hx0 + 1, hx1: hx1 - 1 });
+    v.folk.push({ id: vid * 10 + h * 2 + 1, role: roles2[h], x: cx + 1.5, y: fy + 1, hx0: hx0 + 1, hx1: hx1 - 1 });
+  }
+  // 광장: 등불 기둥, 우물, 울타리
+  for (let h = 0; h <= n; h++) {
+    const px = h === 0 ? x0 + Math.floor(gap / 2) : h === n ? x1 - Math.floor(gap / 2) : x0 + gap + h * (HW + gap) - Math.ceil(gap / 2);
+    for (let y = gy + 1; y <= gy + 3; y++) set(px, y, PILLAR);
+    set(px, gy + 4, TORCH);
+  }
+  const wx = Math.round((x0 + x1) / 2) + (gap >= 5 ? 0 : 0);
+  void wx;
+  for (const x of [x0 - 3, x0 - 2, x1 + 2, x1 + 3]) if (inBounds(x, surface[x] + 1)) set(x, surface[x] + 1, FENCE);
+  return v;
+}
+// ---- 망루와 버려진 야영지 ----
+function addOutposts(r) {
+  const spots = [], spawnX = W >> 1;
+  const taken = (x) => structs.some(s => x > s.x0 - 12 && x < s.x1 + 12) || villages.some(v => x > v.x0 - 24 && x < v.x1 + 24) || spots.some(q => Math.abs(q - x) < 50) || Math.abs(x - spawnX) < 26;
+  const want = Math.round(W / 120);
+  for (let t = 0; t < 400 && spots.length < want; t++) {
+    const x = 20 + Math.floor(r() * (W - 40));
+    if (taken(x)) continue;
+    const s = surface[x], tt = world[idx(x, s)];
+    if (tt === WATER || !INFO[tt].solid) continue;
+    spots.push(x);
+  }
+  const set = (x, y, t) => { if (inBounds(x, y)) world[idx(x, y)] = t; };
+  spots.forEach((x, i) => {
+    let g = 0; for (let k = -3; k <= 3; k++) g = Math.max(g, surface[x + k]);
+    if (i % 2 === 0) {
+      // 망루: 돌벽돌 기둥 속 사다리, 꼭대기에 상자
+      const hgt = 14;
+      for (let k = -2; k <= 2; k++) for (let y = surface[x + k] + 1; y <= g; y++) set(x + k, y, BRICK);
+      for (let y = g + 1; y <= g + hgt; y++) { set(x - 2, y, BRICK); set(x + 2, y, BRICK); for (let k = -1; k <= 1; k++) { set(x + k, y, AIR); if (inBounds(x + k, y)) wall[idx(x + k, y)] = BRICK; } set(x, y, LADDER); }
+      set(x - 2, g + 1, AIR); set(x - 2, g + 2, AIR); // 입구
+      set(x - 2, g + 8, GLASS); set(x + 2, g + 8, GLASS);
+      for (let k = -4; k <= 4; k++) set(x + k, g + hgt + 1, PLANK);
+      set(x, g + hgt + 1, LADDER);
+      set(x - 4, g + hgt + 2, FENCE); set(x + 4, g + hgt + 2, FENCE);
+      set(x + 2, g + hgt + 2, CHEST); set(x - 2, g + hgt + 2, TORCH);
+    } else {
+      // 버려진 야영지: 무너진 판자벽, 상자, 꺼진 화톳불
+      for (let k = -4; k <= 4; k++) { for (let y = surface[x + k] + 1; y <= g; y++) set(x + k, y, SOIL); set(x + k, g, world[idx(x + k, g)] || SOIL); for (let y = g + 1; y < g + 6; y++) set(x + k, y, AIR); }
+      for (let y = g + 1; y <= g + 3; y++) { set(x - 4, y, r() < 0.7 ? PLANK : AIR); }
+      for (let y = g + 1; y <= g + 2; y++) { set(x + 4, y, r() < 0.6 ? PLANK : AIR); }
+      set(x - 3, g + 1, CHEST); set(x, g + 1, TORCH); set(x + 2, g + 1, CHAIR); set(x + 3, g + 1, TABLE);
+    }
+  });
+  return spots;
+}
+// 새 월드에 마을과 망루를 짓고, 예전 월드에는 불러올 때 지어줘
+{
+  const _gen = generate;
+  generate = (s, w) => { _gen(s, w); villages = addVillages(rng(s + 151)); addOutposts(rng(s + 161)); computeLight(); folkFromVillages(); };
+  const _ws = worldSnap;
+  worldSnap = () => Object.assign(_ws(), { v15: 1, vl: villages });
+  const _lw = loadWorld;
+  loadWorld = d => {
+    _lw(d);
+    if (Array.isArray(d.vl)) villages = d.vl.filter(v => v && Array.isArray(v.folk));
+    else { villages = addVillages(rng(d.seed + 151)); addOutposts(rng(d.seed + 161)); computeLight(); }
+    folkFromVillages();
+  };
+}
+function folkFromVillages() {
+  folk = [];
+  for (const v of villages) for (const f of v.folk) folk.push({ ...f, vid: v.vid, vname: v.name, name: FOLKNAMES[(f.id * 7 + seed) % FOLKNAMES.length], vx: 0, vy: 0, face: 1, t: Math.random() * 5, walk: 0, dir: 0, grounded: false, hx0: f.hx0, hx1: f.hx1 });
+}
+// ---- 주민 움직임, 그리기, 말 걸기 ----
+function stepFolk(dt) {
+  if (dim !== "over") return;
+  for (const f of folk) {
+    f.t += dt; f.walk -= dt;
+    if (Math.abs(f.x - player.x) > 80) continue;
+    if (f.walk <= 0) { f.walk = 1.5 + Math.random() * 3.5; f.dir = Math.random() < 0.45 ? 0 : Math.random() < 0.5 ? -1 : 1; }
+    if (f.x < f.hx0) f.dir = 1; else if (f.x > f.hx1 + 1) f.dir = -1;
+    if (npcOpen === f) f.dir = 0;
+    f.vx = (f.dir || 0) * (f.role === "kid" ? 2 : 1.2); if (f.dir) f.face = f.dir;
+    f.vy = Math.max(f.vy - 40 * dt, -20);
+    const nx = f.x + f.vx * dt;
+    if (!boxHitsSolid(nx, f.y)) f.x = nx; else f.dir = -(f.dir || 1);
+    const ny = f.y + f.vy * dt; f.grounded = false;
+    if (!boxHitsSolid(f.x, ny)) f.y = ny; else { if (f.vy < 0) { f.y = Math.floor(ny) + 1; f.grounded = true; } f.vy = 0; }
+    if (f.y < 1) f.y = surface[Math.floor(f.x)] + 1;
+  }
+}
+function folkAt(wx, wy) { return dim === "over" ? folk.find(f => Math.abs(wx - f.x) < 0.7 && wy > f.y - 0.2 && wy < f.y + 2.1) : null; }
+function drawFolk(ox, oy) {
+  if (dim !== "over") return;
+  for (const f of folk) {
+    if (Math.abs(f.x - cam.x) > view.w / TS) continue;
+    const im = bossImg("npc_f_" + f.role, Math.abs(f.vx) > 0.3 ? Math.floor(f.t * 6) % 2 : 0);
+    const sc = f.role === "kid" ? 0.8 : 1;
+    const sx = Math.round((ox + f.x * TS) / PX) * PX, sy = Math.round((oy - f.y * TS) / PX) * PX, w = im.width * PX * sc, h = im.height * PX * sc;
+    ctx.save(); ctx.translate(sx, sy); if (f.face < 0) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+    // 부탁이 있으면 머리 위에 표시: ! 새 부탁, ? 다 됐어
+    const q = folkQuest(f), mark = q && q.active && q.ready() ? "?" : !q || !q.active ? (f.role === "trader" ? "" : "!") : "";
+    if (mark && Math.hypot(f.x - player.x, f.y - player.y) < 30) {
+      ctx.font = "16px " + FONT_D(); ctx.textAlign = "center";
+      const by = sy - h - 6 + Math.sin(time * 4 + f.id) * 2;
+      ctx.fillStyle = "#000"; ctx.fillText(mark, sx + 1, by + 1); ctx.fillStyle = mark === "?" ? "#7affa0" : "#ffd25a"; ctx.fillText(mark, sx, by);
+    }
+  }
+}
+{ const _dn = drawNpcs; drawNpcs = (ox, oy) => { _dn(ox, oy); drawFolk(ox, oy); drawQuestArrow(ox, oy); }; }
+// ---- 부탁 ----
+const qk = (p, f) => p + "_" + f.id;
+const repLv = () => Math.min(5, Math.floor((prog.vr || 0) / 3));
+const HUNT = [["gloom", "thorn", "ash"], ["rock", "spore", "leech", "gloom"], ["beetle", "wisp", "nfox", "nmoth"], ["beetle", "wisp", "nrock", "spider"], ["spider", "cbat"], ["lizard", "magma"], ["lizard", "magma", "shadeknight"], ["shadeknight", "shadearcher", "magma"]];
+function qRng(f, i) { return rng(seed * 31 + f.id * 977 + i * 131); }
+function questOf(f) {
+  const i = prog[qk("vq", f)] || 0, T = prog[qk("va", f)] ? (prog[qk("vt", f)] || 0) : Math.min(7, bossCount()), r = qRng(f, i);
+  const pick = a => a[Math.floor(r() * a.length)];
+  const ember = 8 + T * 6 + Math.floor(r() * 6);
+  const R = { ember, items: [] };
+  let q;
+  if (f.role === "farmer") {
+    const it = pick(T < 1 ? [[BERRY, 8], [MEAT, 4], [TRUNK, 20]] : T < 3 ? [[COOKED, 4], [F_MOSS, 3], [HIDE, 6]] : T < 5 ? [[D_GRILL, 3], [F_FROST, 3], [D_STEW, 2]] : [[D_SKEWER, 3], [F_CRYS, 3], [D_CRYS, 2]]);
+    q = { type: "fetch", t: it[0], n: it[1] }; R.items.push([pick([D_GRILL, D_STEW, D_SKEWER, COOKED]), 2]);
+  } else if (f.role === "miner") {
+    const it = pick(T < 1 ? [[STONE, 30], [IRONORE, 8]] : T < 2 ? [[IRONBAR, 6], [EMBER, 15]] : T < 4 ? [[FROSTORE, 10], [IRONBAR, 10]] : T < 5 ? [[CRYSTAL, 12], [FROSTBAR, 6]] : T < 7 ? [[ASHORE, 8], [MAGMA, 10]] : [[STARSHARD, 4], [ASHBAR, 6]]);
+    q = { type: "fetch", t: it[0], n: it[1] }; R.ember += 10; R.items.push([T < 2 ? IRONBAR : T < 4 ? FROSTBAR : ASHBAR, 3]);
+  } else if (f.role === "hunter") {
+    const pool = HUNT[Math.min(7, T)].filter(k => MON[k]);
+    q = { type: "hunt", kind: pick(pool), n: 5 + T + Math.floor(r() * 3) }; R.items.push([HEALPOT, 2], [HIDE, 3]);
+  } else if (f.role === "healer") {
+    const it = pick(T < 2 ? [[SPORE, 6], [JELLY, 6], [BERRY, 10]] : T < 4 ? [[GLOWCAP, 4], [CRYSTAL, 6]] : [[GLOWCAP, 6], [MAGMA, 6], [CRYSTAL, 10]]);
+    q = { type: "fetch", t: it[0], n: it[1] }; R.items.push([HEALPOT, 2 + (T >> 1)]);
+  } else if (f.role === "kid") {
+    q = { type: "map" }; R.ember = Math.round(R.ember * 0.6);
+  } else if (f.role === "elder") {
+    const others = villages.filter(v => v.vid !== f.vid);
+    if (i % 2 === 0 && others.length) { const tv = others[Math.floor(r() * others.length)]; q = { type: "letter", vid: tv.vid, vname: tv.name }; R.ember += 15 + T * 4; R.relic = 0.12; }
+    else { q = { type: "seal" }; R.ember += 20; R.items.push([HEALPOT, 3]); R.relic = 0.2; }
+  } else return null;
+  q.R = R; q.idx = i; q.T = T;
+  return q;
+}
+function folkQuest(f) {
+  if (f.role === "trader") return null;
+  const q = questOf(f); if (!q) return null;
+  q.active = !!prog[qk("va", f)];
+  q.ready = () => {
+    if (q.type === "fetch") return countItem(q.t) >= q.n;
+    if (q.type === "hunt") return (prog[qk("vg", f)] || 0) >= q.n;
+    if (q.type === "map") return getBlock(prog[qk("vx", f)] | 0, prog[qk("vy", f)] | 0) !== CHEST;
+    if (q.type === "letter") return !!prog[qk("vd", f)];
+    if (q.type === "seal") return openedSeals() > (prog[qk("vg", f)] || 0);
+    return false;
+  };
+  return q;
+}
+const openedSeals = () => structs.filter(s => s.seal && s.seal.length && prog["o_" + s.k]).length;
+function questText(f, q) {
+  if (q.type === "fetch") return INFO[q.t].name + " " + q.n + "개 가져다줘 (지금 " + Math.min(q.n, countItem(q.t)) + "개)";
+  if (q.type === "hunt") return MON[q.kind].name + " " + q.n + "마리 잡아줘 (" + Math.min(q.n, prog[qk("vg", f)] || 0) + "/" + q.n + ")";
+  if (q.type === "map") { if (!q.active) return "보물 지도를 주웠는데 너무 멀어. 대신 찾아줄래?"; const dx = (prog[qk("vx", f)] | 0) - player.x; return "지도에 그려진 상자 찾기 · " + (dx < 0 ? "왼쪽" : "오른쪽") + " " + Math.abs(Math.round(dx)) + "칸, 땅 밑"; }
+  if (q.type === "letter") return q.vname + " 촌장에게 편지 전하기";
+  if (q.type === "seal") return "사당이나 요새의 봉인문 하나 더 열기 (열린 봉인 " + openedSeals() + "개)";
+  return "";
+}
+const rewardText = R => ["불씨석 " + R.ember, ...R.items.map(([t, n]) => INFO[t].name + (n > 1 ? " " + n : "")), R.relic ? "가끔 유물" : ""].filter(Boolean).join(", ");
+function acceptQuest(f) {
+  const q = questOf(f); if (!q) return;
+  prog[qk("va", f)] = 1; prog[qk("vt", f)] = q.T; prog[qk("vg", f)] = 0; delete prog[qk("vd", f)];
+  if (q.type === "map") placeTreasure(f, q);
+  if (q.type === "letter") { const left = invAdd(LETTER, 1); if (left > 0) drops.push({ x: player.x, y: player.y + 1, vx: 0, vy: 3, type: LETTER, t: 0 }); }
+  if (q.type === "seal") prog[qk("vg", f)] = openedSeals();
+  if (q.type === "map") { const left = invAdd(TMAP, 1); if (left > 0) drops.push({ x: player.x, y: player.y + 1, vx: 0, vy: 3, type: TMAP, t: 0 }); }
+  saveDirty = true; sfx("click"); renderInv(); toast("부탁을 받았어: " + questText(f, folkQuest(f)));
+}
+function placeTreasure(f, q) {
+  const r = qRng(f, q.idx + 500);
+  for (let t = 0; t < 80; t++) {
+    const x = Math.round(f.x + (r() < 0.5 ? -1 : 1) * (60 + r() * 110));
+    if (x < 6 || x >= W - 6) continue;
+    const y = surface[x] - 6 - Math.floor(r() * 8);
+    const tt = getBlock(x, y);
+    if (y < 8 || !INFO[tt].solid || INFO[tt].hard < 0 || tt === CHEST || tt === DCHEST) continue;
+    setBlock(x, y, CHEST);
+    prog[qk("vx", f)] = x; prog[qk("vy", f)] = y; return;
+  }
+  prog[qk("vx", f)] = Math.round(f.x) + 40; prog[qk("vy", f)] = 0;
+}
+function finishQuest(f) {
+  const q = folkQuest(f); if (!q || !q.active || !q.ready()) return;
+  if (q.type === "fetch") takeItem(q.t, q.n);
+  if (q.type === "map") takeItem(TMAP, 1);
+  giveReward(q.R);
+  prog[qk("vq", f)] = (prog[qk("vq", f)] || 0) + 1; delete prog[qk("va", f)]; delete prog[qk("vg", f)]; delete prog[qk("vd", f)];
+  const lv0 = repLv(); prog.vr = (prog.vr || 0) + 1;
+  if (repLv() > lv0) showBanner("마을 사람들이 너를 믿어", "평판 " + repLv() + "단계 · 마을 가게가 더 싸져");
+  saveDirty = true; renderInv();
+}
+const RELIC_GIFTS = () => [ACC_MAGNET, ACC_HAT, ACC_JELLY, ACC_CLOAK].filter(t => INFO[t] && !ownRelic(t));
+function giveReward(R) {
+  const at = (t, n) => { const left = invAdd(t, n); if (left > 0) dropItem(player.x, player.y + 1, t, left); };
+  at(EMBER, R.ember); for (const [t, n] of R.items) at(t, n);
+  let extra = "";
+  if (R.relic && Math.random() < R.relic) { const g = RELIC_GIFTS(); if (g.length) { const t = g[Math.floor(Math.random() * g.length)]; at(t, 1); extra = " · 유물 " + INFO[t].name + "!"; } }
+  sfx("chest"); toast("부탁을 들어줬어! " + rewardText(R).replace(", 가끔 유물", "") + extra);
+  for (let i = 0; i < 20; i++) { const a = Math.random() * 6.283; parts.push({ x: player.x, y: player.y + 1.2, vx: Math.cos(a) * 4, vy: Math.abs(Math.sin(a)) * 6, life: 0.9, max: 0.9, col: i % 2 ? "#ffd25a" : "#7affa0", size: 1, grav: 4, glow: true }); }
+}
+// 편지 받는 촌장
+function deliverLetter(target) {
+  for (const f of folk) {
+    if (f.role !== "elder" || !prog[qk("va", f)]) continue;
+    const q = questOf(f);
+    if (q.type !== "letter" || q.vid !== target.vid || prog[qk("vd", f)] || countItem(LETTER) < 1) continue;
+    takeItem(LETTER, 1); prog[qk("vd", f)] = 1; saveDirty = true; renderInv();
+    toast(target.vname + " 촌장: 편지 고마워. " + f.vname + " 촌장에게 잘 받았다고 전해줘"); sfx("chest");
+    return true;
+  }
+  return false;
+}
+// ---- 사냥 부탁 세기 ----
+{
+  const _omk = onMonsterKilled;
+  onMonsterKilled = m => {
+    _omk(m);
+    for (const f of folk) {
+      if (f.role !== "hunter" || !prog[qk("va", f)]) continue;
+      const q = questOf(f);
+      if (q.type === "hunt" && q.kind === m.kind) { const g = (prog[qk("vg", f)] || 0) + 1; prog[qk("vg", f)] = g; if (g === q.n) toast(f.vname + " " + f.name + "의 부탁을 끝냈어. 돌아가서 보상 받아"); }
+    }
+    if (m.vr !== undefined) VR.kills++;
+  };
+}
+// ---- 주민 창 ----
+function openFolk(f) {
+  npcOpen = f; f.folk = true;
+  if (f.role === "elder" && deliverLetter(f)) {}
+  renderFolk(); npcEl.hidden = false; sfx("click");
+}
+const FOLKSHOP = {
+  farmer: [[BERRY, 2, 5], [COOKED, 3], [MEAT, 2, 2], [D_GRILL, 4]],
+  miner: [[TORCH, 2, 10], [IRONBAR, 4], [WHET, 8], [IRONORE, 1, 2]],
+  hunter: [[HIDE, 2], [FEATHER, 2, 3], [HEALPOT, 7]],
+  healer: [[HEALPOT, 5], [JELLY, 2, 2], [D_STEW, 5]],
+  trader: [[ACC_MAGNET, 70], [ACC_HAT, 55], [ACC_JELLY, 80], [HEALPOT, 4], [WHET, 6], [CRATE, 10], [STARSHARD, 15]],
+};
+function folkPrice(p) { return Math.max(1, Math.round(shopPrice(p) * (1 - 0.04 * repLv()))); }
+function renderFolk() {
+  const f = npcOpen; if (!f || !f.folk) return;
+  const R = ROLES[f.role];
+  document.getElementById("npcName").textContent = R.title + " " + f.name + " · " + f.vname;
+  const q = folkQuest(f), list = [];
+  const greet = { elder: "어서 와. 이 마을은 등불 덕에 버티고 있어", farmer: "밭일은 끝이 없어", hunter: "밤엔 그늘결이 짙어져. 조심해", miner: "땅속 깊이 갈수록 좋은 광석이 나와", healer: "다치면 약초가 최고야", kid: "모험가다! 나도 크면 등불지기 할 거야", trader: "멀리서 왔어. 귀한 걸 좀 가져왔지" }[f.role];
+  let line = greet;
+  if (EVT.k === "festival" && f.role !== "trader") line = "등불 축제 날이야! 하나 먹고 가";
+  if (q) {
+    if (!q.active) line += " · 부탁 하나 들어줄래? " + questText(f, q);
+    else if (q.ready()) line = "벌써 해줬구나! 정말 고마워";
+    else line = "부탁한 거: " + questText(f, q);
+  }
+  document.getElementById("npcLine").textContent = line;
+  const btn = (txt, on, dis) => { const b = document.createElement("button"); b.type = "button"; b.className = "recipe"; b.style.display = "block"; b.style.textAlign = "center"; b.textContent = txt; b.disabled = !!dis; b.addEventListener("click", () => { on(); renderFolk(); }); list.push(b); };
+  if (q && !q.active) btn("부탁 들어주기 · 보상: " + rewardText(q.R), () => acceptQuest(f));
+  if (q && q.active && q.ready()) btn("보상 받기 · " + rewardText(q.R), () => finishQuest(f));
+  if (q && q.active && !q.ready()) btn("부탁 그만두기", () => { delete prog[qk("va", f)]; delete prog[qk("vg", f)]; if (q.type === "letter") takeItem(LETTER, 1); if (q.type === "map") takeItem(TMAP, 1); renderInv(); toast("부탁을 그만뒀어"); });
+  if (f.role === "elder") btn("쉬어가기 (생명 회복, 공짜)", () => { player.hp = maxHP(); sfx("craft"); toast("푹 쉬었어"); }, player.hp >= maxHP());
+  if (EVT.k === "festival" && f.role !== "trader") btn("축제 음식 받기", () => { f.fest = Math.floor(dayClock / CYCLE); const t = [D_GRILL, D_STEW, D_SKEWER, D_GLOW][f.id % 4]; const left = invAdd(t, 1); if (left > 0) dropItem(player.x, player.y + 1, t, 1); sfx("chest"); renderInv(); }, f.fest === Math.floor(dayClock / CYCLE));
+  const shop = FOLKSHOP[f.role];
+  if (shop) {
+    const money = document.createElement("p"); money.className = "money"; money.textContent = "내 불씨석 " + countItem(EMBER) + "개" + (repLv() ? " · 평판 " + repLv() + "단계 할인" : ""); list.push(money);
+    for (const [t, price0, n2] of shop) {
+      if (!INFO[t]) continue;
+      const price = folkPrice(price0);
+      const b = document.createElement("button"); b.type = "button"; b.className = "recipe"; b.disabled = countItem(EMBER) < price;
+      const img = document.createElement("img"); img.src = iconURL[t]; img.alt = "";
+      const nm = document.createElement("span"); nm.className = "rn"; nm.textContent = INFO[t].name + (n2 > 1 ? " ×" + n2 : "");
+      const ing = document.createElement("span"); ing.className = "ri"; ing.textContent = "불씨석 " + price + (INFO[t].special ? " · " + INFO[t].special : "");
+      b.append(img, nm, ing);
+      b.addEventListener("click", () => { if (countItem(EMBER) < price) return; removeItem(EMBER, price); const left = invAdd(t, n2 || 1); if (left > 0) dropItem(player.x, player.y + 1, t, left); sfx("craft"); renderInv(); renderFolk(); });
+      list.push(b);
+    }
+  }
+  document.getElementById("npcShop").replaceChildren(...list);
+}
+{
+  const _rs = renderShop; renderShop = () => { if (npcOpen && npcOpen.folk) return renderFolk(); return _rs(); };
+  const _r = v9Right;
+  v9Right = (sel, cx, cy, wx, wy) => {
+    const f = folkAt(wx, wy);
+    if (f && Math.hypot(f.x - player.x, f.y - player.y) < REACH) { openFolk(f); return true; }
+    return _r(sel, cx, cy, wx, wy);
+  };
+}
+// ---- 보물 지도 화살표 ----
+function drawQuestArrow(ox, oy) {
+  if (dim !== "over" || countItem(TMAP) < 1) return;
+  const f = folk.find(q => q.role === "kid" && prog[qk("va", q)] && getBlock(prog[qk("vx", q)] | 0, prog[qk("vy", q)] | 0) === CHEST);
+  if (!f) return;
+  const tx = (prog[qk("vx", f)] | 0) + 0.5, ty = (prog[qk("vy", f)] | 0) + 0.5;
+  const sx = ox + tx * TS, sy = oy - ty * TS, cx = view.w / 2, cy = view.h / 2;
+  const inView = sx > 40 && sx < view.w - 40 && sy > 40 && sy < view.h - 40;
+  ctx.save();
+  if (inView) { ctx.strokeStyle = "rgba(255,80,60," + (0.6 + 0.3 * Math.sin(time * 6)) + ")"; ctx.lineWidth = PX * 2; const d = TS * 0.6; ctx.beginPath(); ctx.moveTo(sx - d, sy - d); ctx.lineTo(sx + d, sy + d); ctx.moveTo(sx + d, sy - d); ctx.lineTo(sx - d, sy + d); ctx.stroke(); }
+  else {
+    const a = Math.atan2(sy - cy, sx - cx), R = Math.min(view.w, view.h) / 2 - 60, ax = cx + Math.cos(a) * R, ay = cy + Math.sin(a) * R;
+    ctx.translate(ax, ay); ctx.rotate(a); ctx.fillStyle = "rgba(255,90,60,0.85)";
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-8, -10); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+// ---- 부탁 목록 (오른쪽 위 목표 아래) ----
+const vqEl = document.createElement("div"); vqEl.className = "vq"; goalEl.parentElement.appendChild(vqEl);
+{ const st = document.createElement("style"); st.textContent = ".quest .vq { font-size: 11px; line-height: 1.4; color: #b8f0c8; margin-top: 4px; } .quest .vq:empty { display: none; } .quest .vq div::before { content: '· '; }"; document.head.appendChild(st); }
+let vqKey = "";
+function renderVQ() {
+  const rows = [];
+  for (const f of folk) { if (!prog[qk("va", f)]) continue; const q = folkQuest(f); if (!q) continue; rows.push((q.ready() ? "✔ " : "") + f.vname + " " + ROLES[f.role].title + ": " + questText(f, q)); }
+  const key = rows.join("|");
+  if (key === vqKey) return; vqKey = key;
+  vqEl.replaceChildren(...rows.slice(0, 4).map(t => { const d = document.createElement("div"); d.textContent = t; return d; }));
+}
+// ---- 이벤트: 마을 습격, 등불 축제, 떠돌이 상단 ----
+Object.assign(EVENTS, {
+  festival: { name: "등불 축제", text: "마을마다 등불 축제가 열렸어. 주민한테 말 걸면 음식을 나눠줘", night: false },
+  caravan: { name: "떠돌이 상단", text: "가까운 마을에 상단이 왔어. 귀한 유물을 팔아", night: false },
+});
+const VR = { on: false, vid: -1, wave: 0, t: 0, kills: 0, need: 0 };
+const nearVillage = (r) => villages.find(v => player.x > v.x0 - r && player.x < v.x1 + r);
+function stepVillageEvents(dt) {
+  if (!started || dim !== "over") return;
+  if (net.guest) return;
+  const ph = phaseAt(((dayClock % CYCLE) + CYCLE) % CYCLE);
+  if (ph !== VR.lastPh) {
+    const prev = VR.lastPh; VR.lastPh = ph;
+    if (prev && ph === "night" && !VR.on && prog.boar && !bosses.length && !raid) { const v = nearVillage(70); if (v && Math.random() < 0.35) startVRaid(v); }
+    if (ph === "dawn" && VR.on) { VR.on = false; toast("아침이 와서 그늘결이 물러났어. " + villages[VR.vid].name + "이(가) 조금 다쳤어"); }
+  }
+  if (VR.on) {
+    const v = villages.find(q => q.vid === VR.vid);
+    VR.t -= dt;
+    const alive = monsters.filter(m => m.vr === VR.vid).length;
+    if (VR.wave < 3 && (VR.t <= 0 || alive === 0)) { VR.wave++; VR.t = 25; spawnVRaid(v); }
+    else if (VR.wave >= 3 && alive === 0) endVRaid(v);
+  }
+  // 떠돌이 상단
+  if (EVT.k === "caravan" && !folk.some(f => f.role === "trader")) {
+    const v = villages.slice().sort((a, b) => Math.abs((a.x0 + a.x1) / 2 - player.x) - Math.abs((b.x0 + b.x1) / 2 - player.x))[0];
+    if (v) { const x = (v.x0 + v.x1) / 2; folk.push({ id: 900 + v.vid, role: "trader", vid: v.vid, vname: v.name, name: "모래", x, y: v.gy + 1, hx0: v.x0 + 2, hx1: v.x1 - 2, vx: 0, vy: 0, face: 1, t: 0, walk: 0, dir: 0 }); toast(v.name + "에 떠돌이 상단이 왔어"); }
+  }
+  if (EVT.k !== "caravan") for (let i = folk.length - 1; i >= 0; i--) if (folk[i].role === "trader") { if (npcOpen === folk[i]) closeNpc(); folk.splice(i, 1); }
+  // 축제: 마을 위로 불꽃
+  if (EVT.k === "festival") for (const v of villages) if (Math.abs((v.x0 + v.x1) / 2 - cam.x) < view.w / TS && Math.random() < dt * 1.5) {
+    const x = v.x0 + Math.random() * (v.x1 - v.x0), y = v.gy + 14 + Math.random() * 6, col = ["#ffd25a", "#ff7a9a", "#7affd0", "#a8c8ff"][Math.floor(Math.random() * 4)];
+    for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; parts.push({ x, y, vx: Math.cos(a) * 5, vy: Math.sin(a) * 5, life: 1, max: 1, col, size: 1, grav: 2, glow: true }); }
+  }
+}
+function startVRaid(v) {
+  VR.on = true; VR.vid = v.vid; VR.wave = 0; VR.t = 3; VR.kills = 0;
+  showBanner(v.name + " 습격!", "그늘결이 마을로 몰려와. 세 번의 공격을 막아내"); sfx("roar");
+}
+function spawnVRaid(v) {
+  const n = 3 + VR.wave + Math.min(3, bossCount() >> 1);
+  for (let k = 0; k < n; k++) {
+    const side = k % 2 ? -1 : 1, x = side < 0 ? v.x0 - 10 - Math.random() * 8 : v.x1 + 10 + Math.random() * 8, xi = Math.max(2, Math.min(W - 3, Math.floor(x)));
+    const kind = k % 3 === 2 ? "shadearcher" : "shadeknight";
+    const y = surface[xi] + 1;
+    if (boxHitsSolid(xi + 0.5, y + 0.02, MON[kind].w, MON[kind].h)) continue;
+    addMonster(kind, xi + 0.5, y); const m = monsters[monsters.length - 1]; m.vr = v.vid; m.angry = true;
+    if (bossCount() >= 4) { m.hp = Math.round(m.hp * 1.8); }
+  }
+  toast(v.name + " 습격 " + VR.wave + "/3");
+}
+function endVRaid(v) {
+  VR.on = false;
+  const x = (v.x0 + v.x1) / 2, T = bossCount();
+  dropItem(x, v.gy + 2, EMBER, 20 + T * 5); dropItem(x, v.gy + 2, HEALPOT, 2);
+  if (Math.random() < 0.25) { const g = RELIC_GIFTS(); if (g.length) dropItem(x, v.gy + 2, g[Math.floor(Math.random() * g.length)], 1); }
+  prog.vr = (prog.vr || 0) + 2; prog.vdef = (prog.vdef || 0) + 1; saveDirty = true;
+  showBanner(v.name + "을(를) 지켜냈다", "주민들이 고마워해 · 평판이 올랐어"); sfx("chest");
+}
+// 마을 집은 내 집으로 치지 않아 (집 짓기 목표, 이사 오는 NPC)
+{ const _fh = findHouses; findHouses = () => _fh().filter(h => { const x = h.id % W, y = (h.id / W) | 0; return !villages.some(v => x >= v.x0 - 1 && x <= v.x1 + 1 && y >= v.gy && y <= v.gy + 8); }); }
+{ const _s12 = stepV12; stepV12 = dt => { _s12(dt); stepFolk(dt); stepVillageEvents(dt); if ((folkTimer -= dt) <= 0) { folkTimer = 0.5; renderVQ(); } }; }
+// ---- 도전과제 ----
+ACH.push(
+  ["vil1", "이웃 돕기", "마을 주민의 부탁 하나 들어주기", () => (prog.vr || 0) >= 1, "마을"],
+  ["vil5", "마을의 일꾼", "부탁 다섯 개 들어주기", () => (prog.vr || 0) >= 5, "마을"],
+  ["vilall", "길 위의 등불지기", "마을 다섯 곳을 모두 찾아가기", () => villages.length && villages.every(v => prog["vv_" + v.vid]), "마을"],
+  ["vdef", "마을 지킴이", "마을 습격을 막아내기", () => (prog.vdef || 0) >= 1, "마을"],
+);
+{ const _s = stepAch; stepAch = dt => { const v = nearVillage(0); if (v && !prog["vv_" + v.vid]) { prog["vv_" + v.vid] = 1; saveDirty = true; } _s(dt); }; }
+function villageName(x, y) { if (dim !== "over" || typeof villages === "undefined") return ""; const v = villages.find(q => x >= q.x0 - 4 && x <= q.x1 + 4 && y > q.gy - 3 && y < q.gy + 14); return v ? v.name : ""; }
+const LK12 = { startEventX: k => startEvent(k), computeLightX: () => computeLight(), villages: () => villages, folk: () => folk, folkQuest, questOf, acceptQuest, finishQuest, openFolk, VR, startVRaid, LETTER, TMAP, addVillages,  damageBossX: (b, d, s) => damageBoss(b, d, s), hitMonsterX: (m, d) => hitMonster(m, d), PAT, CO, coApply, coPres, coMsg, coGuestStep, withPlayerAt, bossPhase, crossBeam, pillarAt, get bosses() { return bosses; }, get shots() { return shots; }, spawnBoss: k => spawnBoss(k), stepBossesX: dt => stepBosses(dt), stepMonstersX: dt => stepMonsters(dt), stepNetX: () => stepNet(), BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
 
 function newGame(s) {
   NEWFIELD = true;
