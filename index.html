@@ -151,6 +151,9 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
 .optitle .ot-small { font-family: var(--font-body); font-size: clamp(13px, 1.4vw, 18px); color: #cbb89a; letter-spacing: 6px; opacity: 0; }
 .optitle .ot-big { font-family: var(--font-display); font-size: clamp(64px, 11vw, 150px); color: #ffd890; letter-spacing: 10px; line-height: 1; opacity: 0; transform: scale(1.12); filter: blur(10px);
   background: linear-gradient(180deg, #fff4d0 10%, #ffb04a 60%, #c8571e); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.optitle.dark .ot-big { background: linear-gradient(180deg, #f0e6ff 10%, #a77cff 55%, #3a1e6e); -webkit-background-clip: text; background-clip: text; }
+.optitle.dark .ot-small { color: #b3a4d6; }
+.optitle.dark .ot-line { background: linear-gradient(90deg, transparent, #9a6aff, transparent); }
 .optitle .ot-line { width: 0; height: 2px; background: linear-gradient(90deg, transparent, #ffb04a, transparent); }
 .optitle.show .ot-small { animation: opfade 1.6s 1.2s forwards; }
 .optitle.show .ot-big { animation: optitle 2.4s 0.2s cubic-bezier(.2,.7,.2,1) forwards, opglow 2.6s 2.6s ease-in-out infinite; }
@@ -344,7 +347,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
       <button id="startBtn" type="button">새로 시작</button>
       <button id="startCoop" type="button" class="ghost" hidden>친구 방 들어가기</button>
     </div>
-    <p class="note">v0.16 · 1200칸 세상과 새 지역 모래언덕(모래우물마을), 더위와 추위(지역 전용 옷), 활과 대검, 탐험가의 지도와 미니맵(M), 보관 상자, 중반 보스는 아무 순서로(잡을수록 다음 보스가 세져), 후반 보스 강화, 불씨석 보상과 가게 값 조정 · v0.15 · 1.5배 넓은 세상, 마을 5곳과 주민 부탁, 망루·야영지, 마을 습격·등불 축제·떠돌이 상단, 후반 보스 마지막 단계 패턴, 같이하기에서 몬스터·보스 공유 · v0.14 · 새 지역 노을들판과 필드 보스, 밤에만 나오는 몬스터, 도전과제(J), 처음 목표 5단계 · v0.13 · 장비는 옮겨서 착용, 단서는 사당 4곳 + 성소 하나로 정리, 뜨거운 층 잿불 요새와 하늘 끝 별의 신전(수문장 보스), 음악 새로 · v0.12 · 맵 1.6배, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
+    <p class="note">v0.17 · 녹스바르를 쓰러뜨리면 나오는 반전 영상(그늘왕 모르벤), 1200칸 세상과 새 지역 모래언덕(모래우물마을), 더위와 추위(지역 전용 옷), 활과 대검, 탐험가의 지도와 미니맵(M), 보관 상자, 중반 보스는 아무 순서로(잡을수록 다음 보스가 세져), 후반 보스 강화, 불씨석 보상과 가게 값 조정 · v0.15 · 1.5배 넓은 세상, 마을 5곳과 주민 부탁, 망루·야영지, 마을 습격·등불 축제·떠돌이 상단, 후반 보스 마지막 단계 패턴, 같이하기에서 몬스터·보스 공유 · v0.14 · 새 지역 노을들판과 필드 보스, 밤에만 나오는 몬스터, 도전과제(J), 처음 목표 5단계 · v0.13 · 장비는 옮겨서 착용, 단서는 사당 4곳 + 성소 하나로 정리, 뜨거운 층 잿불 요새와 하늘 끝 별의 신전(수문장 보스), 음악 새로 · v0.12 · 맵 1.6배, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
   </div>
 </div>
 
@@ -5333,6 +5336,7 @@ const OP_LINES = [
   { id: "l5", s: 5, text: "꺼져가는 첫 등불이, 마지막 힘을 짜내 속삭였다." },
   { id: "l6", s: 5, who: "첫 등불", voice: "airy", rate: 0.86, text: "일어나라, 마지막 등불지기여. 용의 배 속에서… 해는 아직 타고 있다." },
 ];
+const OPL = () => OP.lines || OP_LINES;
 const opEst = l => 1.4 + l.text.length * 0.155 / (l.rate || 0.94);
 const opEl = document.getElementById("opening"), opCv = document.getElementById("opCanvas"), opTx = document.getElementById("opText"), opWho = document.getElementById("opWho"), opTitle = document.getElementById("opTitle");
 const OW = 480, OH = 270;
@@ -5624,14 +5628,14 @@ function drawScene(s, st, k, dt, t) {
 }
 // ---------- 진행 ----------
 function opShowLine(i) {
-  OP.line = i; OP.lt = 0; const L = OP_LINES[i];
+  OP.line = i; OP.lt = 0; const L = OPL()[i];
   if (L.s !== OP.scene) { OP.scene = L.s; OP.st = 0; OP.swallowed = false; OP.roared = false; OP.fx.length = 0; }
   opTx.classList.remove("show"); void opTx.offsetWidth;
   opTx.textContent = L.text; opTx.classList.toggle("lamp", !!L.who); opWho.textContent = L.who || ""; opTx.classList.add("show");
 }
 function opSpeakFrom(i) {
   if (!OP.tts) return false;
-  const lines = OP_LINES.slice(i).map(l => ({ id: l.id, text: l.text, voice: l.voice || "rounded", rate: l.rate || 0.94, language: "ko" }));
+  const lines = OPL().slice(i).map(l => ({ id: l.id, text: l.text, voice: l.voice || "rounded", rate: l.rate || 0.94, language: "ko" }));
   OP.voiced = true;
   OP.tts.speak(lines).catch(e => { if (OP.on && e && e.code !== "stopped") OP.voiced = false; });
   return true;
@@ -5644,16 +5648,17 @@ function opFrame(ts) {
   if (OP.title) {
     OP.tt += dt;
     og.setTransform(1, 0, 0, 1, 0, 0); og.fillStyle = "#000"; og.fillRect(0, 0, OW, OH);
-    glow(OW / 2, OH / 2 + 10, 160, [255, 140, 60], 0.18 + 0.05 * Math.sin(OP.tt * 3));
+    glow(OW / 2, OH / 2 + 10, 160, OP.titleCol || [255, 140, 60], 0.18 + 0.05 * Math.sin(OP.tt * 3));
+    if (OP.titleCol) for (const p of OP.fx) if (!p.pc) { p.pc = 1; p.col = Math.random() < 0.5 ? [150, 100, 255] : [215, 190, 255]; }
     opParticles(dt, "ember", 26, [0, OH - 30, OW, 30]);
     if (OP.tt > 5.2) { endOpening(); return; }
   } else {
-    const L = OP_LINES[OP.line];
+    const L = OPL()[OP.line];
     // 음성이 없으면 시간으로 넘기기, 음성이 있으면 onLine 신호로 넘김 (멈춤 대비 안전장치)
     if (OP.lt > (OP.voiced ? opEst(L) * 2.2 + 4 : opEst(L))) opAdvance(false);
     if (!OP.on) return;
-    const sceneLines = OP_LINES.filter(l => l.s === OP.scene), estTotal = sceneLines.reduce((a, l) => a + opEst(l), 0);
-    if (!OP.title) drawScene(OP.scene, OP.st, clamp01(OP.st / estTotal), dt, OP.t);
+    const sceneLines = OPL().filter(l => l.s === OP.scene), estTotal = sceneLines.reduce((a, l) => a + opEst(l), 0);
+    if (!OP.title) (OP.draw || drawScene)(OP.scene, OP.st, clamp01(OP.st / estTotal), dt, OP.t);
   }
   OP.raf = requestAnimationFrame(opFrame);
 }
@@ -5664,11 +5669,14 @@ function opToTitle() {
 function opAdvance(user) {
   if (OP.title) { endOpening(); return; }
   const next = OP.line + 1;
-  if (next >= OP_LINES.length) { if (user && OP.tts && OP.voiced) OP.tts.stop(); opToTitle(); return; }
+  if (next >= OPL().length) { if (user && OP.tts && OP.voiced) OP.tts.stop(); opToTitle(); return; }
   opShowLine(next);
   if (user && OP.voiced) opSpeakFrom(next);
 }
-function playOpening(done) {
+const OP_TITLE0 = opTitle.innerHTML;
+function playOpening(done, cut) {
+  OP.lines = cut ? cut.lines : null; OP.draw = cut ? cut.draw : null; OP.titleCol = cut ? cut.titleCol : null; OP.cut = cut ? cut.key : null;
+  opTitle.innerHTML = cut ? cut.title : OP_TITLE0; opTitle.classList.toggle("dark", !!cut);
   OP.on = true; OP.done = done; OP.title = false; OP.t = 0; OP.last = 0; OP.fx.length = 0; OP.flash = 0; OP.shake = 0; OP.voiced = false;
   opCv.width = OW; opCv.height = OH; og.imageSmoothingEnabled = false;
   opEl.hidden = false; opTitle.hidden = true; OP.scene = -1;
@@ -5689,7 +5697,7 @@ function endOpening() {
     if (!window.claude || !window.claude.use) return;
     const t = await window.claude.use("tts"); if (!t) return;
     OP.tts = t;
-    t.onLine(({ id }) => { if (!OP.on || OP.title) return; const i = OP_LINES.findIndex(l => l.id === id); if (i >= 0 && i !== OP.line) opShowLine(i); });
+    t.onLine(({ id }) => { if (!OP.on || OP.title) return; const i = OPL().findIndex(l => l.id === id); if (i >= 0 && i !== OP.line) opShowLine(i); });
     t.onState(({ state, reason }) => {
       if (!OP.on) return;
       if (state === "idle" && reason === "completed" && !OP.title) setTimeout(() => { if (OP.on && !OP.title) opToTitle(); }, 1800);
@@ -5718,7 +5726,7 @@ function firstLampTalk() {
   const lines = ["첫 등불: …마지막 등불지기여, 일어났구나.", "첫 등불: 용의 배 속에서 해는 아직 타고 있다.", "첫 등불: 나무를 베고, 땅속 불씨석을 찾아. 어둠이 오기 전에."];
   lines.forEach((l, j) => setTimeout(() => toast(l), 400 + j * 2600));
 }
-const LK91 = { OP, OP_LINES, playOpening, endOpening, placeFirstLamp };
+const LK91 = { OP, OP_LINES, OPL, playOpening, endOpening, placeFirstLamp };
 
 // ===================== v0.10 지하 던전: 잊힌 성소 =====================
 const DBRICK = 138, DCHEST = 139, DLAMP = 140, DSPIKE = 141;
@@ -8638,7 +8646,159 @@ addEventListener("keydown", e => { if (!storeEl.hidden && (e.code === "Escape" |
   const _as = applySave;
   applySave = d => { _as(d); resetExplored(); if (d.ex && d.exw === EXW) { try { explored.set(rleDec(d.ex, EXW * EXH)); } catch (e) {} } revealAround(player.x, player.y + 1, 20); };
 }
-const LK12 = { simStep: dt => { stepPlayer(dt); stepBosses(dt); stepMonsters(dt); player.hurtT -= dt; player.attackCd -= dt; }, bossBoxesX: b => bossBoxes(b), ACC_MAP, STORE, openStore, closeStore, get storeMap() { return storeMap; }, get explored() { return explored; }, paintMap, HIDE, canCraft, SAND, SANDSTONE, AMBERORE, CACTUS, AMBER, CFIBER, SNOWFUR, FUR_HELM, FUR_BODY, FUR_LEGS, SND_HELM, SND_BODY, SND_LEGS, D_CACTUS, D_WARM, ARROW, BOW_W, BOW_I, BOW_F, BOW_A, GS_I, GS_F, GS_A, TEMP, stepTemp, fireBow, biomeAt, get NEWDESERT() { return NEWDESERT; }, midCount, applyOrder, qValue, lockText,  startEventX: k => startEvent(k), computeLightX: () => computeLight(), villages: () => villages, folk: () => folk, folkQuest, questOf, acceptQuest, finishQuest, openFolk, VR, startVRaid, LETTER, TMAP, addVillages,  damageBossX: (b, d, s) => damageBoss(b, d, s), hitMonsterX: (m, d) => hitMonster(m, d), PAT, CO, coApply, coPres, coMsg, coGuestStep, withPlayerAt, bossPhase, crossBeam, pillarAt, get bosses() { return bosses; }, get shots() { return shots; }, spawnBoss: k => spawnBoss(k), stepBossesX: dt => stepBosses(dt), stepMonstersX: dt => stepMonsters(dt), stepNetX: () => stepNet(), BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
+// =====================================================================
+// v0.17: 녹스바르 처치 영상 — 해가 돌아오지만, 그늘 뒤에 모르벤이 있었다
+// =====================================================================
+const NOXCUT_LINES = [
+  { id: "n0", s: 0, text: "녹스바르가 마지막 숨을 토하며 쓰러졌다. 배 속에 갇혀 있던 해가 비늘을 뚫고 터져 나왔다." },
+  { id: "n1", s: 1, text: "해 솔리안이 다시 하늘로 올랐다. 사람들은 등불을 내려놓고, 오랜만에 아침을 맞았다." },
+  { id: "n2", s: 2, text: "모두가 끝났다고 믿었다. 하지만 식어 가는 용의 숨결 속에서, 그늘 한 줄기가 빠져나와 땅 밑으로 스며들었다." },
+  { id: "n3", s: 3, text: "잊힌 성소 깊은 곳. 그늘이 모여 사람의 모양이 되었다. 오래전 용에게 그늘을 불어넣은 자, 첫 등불지기였던 자." },
+  { id: "n4", s: 4, who: "그늘왕 모르벤", voice: "glassy", rate: 0.82, text: "용은 내 손일 뿐이었다. 해가 떴으니… 이제 그늘은 더 짙어지겠지. 마지막 등불지기여, 성소에서 기다리마." },
+];
+const NOXCUT_TITLE = '<div class="ot-small">끝나지 않은 밤</div><div class="ot-big">그늘왕 모르벤</div><div class="ot-line"></div>';
+function cutFinish(dt) { // 오프닝과 같은 마무리: 섬광, 비네트, 레터박스, 페이드
+  og.setTransform(1, 0, 0, 1, 0, 0);
+  if (OP.flash > 0) { og.fillStyle = rgb(OP.flashCol || [255, 245, 220], OP.flash); og.fillRect(0, 0, OW, OH); OP.flash = Math.max(0, OP.flash - dt * 0.8); }
+  const vg = og.createRadialGradient(OW / 2, OH / 2, OH * 0.35, OW / 2, OH / 2, OH * 0.95); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.6)");
+  og.fillStyle = vg; og.fillRect(0, 0, OW, OH);
+  og.fillStyle = "#000"; og.fillRect(0, 0, OW, 22); og.fillRect(0, OH - 22, OW, 22);
+  const fin = clamp01(OP.st / 0.9); if (fin < 1) { og.fillStyle = rgb([0, 0, 0], 1 - fin); og.fillRect(0, 0, OW, OH); }
+}
+function corpse(x, y, s, t, ember) { // 쓰러진 용의 몸
+  og.save(); og.translate(x, y); og.scale(s, s);
+  og.fillStyle = "#0e0a14";
+  for (let i = 0; i < 20; i++) { const u = i / 19, px = -80 + u * 150, py = -Math.sin(u * Math.PI) * 10 - (u > 0.8 ? (u - 0.8) * 30 : 0), r = lerp(3, 14, Math.sin(u * Math.PI * 0.9 + 0.2)); og.beginPath(); og.arc(px, py, r, 0, 7); og.fill(); }
+  og.beginPath(); og.moveTo(-10, -12); og.lineTo(-40, -46); og.lineTo(-62, -40); og.quadraticCurveTo(-50, -26, -60, -12); og.quadraticCurveTo(-36, -16, -30, -8); og.fill(); // 꺾인 날개
+  og.strokeStyle = "#3a2436"; og.lineWidth = 1; og.beginPath(); og.moveTo(-10, -12); og.lineTo(-40, -46); og.lineTo(-62, -40); og.stroke();
+  for (let i = 0; i < 6; i++) { const px = -40 + i * 16; og.beginPath(); og.moveTo(px - 3, -18 + Math.abs(i - 3) * 2); og.lineTo(px, -26 + Math.abs(i - 3) * 2); og.lineTo(px + 3, -18 + Math.abs(i - 3) * 2); og.fill(); }
+  og.beginPath(); og.moveTo(66, -16); og.lineTo(96, -6); og.lineTo(98, 2); og.lineTo(64, 2); og.fill(); // 머리
+  og.restore();
+  if (ember > 0) { glow(x + 92 * s, y - 4 * s, 8 * s, [255, 90, 40], 0.5 * ember * (0.7 + 0.3 * Math.sin(t * 5))); for (let i = 0; i < 5; i++) glow(x + (-50 + i * 24) * s, y - 10 * s, 10 * s, [255, 120, 50], 0.18 * ember); }
+}
+function wisp(pts, t, a) { // 그늘 한 줄기
+  pts.forEach(([x, y], i) => {
+    const r = 5 + Math.sin(t * 3 + i) * 1.5 + (i / pts.length) * 4;
+    const g = og.createRadialGradient(x, y, 0, x, y, r * 2); g.addColorStop(0, `rgba(12,6,26,${0.9 * a})`); g.addColorStop(0.6, `rgba(70,36,130,${0.45 * a})`); g.addColorStop(1, "rgba(70,36,130,0)");
+    og.fillStyle = g; og.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
+  });
+}
+function sanctum(t, depth) { // 잊힌 성소: 기둥, 보랏빛 제단
+  opSky([[0, hx("#040309")], [0.6, hx("#0d0a1c")], [1, hx("#1c1430")]]);
+  for (const [x, w] of [[40, 22], [120, 18], [340, 18], [420, 22]]) {
+    const px = x + (x - 240) * depth * 0.2;
+    og.fillStyle = "#15112a"; og.fillRect(px, 30, w, 192); og.fillStyle = "#211a3c"; og.fillRect(px, 30, 3, 192); og.fillStyle = "#0a0816"; og.fillRect(px - 4, 30, w + 8, 8); og.fillRect(px - 4, 214, w + 8, 8);
+    for (let y = 60; y < 210; y += 34) { og.fillStyle = "rgba(160,110,255,0.25)"; og.fillRect(px + w / 2 - 1, y, 2, 6); }
+  }
+  og.fillStyle = "#0b0918"; og.fillRect(0, 222, OW, OH);
+  for (let x = 0; x < OW; x += 12) { og.fillStyle = (x / 12) % 2 ? "#141028" : "#18132e"; og.fillRect(x, 222, 12, 3); }
+  og.fillStyle = "#1e1838"; og.fillRect(196, 210, 88, 12); og.fillStyle = "#2a2248"; og.fillRect(204, 204, 72, 6); // 제단
+  glow(240, 200, 120, [130, 80, 230], 0.22 + 0.06 * Math.sin(t * 1.7));
+}
+function drawNoxCut(s, st, k, dt, t) {
+  og.setTransform(1, 0, 0, 1, 0, 0);
+  if (OP.shake > 0) { og.translate((Math.random() - 0.5) * OP.shake * 6, (Math.random() - 0.5) * OP.shake * 6); OP.shake = Math.max(0, OP.shake - dt * 1.5); }
+  if (s === 0) { // 추락 → 해가 터져 나옴
+    const fall = ease(clamp01(k / 0.5)), burst = clamp01((k - 0.5) / 0.5), bk = ease(burst);
+    opSky(mixStops(OPS_NIGHT, OPS_BLOOD, bk)); opStars(1 - bk, 0, t);
+    ridge(160, 50, 0.012, 1, rgb(mixc([22, 24, 40], [70, 40, 60], bk)), 0, 0.15); ridge(188, 30, 0.02, 2, rgb(mixc([16, 18, 30], [44, 28, 40], bk)), 0, 0.35);
+    ground(220, "#141018", "#1e2a22", 0, 0.9, 21);
+    if (burst <= 0) {
+      og.save(); og.translate(lerp(80, 250, fall), lerp(40, 196, fall * fall)); og.rotate(lerp(0.1, 0.55, fall));
+      dragon(0, 0, lerp(0.7, 0.95, fall), t * 1.6, { belly: 0.6 + fall * 0.6, rim: "#ff5a2a", flapSpeed: 7, jaw: 0.7 });
+      og.restore(); opParticles(dt, "ash", 20, []);
+    } else {
+      if (!OP.cutBoom) { OP.cutBoom = true; OP.flash = 1; OP.shake = 1.2; try { sfx("boom"); sfx("roar"); } catch (e) {} }
+      corpse(250, 214, 0.9, t, 1 - bk * 0.5);
+      const sy = lerp(206, 92, bk); sun(270, sy, lerp(8, 22, bk), t, clamp01(burst * 3), true);
+      if (Math.random() < dt * 30) OP.fx.push({ x: 270 + (Math.random() - 0.5) * 30, y: sy + 10, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, life: 1.6, col: [255, 210, 120], g: 1 });
+      opParticles(dt, "ember", 10, [200, 200, 140, 16]);
+    }
+  } else if (s === 1) { // 아침이 돌아온 마을
+    const dk = ease(clamp01(k * 1.4)), camX = st * 10;
+    opSky(mixStops(OPS_BLOOD, OPS_DAY, dk)); sun(330 - camX * 0.1, lerp(110, 62, dk), 16, t, 1, true);
+    cloud(80 - camX * 0.2, 60, 70, "#f4f0ea", "#ffffff"); cloud(300 - camX * 0.2, 46, 60, "#eae4dc", "#ffffff");
+    ridge(150, 60, 0.012, 1, rgb(mixc([70, 40, 60], [122, 147, 180], dk)), camX, 0.15, dk > 0.5 ? "#e8f0f8" : null); ridge(178, 40, 0.02, 2, rgb(mixc([44, 28, 40], [90, 122, 138], dk)), camX, 0.35); ridge(198, 26, 0.03, 3, rgb(mixc([28, 30, 30], [62, 122, 94], dk)), camX, 0.6);
+    birds(st, 40 + camX * 0.1, 84, 6, false);
+    ground(220, "#3a2a1e", "#4fae6a", camX, 0.9, 21); village(camX, 1 - dk, t);
+    for (let i = 0; i < 5; i++) { // 사람들이 밖으로 나와 해를 본다
+      const out = clamp01((k - 0.15 - i * 0.1) * 4), x = 160 + i * 34 - camX * 0.9 + out * 10, y = groundY(x, 220, camX, 0.9, 21);
+      if (out <= 0) continue; og.globalAlpha = out; og.drawImage(SPR.man0, Math.floor(x), y - 16 - (Math.sin(t * 6 + i) > 0.9 ? 2 : 0), 8, 16); og.globalAlpha = 1;
+      if (k < 0.6) { glow(x + 9, y - 9, 10, [255, 180, 90], 0.4 * (1 - k / 0.6)); }
+    }
+    opParticles(dt, "pollen", 6 * dk, [0, 120, 0, 90]);
+    glow(330 - camX * 0.1, 62, 300, [255, 220, 160], 0.12 * dk);
+  } else if (s === 2) { // 시체에서 그늘이 빠져나감
+    const camX = 40 - st * 4, dk = ease(clamp01(k * 1.1));
+    opSky(mixStops(OPS_DAY, [[0, hx("#2a3050")], [0.55, hx("#6a6a90")], [0.8, hx("#b08a90")], [1, hx("#c89a80")]], dk)); sun(400, 70, 14, t, 1 - dk * 0.4, false);
+    ridge(160, 50, 0.012, 1, rgb(mixc([122, 147, 180], [70, 70, 100], dk)), camX, 0.15); ridge(190, 30, 0.02, 2, rgb(mixc([90, 122, 138], [50, 50, 70], dk)), camX, 0.35);
+    ground(222, "#2a2020", "#3e5a3a", camX, 0.9, 7);
+    corpse(220, 214, 1.15, t, 0.25 * (1 - dk));
+    const pts = [], sk = ease(clamp01((k - 0.12) / 0.8));
+    for (let i = 0; i < 16; i++) { // 머리에서 솟았다가 크게 휘어 땅으로
+      const u = clamp01(sk * 1.3 - i * 0.03); if (u <= 0) continue;
+      const a = u * Math.PI * 1.15;
+      pts.push([326 - Math.sin(a) * 70 + Math.sin(t * 2 + i) * 3, 206 - Math.sin(a * 0.9) * 90 + (u > 0.85 ? (u - 0.85) * 120 : 0)]);
+    }
+    wisp(pts, t, 1 - clamp01((k - 0.9) * 10));
+    if (pts.length && sk > 0.1) { const [ex, ey] = pts[0]; og.fillStyle = "rgba(200,140,255,0.9)"; og.fillRect(Math.floor(ex) - 3, Math.floor(ey) - 1, 2, 1); og.fillRect(Math.floor(ex) + 2, Math.floor(ey) - 1, 2, 1); }
+    if (k > 0.85 && Math.random() < dt * 20) OP.fx.push({ x: 250 + Math.random() * 20, y: 222, vx: (Math.random() - 0.5) * 10, vy: 6, life: 0.8, col: [140, 90, 220], g: 1 });
+    opParticles(dt, "fly", 0, [0, 0, 0, 0]);
+  } else if (s === 3) { // 성소에 그늘이 모여 모르벤이 된다
+    sanctum(t, k);
+    const form = ease(clamp01((k - 0.25) / 0.6));
+    for (let i = 0; i < 14; i++) { // 사방에서 빨려드는 그늘
+      const a = i / 14 * Math.PI * 2 + t * 0.6, r = lerp(210, 14, clamp01(k * 1.2 - (i % 4) * 0.05));
+      wisp([[240 + Math.cos(a) * r, 160 + Math.sin(a) * r * 0.5]], t + i, 0.7 * (1 - form * 0.6));
+    }
+    if (form > 0) { const im = bossImg("morven", 0); og.globalAlpha = form; og.drawImage(im, 240 - 30, 204 - 92, 60, 92); og.globalAlpha = 1; glow(240, 150, 60, [160, 110, 255], 0.35 * form); }
+    if (form >= 1 && !OP.cutForm) { OP.cutForm = true; OP.flash = 0.6; OP.flashCol = [170, 120, 255]; try { sfx("boom"); } catch (e) {} }
+    if (Math.random() < dt * 10) OP.fx.push({ x: Math.random() * OW, y: 222, vx: (240 - Math.random() * OW) * 0.1, vy: -8 - Math.random() * 8, life: 2.4, col: [150, 100, 240], g: 1 });
+    opParticles(dt, "fly", 0, [0, 0, 0, 0]);
+  } else if (s === 4) { // 모르벤의 말
+    const z = lerp(1.2, 1.6, ease(k)), fx = 240, fy = 96;
+    og.translate(fx, fy); og.scale(z, z); og.translate(-fx, -fy);
+    sanctum(t, 1);
+    const raise = k > 0.72, im = bossImg("morven", raise ? 2 : Math.floor(t * 2) % 2);
+    og.drawImage(im, 240 - 30, 204 - 92 + Math.sin(t * 1.5) * 2, 60, 92);
+    glow(240, 128, 18, [200, 160, 255], 0.5 + 0.2 * Math.sin(t * 4));
+    if (raise) { glow(216, 130, 30, [180, 130, 255], 0.6); glow(264, 130, 30, [180, 130, 255], 0.6); if (!OP.cutRaise) { OP.cutRaise = true; OP.shake = 0.8; try { sfx("roar"); } catch (e) {} } }
+    og.setTransform(1, 0, 0, 1, 0, 0);
+    gloom(lerp(-60, 140, ease(clamp01((k - 0.5) * 2))), t, [[240, 140, 120]]);
+    if (Math.random() < dt * 14) OP.fx.push({ x: 160 + Math.random() * 160, y: 230, vx: (Math.random() - 0.5) * 6, vy: -10 - Math.random() * 12, life: 2.2, col: [170, 120, 255], g: 1 });
+    opParticles(dt, "fly", 0, [0, 0, 0, 0]);
+  }
+  cutFinish(dt);
+}
+let cutPause = false;
+function playNoxCut(done) {
+  OP.cutBoom = OP.cutForm = OP.cutRaise = false; OP.flashCol = null; cutPause = true;
+  playOpening(() => { cutPause = false; OP.lines = null; OP.draw = null; OP.titleCol = null; OP.cut = null; opTitle.innerHTML = OP_TITLE0; opTitle.classList.remove("dark"); if (done) done(); },
+    { lines: NOXCUT_LINES, draw: drawNoxCut, titleCol: [150, 100, 255], key: "nox", title: NOXCUT_TITLE });
+}
+{ // 영상 도중엔 게임을 멈춘다
+  const _fr = frame;
+  frame = now => { if (cutPause && OP.on) { last = now; requestAnimationFrame(frame); return; } _fr(now); };
+}
+{
+  const _wt = wantTrack;
+  wantTrack = () => (OP.on && OP.cut) ? (OP.title ? "night" : ["final", "day", "night", "night", "final"][Math.max(0, OP.scene)] || "night") : _wt();
+}
+{ // 녹스바르를 처음 쓰러뜨리면 영상 → 엔딩 카드. 카드에서 다시 보기
+  const _se = showEnding;
+  showEnding = () => {
+    const tr = trueEnding;
+    if (!tr && !prog.vz_noxcut) { prog.vz_noxcut = 1; playNoxCut(() => { showEnding(); }); return; }
+    _se();
+    const rb = document.getElementById("endReplay"); if (rb) rb.hidden = tr;
+  };
+  const card = document.querySelector("#ending .card"), btn = document.getElementById("endBtn");
+  const rb = document.createElement("button"); rb.id = "endReplay"; rb.type = "button"; rb.textContent = "영상 다시 보기"; rb.style.marginLeft = "8px";
+  card.insertBefore(rb, btn.nextSibling);
+  rb.addEventListener("click", () => { document.getElementById("ending").hidden = true; playNoxCut(() => { document.getElementById("ending").hidden = false; }); });
+}
+
+const LK12 = { playNoxCut, NOXCUT_LINES, get cutPause() { return cutPause; }, simStep: dt => { stepPlayer(dt); stepBosses(dt); stepMonsters(dt); player.hurtT -= dt; player.attackCd -= dt; }, bossBoxesX: b => bossBoxes(b), ACC_MAP, STORE, openStore, closeStore, get storeMap() { return storeMap; }, get explored() { return explored; }, paintMap, HIDE, canCraft, SAND, SANDSTONE, AMBERORE, CACTUS, AMBER, CFIBER, SNOWFUR, FUR_HELM, FUR_BODY, FUR_LEGS, SND_HELM, SND_BODY, SND_LEGS, D_CACTUS, D_WARM, ARROW, BOW_W, BOW_I, BOW_F, BOW_A, GS_I, GS_F, GS_A, TEMP, stepTemp, fireBow, biomeAt, get NEWDESERT() { return NEWDESERT; }, midCount, applyOrder, qValue, lockText,  startEventX: k => startEvent(k), computeLightX: () => computeLight(), villages: () => villages, folk: () => folk, folkQuest, questOf, acceptQuest, finishQuest, openFolk, VR, startVRaid, LETTER, TMAP, addVillages,  damageBossX: (b, d, s) => damageBoss(b, d, s), hitMonsterX: (m, d) => hitMonster(m, d), PAT, CO, coApply, coPres, coMsg, coGuestStep, withPlayerAt, bossPhase, crossBeam, pillarAt, get bosses() { return bosses; }, get shots() { return shots; }, spawnBoss: k => spawnBoss(k), stepBossesX: dt => stepBosses(dt), stepMonstersX: dt => stepMonsters(dt), stepNetX: () => stepNet(), BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
 
 function newGame(s) {
   NEWFIELD = true; NEWDESERT = true;
