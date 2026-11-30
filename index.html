@@ -282,6 +282,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
     <kbd>E</kbd><span>가방, 제작, 장비칸. 판자 → 작업대 → 화로 → 모루 순서</span>
     <kbd>M</kbd><span>큰 지도 (탐험가의 지도 유물이 있어야 해)</span>
     <kbd>J</kbd><span>도전과제</span>
+    <kbd>L</kbd><span>일지 (할 일, 단서)</span>
     <kbd>H</kbd><span>이 창 열고 닫기</span>
     <kbd>Esc</kbd><span>창 닫기, 오프닝 건너뛰기</span>
   </div>
@@ -2507,7 +2508,7 @@ function drawBackgroundOver(w, h) {
     ctx.fillStyle = rgbOf(mixA(col, horizon, 0.35 * (1 - nf)));
     ys.forEach((y, i) => { if (i > 0 && ys[i - 1] >= y) ctx.fillRect(i * step, y, step, PX); });
     if (opt.snow) {
-      ctx.fillStyle = rgbOf(tone([232, 238, 248]));
+      ctx.fillStyle = rgbOf(tone(prog.nox ? [232, 238, 248] : [128, 122, 124])); // 해가 없을 땐 잿빛 눈
       const snowLine = baseY - opt.amp * TS * opt.snow;
       ys.forEach((y, i) => { if (y < snowLine) { const d = Math.min(snowLine - y, PX * (3 + (i * 7) % 4)); ctx.fillRect(i * step, y, step, d); } });
     }
@@ -7198,7 +7199,7 @@ const ACH = [
   // [키, 이름, 설명, 조건, 분류]
   ["wood", "첫 나무", "나무줄기를 캐", () => prog.q_wood || countItem(TRUNK) > 0, "시작"],
   ["bench", "장인의 첫걸음", "작업대를 만들어 놓기", () => prog.q_bench, "시작"],
-  ["house", "내 집 마련", "횃불, 작업대, 문이 있는 집 짓기", () => prog.q_house || npcs.some(n => n.home), "시작"],
+  ["house", "내 집 마련", "횃불, 작업대, 문이 있는 집 짓기", () => prog.q_house || npcs.some(n => n.homeId), "시작"],
   ["night", "첫 밤을 버티다", "죽지 않고 밤을 넘기기", () => prog.a_nightok, "시작"],
   ["village", "작은 마을", "마을 사람 셋이 내 집에 살게 하기", () => npcs.filter(n => n.home).length >= 3, "마을"],
   ["fish", "첫 입질", "물고기를 낚기", () => flags.fished, "마을"],
@@ -8780,7 +8781,13 @@ function playNoxCut(done) {
 }
 { // 영상 도중엔 게임을 멈춘다
   const _fr = frame;
-  frame = now => { if (cutPause && OP.on) { last = now; requestAnimationFrame(frame); return; } _fr(now); };
+  frame = now => {
+    if (cutPause && OP.on) {
+      if (!net.code) { last = now; requestAnimationFrame(frame); return; }
+      player.hurtT = Math.max(player.hurtT, 0.5); // 같이 하기 중엔 세상은 계속 돌고, 영상 보는 동안 안 다쳐
+    }
+    _fr(now);
+  };
 }
 {
   const _wt = wantTrack;
@@ -8810,9 +8817,10 @@ function playNoxCut(done) {
   EARLY.forEach((e, i) => { e[1] = e[1].replace(/^\d\/\d · /, (i + 1) + "/" + EARLY.length + " · "); });
 }
 // ---- 멧수를 잡은 뒤엔 목표 카드를 숨겨. 그다음은 스스로 찾아가기 ----
+const JOURNAL = { goal: "" };
 {
   const _ug = updateGoal;
-  updateGoal = () => { _ug(); if (prog.boar) goalEl.textContent = ""; };
+  updateGoal = () => { _ug(); if (goalEl.textContent) JOURNAL.goal = goalEl.textContent; if (prog.boar) goalEl.textContent = ""; };
   const _kb = killBoss;
   killBoss = b => {
     const first = b.kind === "boar" && !b.hidden && !prog.boar;
@@ -8978,7 +8986,702 @@ async function renderTrack(name, secs) {
   } finally { Object.assign(AU, save); }
 }
 
-const LK12 = { renderTrack, EARLY, wornColor, SKY, SKY_ASH, get villagesX() { return villages; }, get folkX() { return folk; }, playNoxCut, NOXCUT_LINES, get cutPause() { return cutPause; }, simStep: dt => { stepPlayer(dt); stepBosses(dt); stepMonsters(dt); player.hurtT -= dt; player.attackCd -= dt; }, bossBoxesX: b => bossBoxes(b), ACC_MAP, STORE, openStore, closeStore, get storeMap() { return storeMap; }, get explored() { return explored; }, paintMap, HIDE, canCraft, SAND, SANDSTONE, AMBERORE, CACTUS, AMBER, CFIBER, SNOWFUR, FUR_HELM, FUR_BODY, FUR_LEGS, SND_HELM, SND_BODY, SND_LEGS, D_CACTUS, D_WARM, ARROW, BOW_W, BOW_I, BOW_F, BOW_A, GS_I, GS_F, GS_A, TEMP, stepTemp, fireBow, biomeAt, get NEWDESERT() { return NEWDESERT; }, midCount, applyOrder, qValue, lockText,  startEventX: k => startEvent(k), computeLightX: () => computeLight(), villages: () => villages, folk: () => folk, folkQuest, questOf, acceptQuest, finishQuest, openFolk, VR, startVRaid, LETTER, TMAP, addVillages,  damageBossX: (b, d, s) => damageBoss(b, d, s), hitMonsterX: (m, d) => hitMonster(m, d), PAT, CO, coApply, coPres, coMsg, coGuestStep, withPlayerAt, bossPhase, crossBeam, pillarAt, get bosses() { return bosses; }, get shots() { return shots; }, spawnBoss: k => spawnBoss(k), stepBossesX: dt => stepBosses(dt), stepMonstersX: dt => stepMonsters(dt), stepNetX: () => stepNet(), BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
+// =====================================================================
+// v0.19 음악: 남은 곡도 어둡게, 보스마다 다른 곡, 바람과 먼 울음 같은 배경 소리
+// =====================================================================
+TRACKS.crystal = { bpm: 64, bars: 8, gain: 1.7,
+  // 차갑고 낯선 온음 음계 종소리, 아래에 깔린 낮은 웅웅거림
+  prog: [[52, "min"], [53, "maj"], [52, "min"], [50, "sus2"]],
+  bar(o, i, t, bd) {
+    const [r, ty] = this.prog[i % 4], c = chord(r, ty);
+    play("pad", t, r - 12, 3.9, bd, 1.2, o); play("pad", t, r - 5, 3.9, bd, 0.5, o);
+    const wt = [0, 2, 4, 6, 8, 10].map(x => r + 24 + x);
+    for (let k = 0; k < 6; k++) if ((k * 5 + i) % 4 !== 3) play("bell", t + k * bd * 0.66, wt[(k * 2 + i * 3) % 6], 1, bd, 0.5, o);
+    if (i % 2) play("choir", t + 2 * bd, c[1] + 12, 1.9, bd, 0.5, o);
+    drum(o, t + 3.5 * bd, "ltom", 0.3);
+  } };
+TRACKS.sky = { bpm: 72, bars: 8, gain: 1.6,
+  // 하늘 끝: 바람 같은 합창, 4도 걸린 화음이 풀리지 않음
+  prog: [[57, "sus4"], [58, "maj"], [57, "sus2"], [55, "min"]],
+  bar(o, i, t, bd) {
+    const [r, ty] = this.prog[i % 4], c = chord(r, ty);
+    c.forEach(m => play("choir", t, m + 12, 3.9, bd, 0.7, o));
+    play("pad", t, r - 12, 3.9, bd, 1, o);
+    for (let k = 0; k < 6; k++) play("harp", t + k * bd * 2 / 3, c[(k + i) % 3] + (k % 2 ? 24 : 12) + (k === 5 ? 1 : 0), 0.8, bd, 0.42, o);
+    drum(o, t, "ltom", 0.5); drum(o, t + 2.5 * bd, "ltom", 0.35);
+    if (i % 4 === 3) play("brass", t + 2 * bd, r - 12, 1.9, bd, 0.6, o);
+  } };
+TRACKS.hot = { bpm: 96, bars: 8, gain: 1.7,
+  // 프리지아 단조 (E-F), 쇠망치 같은 북
+  prog: [[40, "min"], [41, "maj"], [40, "min"], [38, "maj"]],
+  bar(o, i, t, bd) {
+    const [r, ty] = this.prog[i % 4], c = chord(r + 12, ty);
+    for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r + (k === 5 ? 1 : 0), 0.4, bd, k % 2 ? 0.6 : 1, o);
+    drum(o, t, "kick", 0.9); drum(o, t + 0.75 * bd, "ltom", 0.6); drum(o, t + 1.5 * bd, "tom", 0.6); drum(o, t + 2 * bd, "kick", 0.8); drum(o, t + 3 * bd, "snare", 0.5);
+    c.forEach(m => play("brass", t, m, 1.9, bd, 0.55, o));
+    if (i % 2) [0, 1, 2, 3].forEach(k => play("lead", t + (2 + k * 0.5) * bd, [r + 24, r + 25, r + 28, r + 25][k], 0.45, bd, 0.5, o));
+  } };
+// 중반 보스: 수정·서리·그늘. 차갑고 빠른 현과 어긋난 종
+TRACKS.bossMid = { bpm: 146, bars: 16, gain: 1.6,
+  prog: [[47, "min"], [48, "maj"], [45, "min"], [46, "maj"]],
+  mel: [[M(0, 71, .5), M(.5, 72, .5), M(1, 74, 1), M(2, 72, .5), M(2.5, 71, .5), M(3, 67, 1)], [M(0, 72, 1.5), M(1.5, 71, .5), M(2, 67, 1), M(3, 66, 1)],
+    [M(0, 69, .5), M(.5, 71, .5), M(1, 72, 1), M(2, 76, 1), M(3, 75, 1)], [M(0, 74, 1), M(1, 70, 1), M(2, 71, 2)]],
+  bar(o, i, t, bd) {
+    const [r, ty] = this.prog[i % 4], c = chord(r + 12, ty);
+    for (let k = 0; k < 16; k++) play("pluck", t + k * bd / 4, c[k % 3] + 12 + (k % 8 === 7 ? 1 : 0), 0.22, bd, k % 4 ? 0.45 : 0.8, o);
+    for (let k = 0; k < 4; k++) play("gbass", t + k * bd, r - 12, 0.9, bd, 1, o);
+    drum(o, t, "kick"); drum(o, t + bd, "snare", 0.8); drum(o, t + 1.75 * bd, "kick", 0.6); drum(o, t + 2 * bd, "kick"); drum(o, t + 3 * bd, "snare", 0.8);
+    for (let k = 0; k < 8; k++) drum(o, t + k * bd / 2, "hat", 0.5);
+    if (i % 16 >= 4) for (const [b, m, d] of this.mel[i % 4]) play("lead", t + b * bd, m, d * 0.85, bd, 0.9, o);
+    if (i % 4 === 0) play("bell", t, r + 25, 2, bd, 0.6, o);
+  } };
+// 후반 보스: 잿빛 심연의 거인과 사제. 무거운 금관과 쿵쾅대는 북
+TRACKS.bossLate = { bpm: 132, bars: 16, gain: 1.7,
+  prog: [[41, "min"], [42, "maj"], [41, "min"], [39, "maj"]],
+  mel: [[M(0, 65, 1), M(1, 68, 1), M(2, 72, 1.5), M(3.5, 70, .5)], [M(0, 66, 2), M(2, 65, 1), M(3, 63, 1)], [M(0, 65, .5), M(.5, 66, .5), M(1, 68, 1), M(2, 72, 1), M(3, 73, 1)], [M(0, 72, 3), M(3, 70, 1)]],
+  bar(o, i, t, bd) {
+    const [r, ty] = this.prog[i % 4], c = chord(r + 12, ty);
+    c.forEach(m => { play("brass", t, m, 1.4, bd, 0.9, o); play("brass", t + 2 * bd, m, 1.4, bd, 0.75, o); });
+    c.forEach(m => play("choir", t, m + 12, 3.9, bd, 0.6, o));
+    for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r - 12 + (k === 6 ? 1 : 0), 0.4, bd, 1, o);
+    drum(o, t, "kick"); drum(o, t + 0.5 * bd, "kick", 0.7); drum(o, t + bd, "snare"); drum(o, t + 2 * bd, "kick"); drum(o, t + 2.5 * bd, "ltom", 0.8); drum(o, t + 3 * bd, "snare");
+    if (i % 2) { drum(o, t + 3.5 * bd, "tom", 0.8); drum(o, t + 3.75 * bd, "ltom", 0.8); }
+    if (i % 16 >= 4) for (const [b, m, d] of this.mel[i % 4]) play("lead", t + b * bd, m + 12, d * 0.9, bd, 0.85, o);
+  } };
+// 그늘왕 모르벤: 느린 합창 위로 점점 빨라지는 심장 박동, 반음 내려가는 저음
+TRACKS.morven = { bpm: 120, bars: 16, gain: 1.7,
+  prog: [[44, "min"], [43, "min"], [42, "maj"], [43, "maj"]],
+  mel: [[M(0, 80, 2), M(2, 79, 2)], [M(0, 79, 1), M(1, 77, 1), M(2, 75, 2)], [M(0, 74, 1.5), M(1.5, 75, .5), M(2, 78, 2)], [M(0, 79, 4)]],
+  bar(o, i, t, bd) {
+    const [r, ty] = this.prog[i % 4], c = chord(r + 12, ty);
+    c.forEach(m => play("choir", t, m + 12, 3.9, bd, 1, o)); play("pad", t, r - 12, 3.9, bd, 1.4, o);
+    for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r - 12, 0.4, bd, k % 2 ? 0.6 : 1, o);
+    const beats = i % 16 < 8 ? [0, 0.35, 2, 2.35] : [0, 0.3, 1, 1.3, 2, 2.3, 3, 3.3];
+    beats.forEach((b, k) => drum(o, t + b * bd, "kick", k % 2 ? 0.6 : 1));
+    if (i % 16 >= 8) { drum(o, t + bd, "snare", 0.7); drum(o, t + 3 * bd, "snare", 0.7); for (let k = 0; k < 8; k++) drum(o, t + k * bd / 2, "hat", 0.5); }
+    if (i % 16 >= 4) for (const [b, m, d] of this.mel[i % 4]) { play("bell", t + b * bd, m, d, bd, 0.8, o); play("lead", t + b * bd, m - 12, d * 0.9, bd, 0.6, o); }
+  } };
+const BOSS_TIER = { boar: 0, worm: 0, field: 0, gloom: 1, shell: 1, eye: 1, targon: 2, priest: 2, nox: 3, morven: 4 };
+{
+  const _wt = wantTrack;
+  wantTrack = () => {
+    const w = _wt();
+    if ((w !== "boss" && w !== "final") || OP.on || !bosses.length) return w;
+    let tier = 0; for (const b of bosses) tier = Math.max(tier, BOSS_TIER[b.kind] != null ? BOSS_TIER[b.kind] : b.hidden ? 1 : 0);
+    return ["boss", "bossMid", "bossLate", "final", "morven"][tier];
+  };
+}
+// ---- 배경 소리: 바람, 밤의 먼 울음, 낮의 까마귀, 땅속 물방울과 울림 ----
+const AMB = { wind: null, wg: null, wf: null, nextEv: 0, on: true };
+function ambStart() {
+  const c = AU.ctx; if (!c || AMB.wind) return;
+  const src = c.createBufferSource(); src.buffer = AU.noise; src.loop = true;
+  const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 400; f.Q.value = 0.6;
+  const g = c.createGain(); g.gain.value = 0.0001;
+  src.connect(f); f.connect(g); g.connect(AU.sfx); src.start();
+  AMB.wind = src; AMB.wf = f; AMB.wg = g;
+}
+function ambHowl(t, far) { // 멀리서 길게 우는 소리
+  const c = AU.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+  const f0 = 260 + Math.random() * 120;
+  o.type = "sawtooth"; o2.type = "sine"; f.type = "lowpass"; f.frequency.value = far ? 700 : 1200;
+  for (const x of [o, o2]) { x.frequency.setValueAtTime(f0 * 0.8, t); x.frequency.linearRampToValueAtTime(f0 * 1.25, t + 0.6); x.frequency.linearRampToValueAtTime(f0, t + 2.2); x.frequency.linearRampToValueAtTime(f0 * 0.7, t + 2.8); }
+  o2.frequency.value = f0; const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.5; lg.gain.value = 18; l.connect(lg); lg.connect(o.detune); lg.connect(o2.detune);
+  env(g, t, 0.5, far ? 0.035 : 0.06, 0.4, 0.8, 0.8, t + 2.2);
+  o.connect(f); o2.connect(f); f.connect(g); g.connect(AU.sfx); const s = c.createGain(); s.gain.value = 0.8; g.connect(s); s.connect(AU.verb);
+  for (const x of [o, o2, l]) { x.start(t); x.stop(t + 3.4); }
+}
+function ambCaw(t) { // 까마귀
+  for (let k = 0; k < 2 + (Math.random() * 2 | 0); k++) { sfxNoise(t + k * 0.32, "bandpass", 1100, 4, 0.16, 0.05, 800); sfxTone(t + k * 0.32, "sawtooth", 620, 420, 0.15, 0.025, 1800); }
+}
+function ambDrip(t) { sfxTone(t, "sine", 1400 + Math.random() * 900, 600, 0.08, 0.04); }
+function ambRumble(t) { sfxNoise(t, "lowpass", 160, 0.7, 1.8, 0.12, 60); }
+function ambCreak(t) { sfxTone(t, "sawtooth", 140 + Math.random() * 60, 90, 0.5, 0.02, 600); }
+setInterval(() => {
+  const c = AU.ctx; if (!c || (typeof OfflineAudioContext !== "undefined" && c instanceof OfflineAudioContext) || c.state !== "running" || !AU.noise || !AU.sfx) return;
+  ambStart();
+  const now = c.currentTime;
+  const ok = started && !OP.on && AMB.on;
+  const x = Math.max(0, Math.min(W - 1, Math.floor(player.x))), under = player.y < surface[x] - 8;
+  const lay = layerAt(player.x, player.y), bk = biomeAt(player.x), night = isNightNow();
+  // 바람: 땅 위에서, 서리·바람 지역과 밤에 더 세게. 크기와 높이가 천천히 일렁임
+  let wv = 0;
+  if (ok && dim === "over" && !under && lay !== "sky") wv = (bk === "frost" || bk === "wind" ? 0.11 : bk === "desert" ? 0.08 : 0.055) * (night ? 1.35 : 1);
+  if (ok && lay === "sky") wv = 0.12;
+  if (ok && dim === "abyss") wv = 0.05;
+  const sway = 0.65 + 0.35 * Math.sin(now * 0.31) * Math.sin(now * 0.13 + 1);
+  AMB.wg.gain.setTargetAtTime(Math.max(0.0001, wv * sway), now, 0.8);
+  AMB.wf.frequency.setTargetAtTime(280 + 420 * sway + (lay === "sky" ? 300 : 0), now, 0.8);
+  if (!ok || now < AMB.nextEv) return;
+  AMB.nextEv = now + 6 + Math.random() * 14;
+  if (dim === "abyss") { ambRumble(now); return; }
+  if (under || lay === "crystal" || lay === "hot") { Math.random() < 0.6 ? [0, 0.4, 1.3].forEach(d => ambDrip(now + d)) : ambRumble(now); return; }
+  if (night) { Math.random() < 0.65 ? ambHowl(now, Math.random() < 0.6) : ambCreak(now); }
+  else if (!prog.nox) { Math.random() < 0.5 ? ambCaw(now) : ambCreak(now); }
+}, 120);
+
+// =====================================================================
+// v0.19 초반 길잡이(늙은 등불지기 야영지), 일지 창(L), 피난처 가는 길
+// =====================================================================
+// ---- 늙은 등불지기는 처음부터 첫 등불 곁에 머물러. 집이 없어도 돼 ----
+const GUIDE_CAMP = { x: 0, y: 0, set: false };
+function guideCampAt() {
+  const sx = W >> 1;
+  for (const dx of [5, 6, -6, 7, -7, 4]) { const x = sx + dx, y = surface[x] + 1; if (getBlock(x, y) === AIR && getBlock(x, y + 1) === AIR) return { x: x + 0.5, y }; }
+  return { x: sx + 5.5, y: surface[sx + 5] + 1 };
+}
+{
+  const _sn = stepNpcs;
+  stepNpcs = dt => {
+    if (dim === "over" && started) {
+      if (!GUIDE_CAMP.set) { Object.assign(GUIDE_CAMP, guideCampAt(), { set: true }); }
+      if (!npcs.some(n => n.kind === "guide")) npcs.push({ kind: "guide", x: GUIDE_CAMP.x, y: GUIDE_CAMP.y, vx: 0, vy: 0, face: -1, t: 0, walk: 2, home: null, homeId: null, line: 0, camp: true });
+      for (const n of npcs) if (n.camp && !n.homeId) n.home = { x: GUIDE_CAMP.x, y: GUIDE_CAMP.y };
+    }
+    _sn(dt);
+    for (const n of npcs) if (n.camp && !n.homeId && Math.abs(n.x - GUIDE_CAMP.x) > 2.5) n.dir = Math.sign(GUIDE_CAMP.x - n.x);
+  };
+  const _ng = newGame;
+  newGame = s => { GUIDE_CAMP.set = false; return _ng(s); };
+  const _lw = loadWorld;
+  loadWorld = d => { GUIDE_CAMP.set = false; return _lw(d); };
+}
+// 늙은 등불지기: 추위를 버티는 법과 피난처 이야기, 따뜻한 음식도 팔아
+NPCS.guide.shop.push([D_WARM, 6]);
+{
+  const _gl = NPCS.guide.lines;
+  NPCS.guide.lines = () => {
+    const base = _gl();
+    const ref = villages[0];
+    const dir = ref ? ((ref.x0 + ref.x1) / 2 < player.x ? "왼쪽(서쪽)" : "오른쪽(동쪽)") : "";
+    const extra = [
+      ref ? "살아남은 사람들은 " + dir + " 끝, " + ref.name + "에 숨어 있어. 거기 가면 가게랑 부탁이 있어" : "",
+      "서리고원은 얼어붙을 만큼 추워. 낮에 횃불을 손에 들고 가거나, 내가 파는 뜨끈한 고기탕을 먹고 가",
+      prog.boar ? "할 일이 헷갈리면 L을 눌러 일지를 봐. 사당 지하 비석의 단서도 거기 적혀" : "",
+    ].filter(Boolean);
+    return base.concat(extra);
+  };
+}
+// ---- 일지 창: 지금 할 일 + 찾은 단서 (L) ----
+const journalEl = document.createElement("div");
+journalEl.className = "journal"; journalEl.hidden = true;
+journalEl.innerHTML = '<div class="jcard"><div class="jhead"><b>등불지기 일지</b><button type="button" class="jclose">닫기 (L)</button></div><div class="jbody"></div></div>';
+document.body.appendChild(journalEl);
+{
+  const st = document.createElement("style");
+  st.textContent = `.journal { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(4,4,8,0.55); }
+.journal[hidden] { display: none; }
+.journal .jcard { width: min(560px, calc(100vw - 32px)); max-height: min(72vh, 640px); overflow: auto; background: rgba(16,14,22,0.96); border: 1px solid #4a3a2a; border-radius: 6px; padding: 14px 16px; color: var(--fg); box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+.journal .jhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.journal .jhead b { font-family: var(--font-display); font-size: 20px; color: var(--ember-soft); font-weight: 400; }
+.journal .jclose { background: transparent; color: #cbb89a; border: 1px solid #4a3a2a; border-radius: 4px; padding: 4px 8px; cursor: pointer; font: inherit; font-size: 12px; }
+.journal h4 { margin: 12px 0 4px; font-size: 13px; color: #e0b070; font-weight: 600; }
+.journal p, .journal li { font-size: 13px; line-height: 1.55; margin: 0 0 4px; }
+.journal ol { padding-left: 20px; margin: 0; }
+.journal .dim { color: #8a8090; }`;
+  document.head.appendChild(st);
+}
+function renderJournal() {
+  const body = journalEl.querySelector(".jbody"); body.replaceChildren();
+  const sec = (title, text, cls) => { const h = document.createElement("h4"); h.textContent = title; body.appendChild(h); if (text != null) { const p = document.createElement("p"); p.textContent = text; if (cls) p.className = cls; body.appendChild(p); } };
+  sec("지금 할 일", JOURNAL.goal || "아직 적을 게 없어");
+  const ref = villages[0];
+  if (ref) sec("피난처", ref.name + (prog["vv_" + ref.vid] ? " · 가 봤어" : " · 아직 못 가 봤어. 서리고원 쪽 끝에 있대"));
+  const got = CLUES.filter(c => prog["c_" + c[0]]);
+  sec("찾은 단서 " + got.length + " / " + CLUES.length, got.length ? null : "아직 없어. 이끼숲·서리고원·포자습지·바람언덕에 사당이 하나씩 있어. 지붕 있는 벽돌 건물 아래 묘실의 비석을 읽어", "dim");
+  if (got.length) { const ol = document.createElement("ol"); for (const c of got) { const li = document.createElement("li"); li.textContent = c[3] + ": " + c[2]; ol.appendChild(li); } body.appendChild(ol); }
+  const bossesDone = BOSS_KEYS.filter(k => prog[k]).length;
+  sec("쓰러뜨린 보스", bossesDone + " / " + BOSS_KEYS.length + (prog.morven ? " · 그늘왕까지" : ""), "dim");
+}
+function toggleJournal(on) { journalEl.hidden = on === undefined ? !journalEl.hidden : !on; if (!journalEl.hidden) renderJournal(); else canvas.focus(); }
+journalEl.querySelector(".jclose").addEventListener("click", () => toggleJournal(false));
+journalEl.addEventListener("click", e => { if (e.target === journalEl) toggleJournal(false); });
+addEventListener("keydown", e => {
+  if (!started || OP.on || (e.target && e.target.tagName === "INPUT")) return;
+  if (e.code === "KeyL") toggleJournal();
+  else if (e.key === "Escape" && !journalEl.hidden) toggleJournal(false);
+});
+{
+  const _kb = killBoss;
+  killBoss = b => { const first = b.kind === "boar" && !b.hidden && !prog.boar; _kb(b); if (first) setTimeout(() => toast("L을 누르면 일지에서 지금 할 일과 단서를 볼 수 있어"), 6200); };
+}
+
+// =====================================================================
+// v0.19 멸망한 땅: 시든 풀과 잎, 죽은 나무, 무너진 마을 폐허와 남겨진 쪽지
+// 녹스바르를 쓰러뜨리기 전까지만 잿빛. 쓰러뜨리면 원래 초록이 돌아와
+// =====================================================================
+const CHARWOOD = INFO.length, DBRANCH_L = CHARWOOD + 1, DBRANCH_R = CHARWOOD + 2, DBRANCH_T = CHARWOOD + 3, BURNTPLANK = CHARWOOD + 4, ASHPILE = CHARWOOD + 5, OLDNOTE = CHARWOOD + 6;
+INFO.push(
+  { name: "그을린 나무", hard: 0.6, solid: false, drop: TRUNK, chip: ["#3a2c26", "#22191a", "#5a4438"] },
+  { name: "마른 가지", hard: 0.2, solid: false, drop: TRUNK, rand: [TRUNK, 0.35], chip: ["#4a3a30", "#2e2420", "#6a5444"] },
+  { name: "마른 가지", hard: 0.2, solid: false, drop: TRUNK, rand: [TRUNK, 0.35], chip: ["#4a3a30", "#2e2420", "#6a5444"] },
+  { name: "마른 가지", hard: 0.2, solid: false, drop: TRUNK, rand: [TRUNK, 0.35], chip: ["#4a3a30", "#2e2420", "#6a5444"] },
+  { name: "탄 판자", hard: 0.45, solid: true, drop: PLANK, chip: ["#3e2c22", "#241a16", "#6a4a30"], place: true },
+  { name: "잿더미", hard: 0.1, solid: false, drop: AIR, chip: ["#8a8480", "#5a5654", "#b0aaa4"] },
+  { name: "낡은 쪽지", hard: 0.15, solid: false, drop: AIR, chip: ["#d8c8a0", "#a89870", "#efe2c4"], special: "우클릭으로 읽어" },
+);
+// ---- 그림 ----
+{
+  const bark = (seedN, base, char) => makeTex(S, S, set => {
+    const r = rng(seedN), b = hex(base);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      if (x < 3 || x > 12) continue; // 마른 줄기는 가늘어
+      let f = 0.9 + r() * 0.14;
+      if (x === 3 || x === 12) f = 0.62; if (x === 5 || x === 9) f = 0.78; if (x === 7) f = 1.12;
+      if (char && r() < 0.12) { set(x, y, r() < 0.5 ? "#151012" : "#2a1e1c"); continue; }
+      set(x, y, shade(b, f));
+    }
+    if (char) for (let i = 0; i < 3; i++) { const x = 4 + Math.floor(r() * 7), y = Math.floor(r() * 15); set(x, y, "#c8571e"); if (r() < 0.5) set(x, y + 1, "#7a2a14"); } // 아직 남은 불씨
+  });
+  tileImg[CHARWOOD] = bark(191, "#4a3a32", true);
+  const twig = (pts, seedN) => makeTex(S, S, set => {
+    const r = rng(seedN), dark = hex("#3a2c24"), lite = hex("#5e4a3a");
+    for (const [x0, y0, x1, y1, w] of pts) {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let k = 0; k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n); for (let d = 0; d < w; d++) { set(x, y + d, d === 0 ? lite : dark); } }
+    }
+    for (let i = 0; i < 2; i++) { const x = 2 + Math.floor(r() * 12), y = 2 + Math.floor(r() * 10); set(x, y, "#8a847c", 200); } // 재
+  });
+  // 가지: 화면 좌표 (위가 0). L = 줄기 왼쪽에 붙어 왼쪽 위로 뻗음
+  tileImg[DBRANCH_L] = twig([[15, 11, 2, 3, 2], [8, 7, 6, 1, 1], [4, 4, 0, 4, 1]], 192);
+  tileImg[DBRANCH_R] = twig([[0, 11, 13, 3, 2], [7, 7, 9, 1, 1], [11, 4, 15, 4, 1]], 193);
+  tileImg[DBRANCH_T] = twig([[7, 15, 7, 6, 2], [7, 9, 2, 1, 1], [8, 8, 13, 2, 1], [7, 6, 9, 0, 1]], 194);
+  tileImg[BURNTPLANK] = makeTex(S, S, set => {
+    const r = rng(195), b = hex("#4a3426");
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let f = 0.85 + r() * 0.2; if (y % 4 === 3) f = 0.55; if ((x + (y >> 2) * 5) % 9 === 0 && y % 4 !== 3) f = 0.6;
+      const c = r() < 0.16 ? hex(r() < 0.6 ? "#1a1214" : "#2a1e1a") : shade(b, f);
+      set(x, y, c);
+    }
+    for (let i = 0; i < 4; i++) set(Math.floor(r() * 16), Math.floor(r() * 16), "#8a5a3a"); // 덜 탄 자리
+  });
+  wallImg[BURNTPLANK] = makeTex(S, S, set => { const d = tileImg[BURNTPLANK].getContext("2d").getImageData(0, 0, S, S).data; for (let i = 0; i < S * S; i++) set(i % S, (i / S) | 0, [d[i * 4] * 0.42, d[i * 4 + 1] * 0.42, d[i * 4 + 2] * 0.48].map(Math.round)); });
+  tileImg[ASHPILE] = makeTex(S, S, set => {
+    const r = rng(196);
+    for (let x = 0; x < S; x++) { const h = Math.max(0, Math.round(4.2 - Math.abs(x - 7.5) * 0.55 + (r() - 0.5) * 1.4)); for (let y = 0; y < h; y++) set(x, 15 - y, y === h - 1 ? "#b8b2aa" : r() < 0.25 ? "#5a5452" : "#8a8480"); }
+    set(5, 13, "#c8571e"); set(10, 14, "#ff9a3c", 220); // 꺼져가는 불씨
+  });
+  tileImg[OLDNOTE] = makeTex(S, S, set => {
+    for (let y = 9; y < 16; y++) for (let x = 3; x < 13; x++) set(x, y, (x + y) % 7 === 0 ? "#bca878" : "#e4d4a8");
+    for (let x = 3; x < 13; x++) set(x, 9, "#c8b488");
+    for (const y of [11, 13]) for (let x = 5; x < 11; x++) if ((x * 3 + y) % 5) set(x, y, "#5a4a3a");
+    set(12, 15, "#8a7a5a"); set(3, 15, "#8a7a5a"); set(11, 9, "#a89060"); set(12, 10, "#a89060");
+  });
+  for (const t of [CHARWOOD, DBRANCH_L, DBRANCH_R, DBRANCH_T, BURNTPLANK, ASHPILE, OLDNOTE]) iconURL[t] = tileImg[t].toDataURL();
+}
+// ---- 시든 풀과 잎: 원래 그림을 바탕으로 잿빛 한 벌을 만들어 두고 바꿔 끼움 ----
+const GREEN19 = { tile: {}, tuft: {}, drip: {} }, ASH19 = { tile: {}, tuft: {}, drip: {} };
+function wither19(src, mode, seedN) {
+  const d = src.getContext("2d").getImageData(0, 0, src.width, src.height).data, r = rng(seedN);
+  const out = document.createElement("canvas"); out.width = src.width; out.height = src.height;
+  const g = out.getContext("2d"), img = g.createImageData(src.width, src.height), o = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    let R = d[i], G = d[i + 1], B = d[i + 2], A = d[i + 3];
+    o[i + 3] = A; if (!A) continue;
+    const mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (R + G + B) / 3;
+    let hue = 0; if (mx !== mn) { if (mx === R) hue = 60 * (((G - B) / (mx - mn)) % 6); else if (mx === G) hue = 60 * ((B - R) / (mx - mn) + 2); else hue = 60 * ((R - G) / (mx - mn) + 4); } if (hue < 0) hue += 360;
+    const veg = mode !== "grass" || (mx - mn > 14 && hue > 38 && hue < 210);
+    if (veg) {
+      const f = l / 95; // 원래 밝기 차이는 살림
+      let base = mode === "pine" ? [70, 76, 70] : mode === "leaf" ? [88, 82, 62] : [112, 102, 80];
+      const q = r();
+      if (mode === "leaf" && q < 0.22) { o[i + 3] = 0; continue; } // 잎이 듬성듬성
+      if (mode === "pine" && q < 0.1) { o[i + 3] = 0; continue; }
+      if (q < 0.07) base = [176, 170, 162]; // 재 얼룩
+      else if (q < 0.11) base = [58, 50, 44];
+      R = base[0] * f; G = base[1] * f; B = base[2] * f;
+    }
+    o[i] = Math.max(0, Math.min(255, R)); o[i + 1] = Math.max(0, Math.min(255, G)); o[i + 2] = Math.max(0, Math.min(255, B));
+  }
+  g.putImageData(img, 0, 0);
+  return out;
+}
+{
+  const grass = [MOSS, FGRASS, DRYGRASS, SPOREMOSS].filter(t => tileImg[t]);
+  grass.forEach((t, k) => { GREEN19.tile[t] = tileImg[t]; ASH19.tile[t] = wither19(tileImg[t], "grass", 300 + k); });
+  for (const [t, m] of [[LEAVES, "leaf"], [PINELEAF, "pine"]]) { GREEN19.tile[t] = tileImg[t]; ASH19.tile[t] = wither19(tileImg[t], m, 310 + t); }
+  for (const k of Object.keys(TUFTS)) { GREEN19.tuft[k] = TUFTS[k]; ASH19.tuft[k] = TUFTS[k].map((c, j) => wither19(c, "grass", 320 + j + (+k))); }
+  for (const k of Object.keys(DRIP)) { GREEN19.drip[k] = DRIP[k]; ASH19.drip[k] = +k === SNOW ? DRIP[k] : "#7a7262"; }
+}
+let ashWorld19 = null;
+function applyAsh19() {
+  const want = !prog.nox;
+  if (want === ashWorld19) return;
+  ashWorld19 = want; const P = want ? ASH19 : GREEN19;
+  for (const t of Object.keys(P.tile)) tileImg[t] = P.tile[t];
+  for (const k of Object.keys(P.tuft)) TUFTS[k] = P.tuft[k];
+  for (const k of Object.keys(P.drip)) DRIP[k] = P.drip[k];
+}
+{ const _dr = draw; draw = () => { applyAsh19(); _dr(); }; }
+// ---- 죽은 나무, 그루터기, 부러진 가로등, 폐허 (새 월드만) ----
+const RUIN_NOTES = {
+  moss: ["버들마을 사람이 남긴 쪽지", "버들마을 사람들은 서리벽으로 떠났다. 해가 삼켜진 뒤로 그늘이 매일 밤 문턱까지 왔어. 등불 하나는 남겨두고 간다. 이걸 읽는다면, 불을 꺼뜨리지 마."],
+  field: ["노을마을 아이의 쪽지", "들판이 하룻밤 사이에 잿빛이 됐어. 엄마 손 잡고 북쪽 눈길로 간대. 노을을 다시 볼 수 있을까? 내 나무칼은 상자에 넣어둘게."],
+  desert: ["모래우물마을 우물지기의 쪽지", "우물이 말랐다. 낮엔 모래가 타고 밤엔 뼈까지 언다. 서리벽 피난처엔 아직 불이 켜져 있다는 소문을 믿어 보기로 했다."],
+  wind: ["바람골 촌장의 쪽지", "바람이 그늘을 실어 왔다. 지붕이 날아간 밤, 우리는 짐을 쌌다. 마지막 등불지기가 오거든 서리벽으로 오라고 전해 주오."],
+  swamp: ["늪가마을 약초꾼의 쪽지", "늪의 버섯이 사람 키만큼 자랐어. 그늘이 그 아래 숨어 살아. 우린 떠난다. 남은 등잔 기름이랑 약은 상자에 두었어."],
+};
+let ruinNotes = {}; // "x,y" -> 지역 이름
+const ruinMade = t => t === BRICK || t === PLANK || t === LADDER || t === CHEST || t === DCHEST || t === DBRICK || t === ALTAR || t === STELE || t === FENCE || t === TORCH || t === PILLAR || t === GLASS || t === DOOR || t === BURNTPLANK || t === OLDNOTE;
+function ruinBusy(a, b) {
+  const sp = W >> 1;
+  if (Math.abs((a + b) / 2 - sp) < 34) return true;
+  if (villages.some(v => b > v.x0 - 24 && a < v.x1 + 24)) return true;
+  if (structs.some(s => b > s.x0 - 4 && a < s.x1 + 4)) return true;
+  for (let x = Math.max(1, a - 3); x <= Math.min(W - 2, b + 3); x++) for (let y = surface[x] - 2; y <= surface[x] + 16; y++) if (inBounds(x, y) && ruinMade(world[idx(x, y)])) return true;
+  return false;
+}
+function buildRuin(x0, x1, bk, r) {
+  let sum = 0; for (let x = x0; x <= x1; x++) sum += surface[x];
+  const gy = Math.round(sum / (x1 - x0 + 1)), B = BIOMES[bk];
+  const set = (x, y, t) => { if (inBounds(x, y) && world[idx(x, y)] !== BEDROCK) world[idx(x, y)] = t; };
+  const setW = (x, y, t) => { if (inBounds(x, y)) wall[idx(x, y)] = t; };
+  for (let x = x0 - 5; x <= x1 + 5; x++) { // 땅 고르기
+    if (x < 1 || x >= W - 1) continue;
+    const edge = x < x0 ? (x0 - x) / 5 : x > x1 ? (x - x1) / 5 : 0, tgt = Math.round(gy + (surface[x] - gy) * edge);
+    for (let y = Math.min(surface[x], tgt) - 3; y <= tgt + 22; y++) {
+      if (!inBounds(x, y)) continue; const t = world[idx(x, y)];
+      if (t === BEDROCK || (t !== WATER && INFO[t] && INFO[t].hard < 0)) continue;
+      if (y > tgt) { world[idx(x, y)] = AIR; wall[idx(x, y)] = AIR; }
+      else if (y === tgt) world[idx(x, y)] = B.top;
+      else if (y > tgt - 4 || t === WATER) world[idx(x, y)] = B.soil;
+      else if (t === AIR) world[idx(x, y)] = STONE;
+    }
+    surface[x] = tgt;
+  }
+  const n = 3, HW = 8, gap = Math.floor((x1 - x0 + 1 - n * HW) / (n + 1)), chestH = Math.floor(r() * n), noteH = (chestH + 1 + Math.floor(r() * (n - 1))) % n;
+  for (let h = 0; h < n; h++) {
+    const hx0 = x0 + gap + h * (HW + gap), hx1 = hx0 + HW - 1, fy = gy, mid = Math.round((hx0 + hx1) / 2);
+    const tallLeft = r() < 0.5, burnSide = r() < 0.5 ? -1 : 1, H5 = 5;
+    const burntAt = x => (x - mid) * burnSide > -1; // 집 반쪽이 불탔어
+    // 바닥: 한 칸이 꺼져 있음
+    const holeX = hx0 + 2 + Math.floor(r() * (HW - 4));
+    for (let x = hx0; x <= hx1; x++) if (x !== holeX) set(x, fy, burntAt(x) ? BURNTPLANK : PLANK);
+    // 뒷벽: 윗선이 들쭉날쭉하게 무너짐 (기둥별로 높이가 부드럽게 바뀜)
+    const ph = r() * 6;
+    for (let x = hx0 + 1; x < hx1; x++) {
+      const k = (x - hx0) / (HW - 1), slope = tallLeft ? 1 - k : k;
+      const top = Math.max(1, Math.round(1.5 + slope * 3.2 + Math.sin(x * 1.7 + ph) * 0.9));
+      for (let y = fy + 1; y <= fy + Math.min(H5, top); y++) setW(x, y, burntAt(x) && y > fy + 1 ? BURNTPLANK : PLANK);
+    }
+    // 옆벽: 높은 쪽은 거의 남고, 낮은 쪽은 무너져 두세 칸
+    const wallCol = (x, hh) => { for (let y = fy + 1; y <= fy + hh; y++) set(x, y, y > fy + hh - 2 && burntAt(x) ? BURNTPLANK : y === fy + hh && r() < 0.4 ? BURNTPLANK : PLANK); };
+    wallCol(tallLeft ? hx0 : hx1, H5); wallCol(tallLeft ? hx1 : hx0, 1 + Math.floor(r() * 2));
+    if (r() < 0.6) set(tallLeft ? hx0 : hx1, fy + 3, GLASS);
+    // 무너진 지붕: 높은 벽 위에서 안쪽 바닥으로 비스듬히 내려앉은 벽돌
+    if (h !== 1 || r() < 0.5) {
+      const sx = tallLeft ? hx0 : hx1, dir = tallLeft ? 1 : -1;
+      set(sx - dir, fy + H5 + 1, BRICK); set(sx, fy + H5 + 1, BRICK);
+      for (let k = 1; k <= 4; k++) { const x = sx + dir * k, y = fy + H5 + 1 - Math.round(k * 1.1); if (y > fy) set(x, y, k === 4 ? BURNTPLANK : BRICK); }
+    }
+    // 바닥에 쌓인 재와 떨어진 벽돌
+    for (const dx of [-2, 2]) { const x = mid + dx; if (world[idx(x, fy + 1)] === AIR) set(x, fy + 1, dx < 0 ? ASHPILE : (r() < 0.5 ? ASHPILE : BRICK)); }
+    if (h === chestH && world[idx(mid, fy + 1)] === AIR) set(mid, fy + 1, CHEST);
+    if (h === noteH) { const nx = mid + (world[idx(mid + 1, fy + 1)] === AIR ? 1 : 0); set(nx, fy + 1, OLDNOTE); ruinNotes[nx + "," + (fy + 1)] = bk; }
+  }
+  // 광장: 부러진 등불 기둥, 쓰러진 울타리
+  for (let h = 0; h <= n; h++) {
+    const px = h === 0 ? x0 + Math.floor(gap / 2) : h === n ? x1 - Math.floor(gap / 2) : x0 + gap + h * (HW + gap) - Math.ceil(gap / 2);
+    if (world[idx(px, gy + 1)] !== AIR) continue;
+    const ph = 1 + Math.floor(r() * 2); for (let y = gy + 1; y <= gy + ph; y++) set(px, y, PILLAR);
+    if (r() < 0.5 && world[idx(px + 1, gy + 1)] === AIR) set(px + 1, gy + 1, ASHPILE);
+  }
+  for (const x of [x0 - 3, x1 + 3]) if (r() < 0.6 && inBounds(x, surface[x] + 1) && world[idx(x, surface[x] + 1)] === AIR) set(x, surface[x] + 1, FENCE);
+}
+function addRuins19(r) {
+  ruinNotes = {};
+  const refuge = villages[0] ? villages[0].bk : "frost", order = ["moss", "field", "desert", "wind", "swamp"].filter(k => k !== refuge);
+  const made = [];
+  for (const bk of order) {
+    if (made.length >= 4) break;
+    const VW = 33; let best = null;
+    for (let a = 14; a < W - VW - 14; a += 3) {
+      const b = a + VW;
+      if (biomeAt(a) !== bk || biomeAt(b) !== bk || made.some(m => b > m[0] - 30 && a < m[1] + 30)) continue;
+      let mn = 1e9, mx = -1e9, wet = 0;
+      for (let x = a; x <= b; x++) { mn = Math.min(mn, surface[x]); mx = Math.max(mx, surface[x]); for (let y = surface[x] - 2; y <= surface[x] + 2; y++) if (world[idx(x, y)] === WATER) wet++; }
+      if (mx - mn > 9 || wet > 6) continue;
+      const score = mx - mn + wet * 0.3 + r() * 2;
+      if (best && score >= best.score) continue;
+      if (ruinBusy(a, b)) continue;
+      best = { a, b, score };
+    }
+    if (!best) continue;
+    buildRuin(best.a, best.b, bk, r); made.push([best.a, best.b, bk]);
+  }
+  return made;
+}
+function killTrees19(r) { // 나무 넷 중 하나 반은 말라 죽음 (잎이 지고 줄기가 그을림)
+  const trees = [];
+  for (let x = 2; x < W - 2; x++) { const y = surface[x] + 1; if (world[idx(x, y)] === TRUNK && world[idx(x, y - 1)] !== TRUNK) { let h = 0; while (world[idx(x, y + h)] === TRUNK) h++; trees.push([x, y, h]); } }
+  const near = (lx) => { let bi = -1, bd = 1e9; trees.forEach((t, i) => { const d = Math.abs(t[0] - lx); if (d < bd) { bd = d; bi = i; } }); return bi; };
+  trees.forEach(([x, y, h], ti) => {
+    if (Math.abs(x - (W >> 1)) < 8 || r() > 0.42) return;
+    const bk = biomeAt(x);
+    for (let lx = x - 3; lx <= x + 3; lx++) for (let ly = y + h - 3; ly <= y + h + 6; ly++) if (inBounds(lx, ly) && LEAFY(world[idx(lx, ly)]) && world[idx(lx, ly)] !== SHCAP && near(lx) === ti) world[idx(lx, ly)] = AIR;
+    const keep = Math.max(2, h - Math.floor(r() * 2)); // 꼭대기가 부러지기도 해
+    for (let k = 0; k < h; k++) world[idx(x, y + k)] = k < keep ? CHARWOOD : AIR;
+    world[idx(x, y + keep)] = world[idx(x, y + keep)] === AIR ? DBRANCH_T : world[idx(x, y + keep)];
+    for (let k = 2; k < keep; k++) {
+      if (r() < 0.45 && world[idx(x - 1, y + k)] === AIR) world[idx(x - 1, y + k)] = DBRANCH_L;
+      else if (r() < 0.45 && world[idx(x + 1, y + k)] === AIR) world[idx(x + 1, y + k)] = DBRANCH_R;
+    }
+    void bk;
+  });
+  // 그루터기와 부러진 가로등
+  const want = Math.round(W / 45);
+  for (let t = 0, made = 0; t < 600 && made < want; t++) {
+    const x = 6 + Math.floor(r() * (W - 12)), y = surface[x] + 1, top = world[idx(x, surface[x])];
+    if (Math.abs(x - (W >> 1)) < 6 || world[idx(x, y)] !== AIR || !INFO[top].solid || top === WATER || ruinBusy(x - 2, x + 2) && r() < 0.9) continue;
+    if (r() < 0.65) { world[idx(x, y)] = CHARWOOD; if (r() < 0.4 && world[idx(x + 1, y)] === AIR) world[idx(x + 1, y)] = ASHPILE; }
+    else { world[idx(x, y)] = PILLAR; if (r() < 0.5) world[idx(x, y + 1)] = PILLAR; if (world[idx(x - 1, y)] === AIR) world[idx(x - 1, y)] = ASHPILE; }
+    made++;
+  }
+}
+{
+  const _gen = generate;
+  generate = (s, w) => { _gen(s, w); try { killTrees19(rng(s + 191)); addRuins19(rng(s + 192)); computeLight(); } catch (e) { console.warn("v19b", e); } };
+  const _ws = worldSnap;
+  worldSnap = () => Object.assign(_ws(), { n19: ruinNotes });
+  const _lw = loadWorld;
+  loadWorld = d => { _lw(d); ruinNotes = d && d.n19 && typeof d.n19 === "object" ? d.n19 : {}; };
+}
+// ---- 쪽지 읽기 (비석 창을 같이 씀) ----
+{
+  const _vr = v9Right;
+  v9Right = (sel, cx, cy, wx, wy) => {
+    if (getBlock(cx, cy) === OLDNOTE && Math.hypot(cx + 0.5 - player.x, cy + 0.5 - (player.y + PH / 2)) <= REACH) {
+      const n = RUIN_NOTES[ruinNotes[cx + "," + cy]] || ["낡은 쪽지", "글씨가 번져서 읽을 수 없어. '서리…벽…'이라는 글자만 겨우 보여."];
+      document.getElementById("steleTitle").textContent = n[0]; document.getElementById("steleText").textContent = n[1];
+      document.getElementById("steleNote").textContent = "살아남은 사람들은 서리고원의 피난처에 모여 있대";
+      stelePanel.hidden = false; steleAt = [cx, cy]; sfx("click");
+      return true;
+    }
+    return _vr(sel, cx, cy, wx, wy);
+  };
+}
+if (typeof window !== "undefined") window.__v19b = { CHARWOOD, DBRANCH_L, DBRANCH_R, DBRANCH_T, BURNTPLANK, ASHPILE, OLDNOTE, get ruinNotes() { return ruinNotes; }, addRuins19, killTrees19, applyAsh19, ruinBusy, rightAt: (x, y) => v9Right(slots[selected], x, y, x + 0.5, y + 0.5) };
+
+// =====================================================================
+// v0.19 그래픽 다듬기: 뒷벽 깊이, 부드러운 등불, 색 있는 빛, 발밑 그림자, 폐허 실루엣, 필름 질감
+// =====================================================================
+const G19 = { on: true, grainOn: false, grain: null, vig: null, vigKey: "", tiles: null };
+// ---- 1) 뒷벽을 어둡고 차갑게: 앞 블록과 뒷벽이 한눈에 구분되게 ----
+for (let t = 0; t < wallImg.length; t++) {
+  const im = wallImg[t]; if (!im || !im.getContext) continue;
+  try {
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = "multiply"; g.fillStyle = "rgb(112,108,128)"; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "destination-in"; g.drawImage(im, 0, 0);
+    wallImg[t] = c;
+  } catch (e) {}
+}
+// ---- 2) 등불과 빛 구멍을 부드럽게: 직선으로 줄던 빛을 매끈한 곡선으로 ----
+{
+  const _crg = octx.createRadialGradient.bind(octx);
+  const alphaOf = c => { const m = /rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*([\d.]+)\s*\)/.exec(c); return m ? +m[1] : null; };
+  octx.createRadialGradient = (...a) => {
+    const g = _crg(...a);
+    if (!G19.on) return g;
+    const add = g.addColorStop.bind(g), stops = [];
+    g.addColorStop = (p, c) => {
+      add(p, c);
+      const al = alphaOf(c); if (al == null) return;
+      stops.push([p, al]);
+      if (p < 1 || stops.length < 2) return;
+      // 마지막 점이 오면 사이를 smoothstep으로 채움 (검정 빛구멍만)
+      stops.sort((x, y) => x[0] - y[0]);
+      for (let i = 1; i < stops.length; i++) {
+        const [p0, a0] = stops[i - 1], [p1, a1] = stops[i];
+        for (let k = 1; k < 6; k++) { const u = k / 6, e = u * u * (3 - 2 * u); add(p0 + (p1 - p0) * u, "rgba(0,0,0," + (a0 + (a1 - a0) * e).toFixed(3) + ")"); }
+      }
+    };
+    return g;
+  };
+}
+// ---- 3) 색 있는 빛: 수정은 푸르게, 용암석은 붉게, 불씨석은 은은하게 ----
+G19.tiles = (() => {
+  const byName = n => INFO.findIndex(i => i && i.name === n);
+  const m = new Map();
+  const cr = byName("수정"), lv = byName("용암석"), em = byName("불씨석");
+  if (cr >= 0) m.set(cr, [110, 200, 255, 0.22, 2.4]);
+  if (lv >= 0) m.set(lv, [255, 110, 40, 0.3, 2.8]);
+  if (em >= 0) m.set(em, [255, 160, 70, 0.1, 1.4]);
+  return m;
+})();
+function g19View() {
+  const { w, h } = view;
+  const ox = Math.round((w / 2 - cam.x * TS) / PX) * PX, oy = Math.round((h / 2 + cam.y * TS) / PX) * PX;
+  const x0 = Math.max(0, Math.floor(cam.x - w / 2 / TS) - 1), x1 = Math.min(W - 1, Math.ceil(cam.x + w / 2 / TS) + 1);
+  const y0 = Math.max(0, Math.floor(cam.y - h / 2 / TS) - 1), y1 = Math.min(H - 1, Math.ceil(cam.y + h / 2 / TS) + 1);
+  return { w, h, ox, oy, x0, x1, y0, y1 };
+}
+function g19ColorLights(V) {
+  if (!G19.tiles.size) return;
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  let n = 0;
+  for (let y = V.y0; y <= V.y1 && n < 90; y++) for (let x = V.x0; x <= V.x1 && n < 90; x++) {
+    const L = G19.tiles.get(world[idx(x, y)]); if (!L) continue;
+    // 공기와 닿은 면만 빛남 (속에 묻힌 건 안 빛나)
+    if (isSolid(x, y + 1) && isSolid(x, y - 1) && isSolid(x - 1, y) && isSolid(x + 1, y)) continue;
+    const dark = 1 - light[idx(x, y)]; if (dark < 0.15) continue;
+    n++;
+    const cx = V.ox + (x + 0.5) * TS, cy = V.oy - (y + 0.5) * TS, r = TS * L[4] * (1 + 0.06 * Math.sin(time * 2.3 + x * 1.3 + y));
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, `rgba(${L[0]},${L[1]},${L[2]},${(L[3] * dark).toFixed(3)})`); g.addColorStop(1, `rgba(${L[0]},${L[1]},${L[2]},0)`);
+    ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  ctx.restore();
+}
+// ---- 4) 발밑 그림자: 사람, 몬스터가 땅을 딛고 서 있게 ----
+function g19Shadow(x, y, wTiles, V) {
+  const fx = Math.floor(x), fy = Math.floor(y + 0.05);
+  // 발 아래 가장 가까운 땅 (4칸 안)
+  let gy = -1; for (let k = 0; k < 4; k++) if (isSolid(fx, fy - 1 - k)) { gy = fy - k; break; }
+  if (gy < 0) return;
+  const lift = Math.max(0, y - gy), a = 0.32 * Math.max(0, 1 - lift / 4);
+  if (a < 0.03) return;
+  const sx = Math.round((V.ox + x * TS) / PX) * PX, sy = Math.round((V.oy - gy * TS) / PX) * PX;
+  const rw = Math.max(PX * 3, wTiles * TS * 0.5 * (1 - lift / 8)), rh = PX * 2;
+  ctx.fillStyle = `rgba(8,6,14,${a.toFixed(3)})`;
+  // 도트 느낌: 가운데 진하게, 양끝은 한 줄 얇게
+  ctx.fillRect(Math.round((sx - rw * 0.7) / PX) * PX, sy - PX, Math.round(rw * 1.4 / PX) * PX, PX);
+  ctx.fillRect(Math.round((sx - rw) / PX) * PX, sy, Math.round(rw * 2 / PX) * PX, rh - PX);
+}
+{
+  const _db = drawBosses;
+  drawBosses = (ox, oy) => {
+    if (G19.on) {
+      try {
+        const V = g19View(); V.ox = ox; V.oy = oy;
+        if (!player.dead) g19Shadow(player.rx, player.ry, 0.9, V);
+        for (const m of monsters) { const d = MON[m.kind]; if (!d || d.ai === "fly" || d.ghost) continue; g19Shadow(m.x, m.y, d.w || 1, V); }
+        for (const b of bosses) { const B = BOSS[b.kind]; if (!B || b.fly) continue; g19Shadow(b.x, b.y, (B.w || 2) * 0.9, V); }
+        if (typeof npcs !== "undefined" && dim === "over") for (const n of npcs) g19Shadow(n.x, n.y, 0.8, V);
+        if (typeof folk !== "undefined" && dim === "over") for (const f of folk) if (Math.abs(f.x - cam.x) < V.w / TS) g19Shadow(f.x, f.y, 0.8, V);
+      } catch (e) {}
+    }
+    _db(ox, oy);
+  };
+}
+// ---- 4b) 굴 속 깊이: 뒷벽이 있는 빈칸에서 블록 가장자리 쪽을 어둡게 (지형을 합치기 직전에) ----
+function g19AOStrip(vertical, flip) {
+  const c = document.createElement("canvas"); c.width = vertical ? 1 : 16; c.height = vertical ? 16 : 1;
+  const g = c.getContext("2d"), gr = vertical ? g.createLinearGradient(0, flip ? 16 : 0, 0, flip ? 0 : 16) : g.createLinearGradient(flip ? 16 : 0, 0, flip ? 0 : 16, 0);
+  gr.addColorStop(0, "rgba(4,3,8,0.55)"); gr.addColorStop(0.35, "rgba(4,3,8,0.22)"); gr.addColorStop(1, "rgba(4,3,8,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); return c;
+}
+G19.aoV = g19AOStrip(true); G19.aoH = g19AOStrip(false); G19.aoV2 = g19AOStrip(true, true); G19.aoH2 = g19AOStrip(false, true);
+function g19AO() {
+  const V = g19View(), L = TS * 0.6;
+  ctx.save(); ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); ctx.imageSmoothingEnabled = true;
+  for (let y = V.y0; y <= V.y1; y++) {
+    const sy = V.oy - (y + 1) * TS;
+    for (let x = V.x0; x <= V.x1; x++) {
+      const i = idx(x, y); if (!wall[i] || INFO[world[i]].solid) continue;
+      const sx = V.ox + x * TS;
+      if (isSolid(x, y + 1)) ctx.drawImage(G19.aoV, sx, sy, TS, L);
+      if (isSolid(x - 1, y)) ctx.drawImage(G19.aoH, sx, sy, L, TS);
+      if (isSolid(x + 1, y)) ctx.drawImage(G19.aoH2, sx + TS - L, sy, L, TS);
+      if (isSolid(x, y - 1)) ctx.drawImage(G19.aoV2, sx, sy + TS - L * 0.6, TS, L * 0.6);
+    }
+  }
+  ctx.restore();
+}
+{
+  const _di = ctx.drawImage;
+  ctx.drawImage = function (img) { if (img === terrain && G19.on) { try { g19AO(); } catch (e) {} } return _di.apply(this, arguments); };
+}
+// ---- 5) 먼 배경에 무너진 탑과 마른 나무 줄 (해가 돌아오기 전까지) ----
+const G19RUIN = Array.from({ length: 34 }, (_, i) => ({ u: i / 34 + hash2(i, 71) * 0.02, kind: hash2(i, 72) < 0.45 ? "tower" : hash2(i, 72) < 0.7 ? "arch" : "dead", s: 0.7 + hash2(i, 73) * 0.7, seed: i }));
+{
+  const _bg = drawBackgroundOver;
+  drawBackgroundOver = (w, h) => {
+    _bg(w, h);
+    if (!G19.on || dim !== "over") return;
+    const nf = 1 - Math.max(0, Math.min(1, (skyF - 0.08) / 0.92));
+    // 가까운 언덕(hillsMid) 능선 위로만 보이게 잘라서 언덕 뒤에 서 있는 것처럼
+    const F = 0.2, mBase = h * 0.69 + (cam.y - H * 0.6) * TS * 0.3 * 0.7, baseY = mBase - TS * 4.2;
+    if (baseY > h + 40 || baseY < -40) return;
+    const mRidge = wx => hillsMid(wx * 0.08, 0.5) * 3.4 + hillsMid(wx * 0.08 * 3.7, 3.5) * 3.4 * 0.2;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0);
+    for (let sx = 0; sx <= w + PX * 2; sx += PX * 2) ctx.lineTo(sx, Math.round((mBase - mRidge((sx - w / 2) / TS + cam.x * 0.3) * TS) / PX) * PX);
+    ctx.lineTo(w, 0); ctx.closePath(); ctx.clip();
+    const span = w * 3, U = PX * 2;
+    const col = prog.nox ? [70, 86, 108] : [66, 56, 60], c = rgbOf(mixA(col, [6, 6, 12], nf * 0.6));
+    ctx.fillStyle = c;
+    const R = n => Math.round(n / PX) * PX;
+    for (const r of G19RUIN) {
+      if (prog.nox && r.kind === "dead") continue;
+      const sx = R((((r.u * span - cam.x * TS * F) % span) + span) % span - w);
+      if (sx < -80 || sx > w + 80) continue;
+      const by = R(baseY + hash2(r.seed, 74) * PX * 6), s = r.s;
+      if (r.kind === "tower") {
+        const tw = R(U * 5 * s), th = R(U * (22 + hash2(r.seed, 75) * 18) * s);
+        ctx.fillRect(sx, by - th, tw, th);
+        // 부서진 꼭대기: 들쭉날쭉
+        for (let k = 0; k < 5; k++) { const hh = R(U * hash2(r.seed, 80 + k) * 4 * s); ctx.fillRect(sx + R(k * tw / 5), by - th - hh, R(tw / 5) || PX, hh); }
+        // 창 구멍 (하늘 색이 비침)
+        ctx.fillStyle = "rgba(160,120,100," + (0.18 * (1 - nf)).toFixed(3) + ")";
+        for (let k = 0; k < 3; k++) ctx.fillRect(sx + R(tw / 2 - U / 2), by - th + R(th * (0.2 + k * 0.25)), U, R(U * 1.5));
+        if (nf > 0.4 && hash2(r.seed, 90) < 0.35) { ctx.fillStyle = `rgba(255,170,80,${(0.5 * nf).toFixed(3)})`; ctx.fillRect(sx + R(tw / 2 - U / 2), by - th + R(th * 0.45), U, U); }
+        ctx.fillStyle = c;
+      } else if (r.kind === "arch") {
+        const aw = R(U * 14 * s), ah = R(U * 9 * s), pw = R(U * 2 * s) || PX;
+        ctx.fillRect(sx, by - ah, pw, ah); ctx.fillRect(sx + aw - pw, by - R(ah * 0.6), pw, R(ah * 0.6));
+        ctx.fillRect(sx, by - ah, R(aw * 0.55), pw);
+      } else {
+        // 마른 나무: 줄기와 꺾인 가지
+        const th = R(U * (7 + hash2(r.seed, 76) * 5) * s);
+        ctx.fillRect(sx, by - th, U, th);
+        ctx.fillRect(sx - R(U * 3 * s), by - R(th * 0.7), R(U * 3 * s), U); ctx.fillRect(sx - R(U * 3 * s), by - R(th * 0.7) - R(U * 2), U, R(U * 2));
+        ctx.fillRect(sx + U, by - R(th * 0.85), R(U * 2.5 * s), U); ctx.fillRect(sx + U + R(U * 2.5 * s) - U, by - R(th * 0.85) - U * 2, U, U * 2);
+      }
+    }
+    // 실루엣 아래를 안개로 덮어 멀어 보이게
+    const fg = ctx.createLinearGradient(0, baseY - PX * 30, 0, baseY + PX * 20);
+    const hz = prog.nox ? "120,140,170" : "70,56,54";
+    fg.addColorStop(0, `rgba(${hz},0)`); fg.addColorStop(1, `rgba(${hz},${(0.3 * (1 - nf * 0.5)).toFixed(3)})`);
+    ctx.fillStyle = fg; ctx.fillRect(0, baseY - PX * 30, w, PX * 50);
+    ctx.restore();
+  };
+}
+// ---- 6) 마무리: 비네트와 아주 옅은 필름 입자 ----
+function g19Grain() {
+  if (G19.grain) return G19.grain;
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), d = g.createImageData(128, 128), r = rng(1919);
+  for (let i = 0; i < 128 * 128; i++) { const v = r() < 0.5 ? 0 : 255; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = Math.floor(r() * 26); }
+  g.putImageData(d, 0, 0); return (G19.grain = c);
+}
+function g19Finish(V) {
+  const { w, h } = V, key = w + "x" + h;
+  if (G19.vigKey !== key) {
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w / 4)); c.height = Math.max(1, Math.round(h / 4));
+    const g = c.getContext("2d"), gr = g.createRadialGradient(c.width / 2, c.height / 2, Math.min(c.width, c.height) * 0.35, c.width / 2, c.height / 2, Math.hypot(c.width, c.height) * 0.6);
+    gr.addColorStop(0, "rgba(6,4,10,0)"); gr.addColorStop(0.7, "rgba(6,4,10,0.18)"); gr.addColorStop(1, "rgba(6,4,10,0.5)");
+    g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); G19.vig = c; G19.vigKey = key;
+  }
+  ctx.save();
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(G19.vig, 0, 0, w, h); ctx.imageSmoothingEnabled = false;
+  if (G19.grainOn) { // 필름 입자: 느린 컴퓨터에선 꺼둠 (기본 꺼짐)
+    const gr = g19Grain(), sc = PX, gx = -Math.floor(Math.random() * 128 * sc), gy = -Math.floor(Math.random() * 128 * sc);
+    ctx.globalAlpha = 0.5;
+    for (let y = gy; y < h; y += 128 * sc) for (let x = gx; x < w; x += 128 * sc) ctx.drawImage(gr, x, y, 128 * sc, 128 * sc);
+  }
+  ctx.restore();
+}
+{
+  const _draw = draw;
+  draw = () => {
+    _draw();
+    if (!G19.on) return;
+    try { const V = g19View(); g19ColorLights(V); g19Finish(V); } catch (e) {}
+  };
+}
+
+const LK12 = { toggleJournal, renderJournal, JOURNAL, GUIDE_CAMP, get npcsX() { return npcs; }, AMB, renderTrack, EARLY, wornColor, SKY, SKY_ASH, get villagesX() { return villages; }, get folkX() { return folk; }, playNoxCut, NOXCUT_LINES, get cutPause() { return cutPause; }, simStep: dt => { stepPlayer(dt); stepBosses(dt); stepMonsters(dt); player.hurtT -= dt; player.attackCd -= dt; }, bossBoxesX: b => bossBoxes(b), ACC_MAP, STORE, openStore, closeStore, get storeMap() { return storeMap; }, get explored() { return explored; }, paintMap, HIDE, canCraft, SAND, SANDSTONE, AMBERORE, CACTUS, AMBER, CFIBER, SNOWFUR, FUR_HELM, FUR_BODY, FUR_LEGS, SND_HELM, SND_BODY, SND_LEGS, D_CACTUS, D_WARM, ARROW, BOW_W, BOW_I, BOW_F, BOW_A, GS_I, GS_F, GS_A, TEMP, stepTemp, fireBow, biomeAt, get NEWDESERT() { return NEWDESERT; }, midCount, applyOrder, qValue, lockText,  startEventX: k => startEvent(k), computeLightX: () => computeLight(), villages: () => villages, folk: () => folk, folkQuest, questOf, acceptQuest, finishQuest, openFolk, VR, startVRaid, LETTER, TMAP, addVillages,  damageBossX: (b, d, s) => damageBoss(b, d, s), hitMonsterX: (m, d) => hitMonster(m, d), PAT, CO, coApply, coPres, coMsg, coGuestStep, withPlayerAt, bossPhase, crossBeam, pillarAt, get bosses() { return bosses; }, get shots() { return shots; }, spawnBoss: k => spawnBoss(k), stepBossesX: dt => stepBosses(dt), stepMonstersX: dt => stepMonsters(dt), stepNetX: () => stepNet(), BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
 
 function newGame(s) {
   NEWFIELD = true; NEWDESERT = true;
