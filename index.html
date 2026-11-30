@@ -340,7 +340,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
       <button id="startBtn" type="button">새로 시작</button>
       <button id="startCoop" type="button" class="ghost" hidden>친구 방 들어가기</button>
     </div>
-    <p class="note">v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
+    <p class="note">v0.12 · 맵 1.6배, 단서 비석 14개, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
   </div>
 </div>
 
@@ -375,9 +375,9 @@ INFO.push(
   { name: "나무 곡괭이", tool: "pick", power: 1.8, tier: 1, stack: 1 },
   { name: "돌 곡괭이",   tool: "pick", power: 2.6, tier: 2, stack: 1 },
   { name: "불씨 곡괭이", tool: "pick", power: 5.0, tier: 4, stack: 1 },
-  { name: "나무 검",     tool: "sword", dmg: 2, stack: 1 },
-  { name: "돌 검",       tool: "sword", dmg: 3, stack: 1 },
-  { name: "불씨검",      tool: "sword", dmg: 6, stack: 1 },
+  { name: "나무 검",     tool: "sword", dmg: 3, stack: 1 },
+  { name: "돌 검",       tool: "sword", dmg: 4, stack: 1 },
+  { name: "불씨검",      tool: "sword", dmg: 8, stack: 1 },
   { name: "청회암 갑옷", armor: 3, slot: "body", set: "stone", stack: 1 },
   { name: "불씨 갑옷",   armor: 7, slot: "body", set: "ember", stack: 1 },
   { name: "고기", food: 30 },
@@ -395,7 +395,7 @@ INFO.push(
   { name: "멧수 가죽" },
   { name: "재깃털" },
   { name: "홍철 곡괭이", tool: "pick", power: 3.6, tier: 3, stack: 1 },
-  { name: "홍철검",      tool: "sword", dmg: 4, stack: 1 },
+  { name: "홍철검",      tool: "sword", dmg: 6, stack: 1 },
   { name: "가죽 모자",   armor: 1, slot: "head", set: "hide", stack: 1 },
   { name: "가죽 옷",     armor: 2, slot: "body", set: "hide", stack: 1 },
   { name: "가죽 장화",   armor: 1, slot: "legs", set: "hide", stack: 1 },
@@ -432,7 +432,7 @@ INFO.push(
   { name: "용암석",     hard: 3.2,  solid: true,  drop: MAGMA,      chip: ["#ff7a2a", "#c8401a", "#ffd27a"], place: true, tier: 5, burn: 10 },
   { name: "눈솔잎",     hard: 0.15, solid: false, drop: AIR,        chip: ["#2f6a5a", "#eef4fa", "#3f8a74"] },
   { name: "서리은 곡괭이", tool: "pick", power: 6.5, tier: 5, stack: 1 },
-  { name: "서리은 검",     tool: "sword", dmg: 8, stack: 1 },
+  { name: "서리은 검",     tool: "sword", dmg: 10, stack: 1 },
   { name: "서리은 투구",   armor: 5, slot: "head", set: "frost", stack: 1 },
   { name: "서리은 갑옷",   armor: 8, slot: "body", set: "frost", stack: 1 },
   { name: "서리은 각반",   armor: 6, slot: "legs", set: "frost", stack: 1 },
@@ -454,8 +454,8 @@ const BKEYS = ["frost", "wind", "moss", "swamp"];
 const BAND = [[0, 0], [85, 1], [155, 2], [255, 3]];
 const LAYERS = { crystal: { name: "수정동굴", far: "#3a4a6a", near: "#2a3550" }, hot: { name: "뜨거운 층", far: "#5a2a2a", near: "#3e1c1c" } };
 const CRYSTAL_Y = 56, HOT_Y = 26;
-let biomeOf = new Uint8Array(400).fill(2);
-const biomeAt = x => BKEYS[biomeOf[Math.max(0, Math.min(399, Math.floor(x)))]];
+let biomeOf = new Uint8Array(640).fill(2);
+const biomeAt = x => BKEYS[biomeOf[Math.max(0, Math.min(W - 1, Math.floor(x)))]];
 let dim = "over";
 const ISLE_Y = 122;
 const layerAt = (x, y) => dim === "abyss" ? "abyss" : y >= ISLE_Y - 4 ? "sky" : y < HOT_Y ? "hot" : y < CRYSTAL_Y ? "crystal" : null;
@@ -530,10 +530,10 @@ function chestLoot(r) {
   if (r() < 0.6) loot.push([EMBER, 4 + Math.floor(r() * 8)]);
   if (r() < 0.5) loot.push([COOKED, 1 + Math.floor(r() * 2)]);
   if (r() < 0.35) loot.push([HEALPOT, 1 + Math.floor(r() * 2)]);
-  if (r() < 0.03) loot.push([[ACC_MAGNET, ACC_HAT, ACC_JELLY, ACC_MOSS][Math.floor(r() * 4)], 1]);
-  if (r() < 0.25) loot.push([AHELM, 1]);
-  else if (r() < 0.25) loot.push([FBOOTS, 1]);
-  else if (r() < 0.3) loot.push([ISWORD, 1]);
+  if (r() < 0.03) loot.push([[ACC_MAGNET, ACC_HAT][Math.floor(r() * 2)], 1]);
+  if (r() < 0.08) loot.push([AHELM, 1]);
+  else if (r() < 0.15) loot.push([FBOOTS, 1]);
+  else if (r() < 0.12) loot.push([ISWORD, 1]);
   return loot;
 }
 
@@ -577,7 +577,8 @@ function perlin(seed) {
 // =====================================================================
 // 월드
 // =====================================================================
-const W = 400, H = 150;
+const W_NEW = 640, H = 150;
+let W = W_NEW; // 맵 가로 크기. 옛 저장(400칸)은 그 크기 그대로 열어
 let world, wall, surface, light, seed;
 const idx = (x, y) => y * W + x;
 const inBounds = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
@@ -588,7 +589,8 @@ function getBlock(x, y) {
 }
 const isSolid = (x, y) => INFO[getBlock(x, y)].solid;
 
-function generate(s) {
+function generate(s, w) {
+  W = w || W_NEW; resizeWorldBuffers();
   resetDims();
   seed = s;
   world = new Uint8Array(W * H);
@@ -603,7 +605,7 @@ function generate(s) {
   for (let x = 0; x < W; x++) {
     const bx = x + (nB(x * 0.04, 7.5) - 0.5) * 18;
     let b = 0;
-    for (const [from, k] of BAND) if (bx >= from) b = k;
+    for (const [from, k] of BAND) if (bx >= from * W / 400) b = k;
     biomeOf[x] = b;
   }
   // 지역마다 언덕 높낮이가 다르고, 경계에서는 부드럽게 섞임
@@ -716,6 +718,7 @@ function generate(s) {
   addWater(rng(s + 88));
   addDungeon(rng(s + 99));
   addAltars(rng(s + 111));
+  addSteles(rng(s + 123));
   computeLight();
 }
 
@@ -723,8 +726,13 @@ function generate(s) {
 const lightCanvas = document.createElement("canvas");
 lightCanvas.width = W; lightCanvas.height = H;
 const lctx = lightCanvas.getContext("2d");
-const lightImg = lctx.createImageData(W, H);
-const skyL = new Float32Array(W * H), srcL = new Float32Array(W * H);
+let lightImg = lctx.createImageData(W, H);
+let skyL = new Float32Array(W * H), srcL = new Float32Array(W * H);
+function resizeWorldBuffers() {
+  if (lightCanvas.width === W && skyL.length === W * H) return;
+  lightCanvas.width = W; lightCanvas.height = H;
+  lightImg = lctx.createImageData(W, H); skyL = new Float32Array(W * H); srcL = new Float32Array(W * H);
+}
 function spreadLight(L) {
   const cost = i => INFO[world[i]].solid ? 0.2 : (LEAFY(world[i]) ? 0.06 : 0.075);
   for (let pass = 0; pass < 2; pass++) {
@@ -2861,7 +2869,7 @@ function rleDec(str, len) {
 }
 const net = { db: null, room: null, user: null, uid: null, code: null, host: false, guest: false, names: {}, peers: [], show: {}, lastPres: 0, worldDirty: false, roomSavedAt: 0 };
 let saveDirty = false, lastSaveAt = 0, lastSavePos = [0, 0], cloudSave = null, localSave = null;
-function worldSnap() { const o = overArrays(); return { seed, v8: 1, v9: 1, v10: 1, v11: 1, world: rleEnc(o.world), wall: rleEnc(o.wall), clock: Math.round(dayClock) }; }
+function worldSnap() { const o = overArrays(); return { seed, w: W, v8: 1, v9: 1, v10: 1, v11: 1, v12: 1, st: steles.map(q => q.slice()), world: rleEnc(o.world), wall: rleEnc(o.wall), clock: Math.round(dayClock) }; }
 function snapshot() {
   return { v: 1, savedAt: Date.now(), ...worldSnap(), ...v8Snap(), ...v9Snap(), slots: slots.map(s => [s.type, s.count]), gear: { ...player.gear },
     hp: Math.round(player.hp), hunger: Math.round(player.hunger), x: player.x, y: player.y, sel: selected };
@@ -2873,12 +2881,14 @@ function resetRun() {
   document.getElementById("dead").hidden = true;
 }
 function loadWorld(d) {
-  generate(d.seed);
+  generate(d.seed, d.w || 400);
   world.set(rleDec(d.world, W * H)); wall.set(rleDec(d.wall, W * H));
+  steles = Array.isArray(d.st) ? d.st.filter(q => Array.isArray(q) && q.length === 3) : [];
   if (!d.v8) addSkyIslands(rng(d.seed + 77));
   if (!d.v9) addWater(rng(d.seed + 88));
   if (!d.v10) addDungeon(rng(d.seed + 99));
   if (!d.v11) addAltars(rng(d.seed + 111));
+  if (!d.v12) addSteles(rng(d.seed + 123));
   dayClock = +d.clock || 15; skyF = skyAt(dayClock);
   computeLight();
 }
@@ -3103,14 +3113,14 @@ INFO.push(
   { name: "수정 렌즈",    summon: "eye",    special: "수정동굴에서 우클릭: 수정눈을 깨워" },
   { name: "사제의 촛대",  summon: "priest", special: "잿빛 심연에서 우클릭: 불꽃 사제 셋을 불러내" },
   { name: "해의 열쇠",    summon: "nox",    stack: 1, special: "하늘 끝 별부스러기 군도에서 우클릭: 녹스바르와 싸워. 쓰고 나도 남아" },
-  { name: "엄니검",       tool: "sword", dmg: 5, stack: 1 },
+  { name: "엄니검",       tool: "sword", dmg: 5, stack: 1, special: "멧수가 남긴 검. 홍철검보다 조금 약해" },
   { name: "땅굴 송곳",    tool: "pick", power: 5.5, tier: 4, stack: 1 },
   { name: "손등불",       stack: 1, special: "가방에만 있어도 등불 빛이 넓어져" },
   { name: "수정 지팡이",  tool: "staff", dmg: 7, cd: 0.28, stack: 1, special: "왼클릭: 수정 화살을 쏴" },
   { name: "타르곤의 망치", tool: "pick", power: 8, tier: 6, stack: 1, fire: true },
   { name: "불꽃 지팡이",  tool: "staff", dmg: 16, cd: 0.5, stack: 1, fire: true, special: "왼클릭: 터지는 불덩이를 쏴" },
   { name: "해날개",       stack: 1, special: "가방에만 있어도 공중에서 점프를 누르면 날아. 낙하 피해 없음" },
-  { name: "잿빛강철 검",  tool: "sword", dmg: 12, stack: 1, fire: true },
+  { name: "잿빛강철 검",  tool: "sword", dmg: 14, stack: 1, fire: true },
   { name: "잿빛강철 투구", armor: 6, slot: "head", set: "ash", stack: 1 },
   { name: "잿빛강철 갑옷", armor: 10, slot: "body", set: "ash", stack: 1 },
   { name: "잿빛강철 각반", armor: 8, slot: "legs", set: "ash", stack: 1 },
@@ -3341,17 +3351,17 @@ Object.assign(MONART, {
 // ---- 진행 상황 ----
 const BOSS_KEYS = ["boar", "worm", "gloom", "shell", "eye", "targon", "priests", "nox"];
 const prog = {}; BOSS_KEYS.forEach(k => prog[k] = 0);
-const resetProg = () => { BOSS_KEYS.forEach(k => prog[k] = 0); goalKey = ""; };
+const resetProg = () => { for (const k of Object.keys(prog)) delete prog[k]; BOSS_KEYS.forEach(k => prog[k] = 0); goalKey = ""; };
 const bossCount = () => BOSS_KEYS.reduce((a, k) => a + (prog[k] ? 1 : 0), 0);
 const progKey = k => k === "priest" ? "priests" : k;
 const NF = () => prog.nox ? 0.3 : prog.gloom ? 0.15 : 0.08;
 const ABYSS_SKY = 0.42;
 const BOSS = {
-  boar:   { name: "이끼뿔 멧수", sub: "이끼숲의 오래된 주인", hp: 130, dmg: 12, w: 4.4, h: 2.8 },
-  worm:   { name: "땅굴어미", sub: "땅속을 헤엄치는 굴의 여왕", hp: 420, dmg: 22 },
-  gloom:  { name: "흐림", sub: "그늘결이 뭉친 밤의 덩어리", hp: 480, dmg: 20, w: 4.6, h: 3.8 },
-  shell:  { name: "서리껍질", sub: "얼음 등딱지를 진 고원의 거북", hp: 650, dmg: 28, w: 5.4, h: 2.9 },
-  eye:    { name: "수정눈", sub: "빛을 모아 쏘는 동굴의 눈", hp: 820, dmg: 26, w: 3.2, h: 3.2 },
+  boar:   { name: "이끼뿔 멧수", sub: "이끼숲의 오래된 주인", hp: 75, dmg: 10, w: 4.4, h: 2.8 },
+  worm:   { name: "땅굴어미", sub: "땅속을 헤엄치는 굴의 여왕", hp: 360, dmg: 22 },
+  gloom:  { name: "흐림", sub: "그늘결이 뭉친 밤의 덩어리", hp: 420, dmg: 20, w: 4.6, h: 3.8 },
+  shell:  { name: "서리껍질", sub: "얼음 등딱지를 진 고원의 거북", hp: 600, dmg: 28, w: 5.4, h: 2.9 },
+  eye:    { name: "수정눈", sub: "빛을 모아 쏘는 동굴의 눈", hp: 720, dmg: 26, w: 3.2, h: 3.2 },
   targon: { name: "잿불 거인 타르곤", sub: "잿빛 심연의 문지기", hp: 1500, dmg: 40, w: 4.6, h: 7.6 },
   priest: { name: "불꽃 사제", sub: "해의 열쇠를 지키는 셋", hp: 520, dmg: 32, w: 1.6, h: 3.2 },
   nox:    { name: "녹스바르", sub: "해를 삼킨 용", hp: 3200, dmg: 50, w: 8, h: 4 },
@@ -3514,7 +3524,7 @@ function v8Snap() {
 }
 function loadV8(d) {
   resetProg();
-  if (d.prog) for (const k of BOSS_KEYS) prog[k] = d.prog[k] ? 1 : 0;
+  if (d.prog) for (const k of Object.keys(d.prog)) if (BOSS_KEYS.includes(k) || /^(h_|c_|rp_|m)/.test(k)) prog[k] = +d.prog[k] || 0;
   overGate = d.overGate && isFinite(d.overGate.x) ? { x: d.overGate.x | 0, y: d.overGate.y | 0 } : null;
   if (d.abyss && d.abyss.world) {
     const A = genAbyss(seed);
@@ -3650,15 +3660,15 @@ const isNightNow = () => { const p = phaseAt(dayClock); return p === "night" || 
 function trySummon(sel) {
   const kind = INFO[sel.type].summon, sm = SUMMON[kind];
   if (bosses.length) { toast("이미 보스가 나와 있어"); return; }
-  if (!sm.ok()) { toast(INFO[sel.type].name + ": " + sm.fail); return; }
-  if (sel.type !== SUNKEY) { sel.count--; if (sel.count <= 0) { sel.type = AIR; sel.count = 0; } renderInv(); }
+  if (!sm.ok()) { toast(INFO[sel.type].name + ": " + (typeof sm.fail === "function" ? sm.fail() : sm.fail)); return; }
+  if (sel.type !== SUNKEY && !INFO[sel.type].keep) { sel.count--; if (sel.count <= 0) { sel.type = AIR; sel.count = 0; } renderInv(); }
   spawnBoss(kind);
 }
 function bossBoxes(b) {
   if (b.kind === "worm") return b.segs.map((s, i) => ({ cx: s.x, cy: s.y, hw: i === 0 ? 1 : 0.8, hh: i === 0 ? 1 : 0.8, dmg: i === 0 ? 30 : 18, seg: i }));
   const D = BOSS[b.kind];
   if (b.kind === "nox") return [{ cx: b.x, cy: b.y + D.h / 2, hw: D.w / 2 - 1, hh: D.h / 2 - 0.6, dmg: b.cdmg || D.dmg }, { cx: b.x + b.face * 4.6, cy: b.y + 3, hw: 1.2, hh: 1, dmg: D.dmg }];
-  if (b.kind === "boar" && b.s === "charge") return [{ cx: b.x, cy: b.y + 0.75, hw: D.w / 2 - 0.3, hh: 0.75, dmg: b.cdmg || D.dmg }]; // 머리를 숙이고 달려서 점프로 넘을 수 있어
+  if (b.kind === "boar" && b.s === "charge") return [{ cx: b.x, cy: b.y + 0.4, hw: D.w / 2 - 0.6, hh: 0.4, dmg: b.cdmg || D.dmg }]; // 머리를 숙이고 달려서 점프로 넘을 수 있어
   return [{ cx: b.x, cy: b.y + D.h / 2, hw: D.w / 2, hh: D.h / 2, dmg: b.cdmg || D.dmg }];
 }
 function bossHit(x, y, r) {
@@ -3792,20 +3802,27 @@ const AI = {
       b.vx = approach(b.vx, b.face * (p2 ? 5 : 4), 30 * dt);
       if (b.bonk && b.grounded) b.vy = 13;
       if (b.grounded && player.y > b.y + 3 && Math.abs(dx) < 10 && Math.random() < dt * 0.7) { b.vy = 17; b.vx = Math.sign(dx) * 7; }
-      if (b.st <= 0 && Math.abs(dx) < 34) { b.s = "windup"; b.st = p2 ? 0.75 : 1.05; }
+      if (b.st <= 0 && Math.abs(dx) < 8 && b.grounded) { b.s = "back"; b.st = 1.6; b.vx = -Math.sign(dx) * 8; b.vy = 8; b.face = Math.sign(dx) || b.face; }
+      else if (b.st <= 0 && Math.abs(dx) < 34) { b.s = "windup"; b.st = p2 ? 0.8 : 1.1; }
+    } else if (b.s === "back") {
+      // 너무 가까우면 뒤로 물러나서 거리를 벌린 다음에 돌진해 (피할 시간)
+      b.face = Math.sign(dx) || b.face;
+      if (b.grounded) b.vx = approach(b.vx, -b.face * 5.5, 30 * dt);
+      if (b.grounded && b.bonk) b.vy = 11;
+      if ((Math.abs(dx) >= 9 || b.st <= 0) && b.grounded) { b.s = "windup"; b.st = p2 ? 0.8 : 1.1; }
     } else if (b.s === "windup") {
       b.vx = approach(b.vx, 0, 40 * dt); b.face = Math.sign(dx) || b.face;
       if (Math.random() < dt * 25) dust(b.x - b.face * 1.6, b.y, 1, -b.face);
       if (b.st <= 0) { b.s = "charge"; b.st = 1.3; shake = Math.max(shake, 0.1); }
     } else if (b.s === "charge") {
-      b.vx = b.face * (p2 ? 15 : 12);
+      b.vx = b.face * (p2 ? 11 : 9);
       ramTrees(b, D.w, D.h);
       if (Math.random() < dt * 30) dust(b.x - b.face * 2, b.y, 1, -b.face);
       if (b.bonk) { b.s = "stun"; b.st = 1.1; shake = Math.max(shake, 0.25); b.vx = -b.face * 4; b.vy = 6; burst(Math.floor(b.x + b.face * 2.5), Math.floor(b.y + 1), STONE, 10, 5); }
-      else if (b.st <= 0 || (Math.sign(dx) !== b.face && Math.abs(dx) > 9)) { b.s = "stun"; b.st = 0.9; b.tired = true; }
+      else if (b.st <= 0 || (Math.sign(dx) !== b.face && Math.abs(dx) > 5)) { b.s = "stun"; b.st = 1.2; b.tired = true; }
     } else if (b.s === "stun") { b.vx = approach(b.vx, 0, 20 * dt); if (b.tired && Math.random() < dt * 6) dust(b.x + b.face * 1.6, b.y + 1.6, 1, b.face); if (b.st <= 0) { b.s = "walk"; b.st = (b.tired ? 2.6 : 1.8) + Math.random(); b.tired = false; } }
-    bodyMove(b, dt, D.w, D.h, 2);
-    b.cdmg = b.s === "charge" ? 18 : b.s === "stun" ? 4 : D.dmg;
+    bodyMove(b, dt, D.w, D.h, b.s === "charge" ? 0 : 2); // 돌진 중엔 턱을 못 올라가고 부딪혀서 멈춰
+    b.cdmg = b.s === "charge" ? 18 : b.s === "stun" || b.s === "back" ? 0 : D.dmg;
   },
   worm(b, dt) {
     const segs = b.segs, h = segs[0], p2 = b.hp < b.max * 0.5;
@@ -4423,7 +4440,7 @@ const flags = { fished: 0, raidWins: 0, cloak: 0 };
 const hasAcc = k => player.acc.some(t => t && INFO[t].acc === k);
 const hasBuff = k => (player.buffs[k] || 0) > 0 || (player.buffs.feast > 0 && (k === "regen" || k === "might" || k === "tough"));
 const isNightV9 = () => { const p = phaseAt(dayClock); return dim === "over" && (p === "night" || p === "dusk"); };
-function dmgBonus() { return (player.starving ? -2 : 0) + (hasAcc("ring") ? 2 : 0) + (hasAcc("tusk") ? 1 : 0) + (hasBuff("might") ? 3 : 0) + (hasBuff("sharp") ? 2 : 0); }
+function dmgBonus() { return (player.starving ? -1 : 0) + (hasAcc("ring") ? 2 : 0) + (hasAcc("tusk") ? 1 : 0) + (hasBuff("might") ? 3 : 0) + (hasBuff("sharp") ? 2 : 0); }
 function defBonus() { return (hasAcc("shell") ? 4 : 0) + (hasBuff("tough") ? 6 : 0) + (hasAcc("cloak") && isNightV9() ? 3 : 0); }
 function speedMul() { return (player.starving ? 0.8 : 1) * (hasAcc("tusk") ? 1.05 : 1) * (hasBuff("swift") ? 1.2 : 1) * (hasAcc("cloak") && isNightV9() ? 1.1 : 1) * (player.inWater ? 0.55 : 1); }
 function lightBonus() { return (hasAcc("lamp") ? 1.25 : 1) * (hasBuff("bright") ? 1.35 : 1); }
@@ -4448,7 +4465,7 @@ RECIPES.push(
   { out: D_STAR, n: 1, need: [[F_STAR, 1], [STARSHARD, 1], [MEAT, 1]], at: "pot" },
 );
 // 유물: 보스가 낮은 확률로 떨굼 (다시 잡으면 또 기회)
-const RELIC_DROP = { boar: [ACC_TUSK, 0.4], worm: [ACC_DASH, 0.3], gloom: [ACC_LAMP, 0.3], shell: [ACC_SHELL, 0.4], eye: [ACC_RING, 0.3], targon: [ACC_MOSS, 0.3], priests: [ACC_CLOUD, 0.35], nox: [ACC_JELLY, 0.5] };
+const RELIC_DROP = { boar: [ACC_TUSK, 0.5], worm: [ACC_DASH, 0.35], gloom: [ACC_LAMP, 0.4], shell: [ACC_SHELL, 0.3], eye: [ACC_RING, 0.3], targon: [ACC_MOSS, 0.25], priests: [ACC_CLOUD, 0.25], nox: [ACC_JELLY, 0.6] };
 function relicDrop(key, x, y) { const r = RELIC_DROP[key]; if (r && Math.random() < r[1]) { dropItem(x, y, r[0], 1); setTimeout(() => toast("유물이 떨어졌다: " + INFO[r[0]].name), 900); } }
 
 // ---- 그림 ----
@@ -4807,7 +4824,8 @@ function renderShop() {
   const N = NPCS[n.kind], list = [];
   const money = document.createElement("p"); money.className = "money"; money.textContent = "내 불씨석 " + countItem(EMBER) + "개"; list.push(money);
   if (N.heal) { const b = document.createElement("button"); b.type = "button"; b.className = "recipe"; b.style.display = "block"; b.style.textAlign = "center"; b.textContent = "치료받기 (공짜)"; b.disabled = player.hp >= 100; b.addEventListener("click", () => { player.hp = 100; sfx("heal"); toast("다 나았어"); renderShop(); }); list.push(b); }
-  for (const [t, price, n2] of N.shop) {
+  for (const [t, price0, n2] of N.shop) {
+    const price = shopPrice(price0);
     const b = document.createElement("button"); b.type = "button"; b.className = "recipe"; b.disabled = countItem(EMBER) < price;
     const img = document.createElement("img"); img.src = iconURL[t]; img.alt = "";
     const nm = document.createElement("span"); nm.className = "rn"; nm.textContent = INFO[t].name + (n2 > 1 ? " ×" + n2 : "");
@@ -5156,7 +5174,7 @@ function wantTrack() {
   if (OP.on) return OP.title ? "ending" : OP.scene <= 0 ? "day" : OP.scene <= 2 ? "final" : "night";
   if (!started) return "day";
   if (!document.getElementById("ending").hidden) return "ending";
-  if (bosses.length || raid) return bosses.some(b => b.kind === "nox") ? "final" : "boss";
+  if (bosses.length || raid) return bosses.some(b => b.kind === "nox" || b.kind === "morven") ? "final" : "boss";
   if (dim === "abyss") return "abyss";
   const lay = layerAt(player.x, player.y);
   if (lay === "sky") return "sky";
@@ -5701,7 +5719,7 @@ RECIPES.push({ out: DBRICK, n: 4, need: [[STONE, 4], [IRONBAR, 1]], at: "anvil" 
 const inDungeon = (x, y) => { x = Math.floor(x); y = Math.floor(y); return inBounds(x, y) && dim === "over" && wall[idx(x, y)] === DBRICK && y < surface[x] - 6; };
 let dungeonInfo = null;
 function addDungeon(r, opts) {
-  const side = r() < 0.5 ? -1 : 1, cx = (W >> 1) + side * (70 + Math.floor(r() * 40));
+  const side = r() < 0.5 ? -1 : 1, cx = (W >> 1) + side * (Math.round(W * 0.175) + Math.floor(r() * Math.round(W * 0.1)));
   const COLS = 5, ROWS = 3, RW = 11, RH = 6, GAP = 4;
   const gw = COLS * (RW + GAP) + GAP, gh = ROWS * (RH + GAP) + GAP;
   const x0 = cx - (gw >> 1), yTop = Math.min(surface[cx] - 26, 72), y0 = yTop - gh;
@@ -5763,8 +5781,8 @@ function dungeonLoot(r) {
   if (r() < 0.7) loot.push([IRONBAR, 4 + Math.floor(r() * 6)]);
   if (r() < 0.6) loot.push([EMBER, 8 + Math.floor(r() * 10)]);
   if (r() < 0.4) loot.push([FROSTORE, 3 + Math.floor(r() * 5)]);
-  if (r() < 0.12) loot.push([[ACC_MAGNET, ACC_HAT, ACC_JELLY, ACC_MOSS, ACC_DASH, ACC_LAMP][Math.floor(r() * 6)], 1]);
-  if (r() < 0.3) loot.push([AHELM, 1]); else if (r() < 0.3) loot.push([FBOOTS, 1]); else if (r() < 0.3) loot.push([WHET, 2]);
+  if (r() < 0.1) loot.push([[ACC_MAGNET, ACC_HAT, ACC_DASH, ACC_LAMP][Math.floor(r() * 4)], 1]);
+  if (r() < 0.15) loot.push([AHELM, 1]); else if (r() < 0.3) loot.push([FBOOTS, 1]); else if (r() < 0.3) loot.push([WHET, 2]);
   return loot;
 }
 Object.assign(MON, {
@@ -5815,7 +5833,7 @@ for (const t of [ALTAR, ACC_GTUSK, ACC_CROWN, ACC_HEART]) iconURL[t] = tileImg[t
 }
 // 히든 보스: 원래 보스의 움직임을 쓰지만 더 세고 색이 다르고 전용 유물을 줘
 const HIDDEN = {
-  gboar: { base: "boar", name: "황금엄니 멧수", sub: "제단의 부름에 깨어난 숲의 왕", hpMul: 2.6, dmgMul: 1.5, filter: "sepia(1) saturate(3.2) hue-rotate(5deg) brightness(1.25)", relic: ACC_GTUSK,
+  gboar: { base: "boar", name: "황금엄니 멧수", sub: "제단의 부름에 깨어난 숲의 왕", hpMul: 4, dmgMul: 1.5, filter: "sepia(1) saturate(3.2) hue-rotate(5deg) brightness(1.25)", relic: ACC_GTUSK,
     need: [[MEAT, 6], [BERRY, 10], [EMBER, 10]], where: "이끼숲 제단", reward: [[IRONBAR, 10], [HEALPOT, 3], [EMBER, 20]] },
   mgloom: { base: "gloom", name: "달그림자 흐림", sub: "성소 깊은 곳에 잠든 그늘", hpMul: 2.2, dmgMul: 1.4, filter: "hue-rotate(200deg) saturate(1.6) brightness(1.15)", relic: ACC_CROWN,
     need: [[JELLY, 8], [TORCH, 20], [FROSTORE, 6]], where: "잊힌 성소 제단", reward: [[TORCH, 30], [HEALPOT, 4], [FROSTORE, 12]] },
@@ -5834,7 +5852,7 @@ function addAltars(r) {
   // 이끼숲 (시작 지점에서 조금 떨어진 곳), 서리고원
   const mx = (W >> 1) + (r() < 0.5 ? -1 : 1) * (28 + Math.floor(r() * 18));
   place(mx, true);
-  place(25 + Math.floor(r() * 45), true);
+  place(Math.round(W * 0.0625) + Math.floor(r() * Math.round(W * 0.1125)), true);
   // 성소 안: 맨 아래 가운데 방
   if (dungeonInfo) {
     const d = dungeonInfo; let best = null;
@@ -6116,6 +6134,549 @@ function drawWaterReflect(ox, oy, x0, x1, y0, y1) {
   }
 }
 
+// ===================== v0.12: 단서 비석, 최종보스 그늘왕 모르벤, 이벤트, 밸런스 =====================
+const V12 = INFO.length;
+const STELE = V12, PIECE = V12 + 1, BREATH = V12 + 2, TABLET = V12 + 3, ACC_DAWN = V12 + 4, DAWNBLADE = V12 + 5;
+INFO.push(
+  { name: "옛 비석", hard: -1, solid: false, drop: AIR, chip: ["#7a7f90", "#a8b0c4", "#4a4e5c"], special: "우클릭으로 읽어" },
+  { name: "봉인 서판 조각", stack: 3, special: "히든 보스가 품고 있던 조각. 셋을 모아 모루에서 이어 붙여" },
+  { name: "용의 숨결", stack: 1, special: "녹스바르가 남긴 마지막 불씨. 서판 조각을 이어 붙일 수 있어" },
+  { name: "봉인의 서판", stack: 1, summon: "morven", keep: true, special: "잊힌 성소 제단에 올려 봉인을 풀고, 밤의 땅 위에서 우클릭. 쓰고 나도 남아" },
+  { name: "새벽의 심장", acc: "dawn", stack: 1, special: "공격 +3, 방어 +3, 빛 +30%, 생명 회복 (최종보스 유물)" },
+  { name: "새벽검", tool: "sword", dmg: 26, stack: 1, fire: true, special: "그늘왕을 벤 검" },
+);
+const sparkTex = (fn) => { const c = makeTex(S, S, fn); return c; };
+tileImg[STELE] = makeTex(S, S, set => {
+  for (let y = 2; y < 16; y++) for (let x = 3; x < 13; x++) {
+    if (y < 4 && (x < 4 + (3 - y) || x > 11 - (3 - y))) continue;
+    set(x, y, x === 3 || y === 2 ? "#a8b0c4" : x === 12 || y === 15 ? "#4a4e5c" : (x * 3 + y * 5) % 7 === 0 ? "#6a6f80" : "#7a7f90");
+  }
+  for (const [x, y] of [[6, 5], [7, 5], [8, 5], [9, 5], [7, 7], [8, 8], [6, 9], [7, 10], [8, 10], [9, 10], [7, 12], [8, 12]]) set(x, y, "#7fe0ff");
+  set(2, 15, "#3a3e4a"); set(13, 15, "#3a3e4a");
+});
+{ const d = tileImg[STELE].getContext("2d").getImageData(0, 0, S, S).data; glowImg[STELE] = makeTex(S, S, set => { for (let i = 0; i < S * S; i++) if (d[i * 4 + 3] && d[i * 4 + 2] > 240 && d[i * 4] < 160) set(i % S, (i / S) | 0, [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]); }); }
+LIGHTSRC[STELE] = 0.3;
+tileImg[PIECE] = accIcon(set => { for (let y = 3; y < 14; y++) for (let x = 3; x < 13; x++) { if (x + y > 21 || (x > 9 && y < 6)) continue; set(x, y, x === 3 || y === 3 ? "#a8a090" : (x + y) % 4 ? "#7a7468" : "#5a554c"); } set(6, 7, "#c9b8ff"); set(7, 8, "#c9b8ff"); set(8, 7, "#6b55a0"); set(6, 10, "#c9b8ff"); });
+tileImg[BREATH] = accIcon(set => { for (let y = 3; y < 15; y++) for (let x = 3; x < 13; x++) { const dx = (x - 7.5) / 4.5, dy = (y - 9) / 5.5, v = dx * dx + dy * dy; if (v < 1 - (y < 6 ? (6 - y) * 0.12 : 0)) set(x, y, v < 0.2 ? "#fff6c0" : v < 0.5 ? "#ffd25a" : y > 11 ? "#c8401a" : "#ff7a2a"); } set(7, 2, "#ffb04a"); set(8, 1, "#ffe08a"); });
+tileImg[TABLET] = accIcon(set => { for (let y = 2; y < 15; y++) for (let x = 3; x < 13; x++) set(x, y, x === 3 || y === 2 ? "#c8c0a8" : x === 12 || y === 14 ? "#5a554c" : "#8a8478"); for (const [x, y] of [[5, 5], [6, 5], [9, 6], [10, 6], [5, 9], [7, 8], [8, 9], [10, 10], [6, 12], [9, 12]]) set(x, y, "#ffd25a"); for (let y = 3; y < 14; y++) if (y % 4) set(8, y, "#6b55a0"); });
+tileImg[ACC_DAWN] = accIcon(set => { for (let y = 2; y < 15; y++) for (let x = 2; x < 14; x++) { const d = Math.hypot(x - 7.5, y - 8.5); if (d < 5.5) set(x, y, d < 2 ? "#ffffff" : d < 3.5 ? "#fff2b0" : "#ffc94a"); else if (d < 6.5 && (x + y) % 2) set(x, y, "#ff9a3c"); } for (const [x, y] of [[7, 0], [8, 0], [0, 8], [15, 8], [7, 16 - 1], [2, 2], [13, 2]]) set(x, y, "#ffe08a"); });
+tileImg[DAWNBLADE] = accIcon(set => { for (let i = 0; i < 10; i++) { set(4 + i, 11 - i, "#fff6d0"); set(5 + i, 11 - i, "#ffc94a"); set(4 + i, 12 - i, "#c8862a"); } set(14, 1, "#ffffff"); for (let i = 0; i < 4; i++) set(2 + i, 10 + i % 2 + (i > 1 ? 1 : 0), "#6b55a0"); set(3, 13, "#3a2f5c"); set(2, 14, "#3a2f5c"); set(5, 9, "#ffd25a"); set(6, 12, "#ffd25a"); });
+for (const t of [STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE]) iconURL[t] = tileImg[t].toDataURL();
+RECIPES.push({ out: TABLET, n: 1, need: [[PIECE, 3], [BREATH, 1], [SUNSHARD, 10]], at: "anvil", boss: "nox" });
+REWARD.nox.push([BREATH, 1]);
+{
+  const _dmg = dmgBonus, _def = defBonus, _lb = lightBonus;
+  dmgBonus = () => _dmg() + (hasAcc("dawn") ? 3 : 0);
+  defBonus = () => _def() + (hasAcc("dawn") ? 3 : 0);
+  lightBonus = () => _lb() * (hasAcc("dawn") ? 1.3 : 1);
+}
+
+// ---------- 단서 비석 ----------
+// [키, 놓는 곳, 글]
+const CLUES = [
+  ["village", "moss1", "횃불과 작업대, 문이 있는 닫힌 방을 지으면 떠돌이들이 머문다. 마을이 커질수록 파는 물건도 늘어난다."],
+  ["worm", "wind", "땅이 울리면 굴의 여왕이 깨어난다. 가죽과 돌로 북을 엮어, 땅속 깊은 곳(지표에서 15칸 아래)에서 울려라."],
+  ["gloom", "moss2", "밤의 덩어리 흐림은 빛 속에서만 몸을 얻는다. 꺼진 등잔을 밤에 켜되, 주위를 횃불로 밝혀 두어라."],
+  ["shell", "frost", "고원의 늙은 거북은 녹는 얼음 심장에 눈을 뜬다. 그 껍질은 불로만 녹는다. 횃불을 들고 때려라."],
+  ["eye", "crystal", "푸른 동굴의 눈은 수정 렌즈의 빛을 따라온다. 눈은 가장 가까운 불빛을 노리니, 횃불로 속여라."],
+  ["targon", "hot", "불씨석과 심연암 조각, 용암석으로 재문을 세우면 잿빛 심연이 열린다. 문지기가 그 너머에 서 있다."],
+  ["priest", "hot", "심연의 사제 셋은 촛대의 불에 답한다. 차례가 된 하나만 상처를 입는다. 하나씩 쓰러뜨려라."],
+  ["nox", "sky", "해를 삼킨 용은 하늘 끝에서만 해의 열쇠에 답한다. 분노한 용은 배 속 해가 빛날 때만 다친다."],
+  ["altar", "swamp", "세상에 옛 제단이 셋 있다. 숲과 고원, 그리고 잊힌 성소. 그 땅의 주인을 먼저 쓰러뜨려야 제단이 깨어난다."],
+  ["fish", "swamp", "고요한 물에 미끼를 단 낚싯대를 던져라. 깊은 물은 가끔 상자를 내주고, 상자엔 유물이 숨어 있기도 하다."],
+  ["star", "wind", "별이 쏟아지는 밤엔 하늘을 보라. 별이 떨어진 자리엔 불씨석과 수정, 드물게 별조각이 남는다."],
+  ["lore1", "dungeon", "녹스바르는 스스로 해를 삼키지 않았다. 누군가 용의 귀에 그늘을 불어넣었다. 성소의 등불지기들은 그 이름을 지웠다."],
+  ["lore2", "crystal", "첫 등불지기 모르벤은 빛이 영원히 꺼지지 않기를 바랐다. 그 바람이 그를 그늘로 만들었다. 그는 봉인되었으나 사라지지 않았다."],
+  ["final", "dungeon", "봉인 서판 조각 셋은 제단의 주인들이 품고 있다. 조각을 용의 숨결로 이어 붙여 성소의 제단에 올리고, 밤의 땅 위에서 들어 올려라. 그늘왕이 내려온다."],
+];
+const CLUE_BY = Object.fromEntries(CLUES.map(c => [c[0], c]));
+let steles = []; // [x, y, key]
+function addSteles(r) {
+  steles = [];
+  const ok = (x, y) => inBounds(x, y) && inBounds(x, y + 1) && world[idx(x, y)] === AIR && !steles.some(q => Math.abs(q[0] - x) < 6 && Math.abs(q[1] - y) < 6);
+  const nearAltar = x => { for (let k = -5; k <= 5; k++) { const xx = x + k; if (xx < 0 || xx >= W) continue; for (let y = surface[xx] - 2; y < surface[xx] + 4; y++) if (inBounds(xx, y) && world[idx(xx, y)] === ALTAR) return true; } return false; };
+  const put = (x, y, k) => { world[idx(x, y)] = STELE; steles.push([x, y, k]); return true; };
+  const spawnX = W >> 1;
+  const onSurf = (k, biome, minD, maxD) => {
+    for (let t = 0; t < 400; t++) {
+      const x = 6 + Math.floor(r() * (W - 12));
+      if (biomeAt(x) !== biome || nearAltar(x)) continue;
+      const d = Math.abs(x - spawnX); if (d < minD || d > maxD) continue;
+      const y = surface[x] + 1;
+      if (!ok(x, y) || !INFO[world[idx(x, y - 1)]].solid || world[idx(x, y - 1)] === WATER) continue;
+      return put(x, y, k);
+    }
+    return false;
+  };
+  const inCave = (k, y0, y1) => {
+    for (let t = 0; t < 3000; t++) {
+      const x = 6 + Math.floor(r() * (W - 12)), y = y0 + Math.floor(r() * (y1 - y0));
+      if (!ok(x, y) || world[idx(x, y + 1)] !== AIR || !INFO[world[idx(x, y - 1)]].solid || inDungeon(x, y)) continue;
+      return put(x, y, k);
+    }
+    return false;
+  };
+  const onIsle = k => {
+    for (let t = 0; t < 2000; t++) {
+      const x = 6 + Math.floor(r() * (W - 12));
+      for (let y = H - 3; y >= ISLE_Y - 2; y--) if (INFO[world[idx(x, y)]].solid && world[idx(x, y + 1)] === AIR && ok(x, y + 1)) return put(x, y + 1, k);
+    }
+    return false;
+  };
+  const inSanctum = k => {
+    const d = dungeonInfo; if (!d) return inCave(k, HOT_Y + 2, CRYSTAL_Y - 2);
+    for (let t = 0; t < 3000; t++) {
+      const x = d.x0 + 2 + Math.floor(r() * (d.x1 - d.x0 - 4)), y = d.y0 + 2 + Math.floor(r() * (d.y1 - d.y0 - 4));
+      if (!ok(x, y) || world[idx(x, y - 1)] !== DBRICK || world[idx(x - 1, y)] === DCHEST || world[idx(x + 1, y)] === DCHEST) continue;
+      return put(x, y, k);
+    }
+    return false;
+  };
+  const surfB = { moss1: ["moss", 14, 40], moss2: ["moss", 40, W], wind: ["wind", 0, W], frost: ["frost", 0, W], swamp: ["swamp", 0, W] };
+  for (const [k, where] of CLUES) {
+    let done = false;
+    if (surfB[where]) done = onSurf(k, ...surfB[where]);
+    else if (where === "crystal") done = inCave(k, HOT_Y + 2, CRYSTAL_Y - 3);
+    else if (where === "hot") done = inCave(k, 4, HOT_Y - 2);
+    else if (where === "sky") done = onIsle(k);
+    else if (where === "dungeon") done = inSanctum(k);
+    if (!done) inCave(k, HOT_Y + 2, surface[W >> 1] - 20);
+  }
+}
+const clueCount = () => CLUES.reduce((a, c) => a + (prog["c_" + c[0]] ? 1 : 0), 0);
+let lastClue = "";
+const v12css = document.createElement("style");
+v12css.textContent = `
+.coop.stele { left: 50%; right: auto; transform: translateX(-50%); top: calc(110px + env(safe-area-inset-top, 0px)); width: min(440px, calc(100vw - 32px)); z-index: 8; border-color: #4a6a8a; }
+.coop.stele .stele-text { font-family: var(--font-display); font-size: 19px; line-height: 1.55; color: #e0f2ff; margin: 10px 0 6px; text-wrap: pretty; }
+.coop.stele .coop-note { margin-top: 4px; }
+.clues { margin-top: 10px; border-top: 1px solid var(--panel-edge); padding-top: 8px; font-size: 12.5px; color: var(--muted); }
+.clues b { color: #a8e0ff; font-weight: 400; font-family: var(--font-display); font-size: 15px; }
+.clues ol { margin: 6px 0 0; padding-left: 18px; max-height: 160px; overflow-y: auto; }
+.clues li { margin-bottom: 4px; color: var(--fg); }
+.pill.evt { border-color: #8a6a2a; color: #ffe2a0; }
+`;
+document.head.appendChild(v12css);
+const stelePanel = document.createElement("div");
+stelePanel.className = "coop stele"; stelePanel.id = "stelePanel"; stelePanel.hidden = true;
+stelePanel.innerHTML = '<div class="coop-head"><b>옛 비석</b><button type="button" id="steleClose" aria-label="닫기">닫기</button></div><p class="stele-text" id="steleText"></p><p class="coop-note" id="steleNote"></p>';
+document.body.appendChild(stelePanel);
+stelePanel.addEventListener("mousedown", e => e.stopPropagation());
+document.getElementById("steleClose").addEventListener("click", () => closeStele());
+let steleAt = null;
+function closeStele() { if (stelePanel.hidden) return; stelePanel.hidden = true; steleAt = null; canvas.focus(); }
+addEventListener("keydown", e => { if (!stelePanel.hidden && (e.key === "Escape" || e.code === "KeyE")) closeStele(); });
+const clueBox = document.createElement("div"); clueBox.className = "clues"; helpEl.appendChild(clueBox);
+function renderClues() {
+  const got = CLUES.filter(c => prog["c_" + c[0]]);
+  clueBox.replaceChildren();
+  const h = document.createElement("b"); h.textContent = "찾은 단서 " + got.length + " / " + CLUES.length; clueBox.appendChild(h);
+  if (!got.length) { const p = document.createElement("p"); p.textContent = "아직 없어. 땅 위, 동굴, 하늘섬, 성소 곳곳의 푸르게 빛나는 옛 비석을 찾아 우클릭해."; p.style.margin = "6px 0 0"; clueBox.appendChild(p); return; }
+  const ol = document.createElement("ol");
+  for (const c of got) { const li = document.createElement("li"); li.textContent = c[2]; ol.appendChild(li); }
+  clueBox.appendChild(ol);
+}
+{ const _th = toggleHelp; toggleHelp = on => { renderClues(); _th(on); }; }
+function steleRight(cx, cy) {
+  if (getBlock(cx, cy) !== STELE || Math.hypot(cx + 0.5 - player.x, cy + 0.5 - (player.y + PH / 2)) > REACH) return false;
+  const q = steles.find(s => s[0] === cx && s[1] === cy), c = q && CLUE_BY[q[2]];
+  const text = c ? c[2] : "글자가 닳아 읽을 수 없다.";
+  const fresh = c && !prog["c_" + c[0]];
+  if (c) { prog["c_" + c[0]] = 1; lastClue = c[0]; prog.mlast = CLUES.indexOf(c) + 1; saveDirty = true; }
+  document.getElementById("steleText").textContent = text;
+  document.getElementById("steleNote").textContent = "단서 " + clueCount() + " / " + CLUES.length + " · 찾은 단서는 조작법 창(H)에서 다시 볼 수 있어";
+  stelePanel.hidden = false; steleAt = [cx, cy];
+  sfx(fresh ? "chest" : "click");
+  if (fresh) for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283; parts.push({ x: cx + 0.5, y: cy + 0.7, vx: Math.cos(a) * 3, vy: Math.abs(Math.sin(a)) * 5, life: 1, max: 1, col: i % 2 ? "#7fe0ff" : "#e0f8ff", size: 1, grav: 2, glow: true }); }
+  goalKey = ""; updateGoal();
+  return true;
+}
+// 목표 카드: 첫 보스(멧수)까지만 길잡이, 그 뒤엔 단서로
+const GOAL_EARLY = GOALS.boar;
+updateGoal = function () {
+  let txt;
+  if (prog.morven) txt = "그늘왕을 쓰러뜨렸어. 진짜 새벽이 왔어. 남은 단서와 히든 보스를 찾아봐";
+  else if (!prog.boar) txt = GOAL_EARLY.replace(/^목표:\s*/, "");
+  else {
+    const n = clueCount(), li = prog.mlast ? CLUES[prog.mlast - 1] : null;
+    txt = "단서 " + n + "/" + CLUES.length + " · " + (li ? "마지막 단서: " + li[2] : "옛 비석(푸르게 빛나는 돌)을 찾아 우클릭해. 땅 위, 동굴, 하늘섬, 성소 곳곳에 있어");
+    if (prog.nox && countItem(BREATH) + countItem(TABLET) > 0 && !prog.morven) txt = "용의 숨결이 떨린다. 아직 끝나지 않았어 · " + txt;
+  }
+  if (bossCount()) txt += " · 등불 강화 " + bossCount() + "단계";
+  if (txt === goalKey) return;
+  goalKey = txt; goalEl.textContent = txt;
+};
+NPCS.guide.lines = () => [prog.boar ? "이제부턴 길을 내가 다 알려줄 순 없어. 세상 곳곳의 옛 비석이 길을 알려줄 거야" : GOAL_EARLY.replace("목표: ", ""), "집은 막힌 방에 횃불이랑 작업대가 있으면 돼. 문도 달아두면 좋아", "옛 비석은 푸르게 빛나. 땅 위에도, 동굴 깊은 곳에도, 하늘섬에도 있어", "가끔 별이 쏟아지는 밤이나 장날 같은 날이 와. 놓치지 마"];
+
+// ---------- 제단: 주인을 먼저 잡아야 깨어나고, 서판으로 봉인을 풀어 ----------
+const ALTAR_GATE = { gboar: ["boar", "이끼뿔 멧수"], oshell: ["shell", "서리껍질"], mgloom: ["gloom", "흐림"] };
+{
+  const _ar = altarRight;
+  altarRight = (cx, cy) => {
+    if (getBlock(cx, cy) !== ALTAR || Math.hypot(cx + 0.5 - player.x, cy + 0.5 - (player.y + PH / 2)) > REACH) return false;
+    const sel = slots[selected];
+    if (sel && sel.type === TABLET) {
+      if (!inDungeon(cx, cy)) { toast("봉인의 서판은 잊힌 성소 깊은 곳의 제단에 올려야 해"); return true; }
+      if (prog.mseal) { toast("봉인은 이미 풀렸어. 밤의 땅 위에서 서판을 들어 올려"); return true; }
+      prog.mseal = 1; saveDirty = true;
+      for (let i = 0; i < 60; i++) { const a = Math.random() * 6.283; parts.push({ x: cx + 0.5, y: cy + 0.8, vx: Math.cos(a) * 6, vy: Math.sin(a) * 6, life: 1.6, max: 1.6, col: i % 3 ? "#6b55a0" : "#c9b8ff", size: 2, grav: 0, glow: true }); }
+      fadeT = 0.9; shake = Math.max(shake, 0.7); sfx("portal");
+      showBanner("봉인이 풀렸다", "밤의 땅 위에서 서판을 들어 올리면 그늘왕이 내려온다");
+      return true;
+    }
+    const g = ALTAR_GATE[altarKind(cx, cy)];
+    if (g && !prog[g[0]]) { toast("제단이 잠잠해. 이 땅의 주인 " + g[1] + "을(를) 먼저 쓰러뜨려야 깨어날 것 같아"); sfx("click"); return true; }
+    return _ar(cx, cy);
+  };
+}
+
+// ---------- 최종보스: 그늘왕 모르벤 ----------
+BOSS.morven = { name: "그늘왕 모르벤", sub: "용에게 그늘을 불어넣은 첫 등불지기", hp: 5200, dmg: 60, w: 3.2, h: 5.4 };
+UNLOCK.morven = "그늘왕이 흩어졌다. 진짜 새벽이 왔어";
+REWARD.morven = [[SUNSHARD, 20], [STARSHARD, 20], [HEALPOT, 6]];
+RELIC_DROP.morven = [ACC_DAWN, 0.3];
+SUMMON.morven = { ok: () => dim === "over" && !!prog.mseal && onSurface() && isNightNow(), fail: () => !prog.mseal ? "먼저 잊힌 성소 깊은 곳의 제단에 올려 봉인을 풀어" : "밤에 땅 위에서 들어 올려야 해" };
+BART.morven = f => pix(30, 46, put => {
+  const R0 = "#1c1530", R1 = "#2e2450", R2 = "#43356e", R3 = "#5a4890", GD = "#c9a24a", GL = "#ffe08a";
+  // 옷자락 (아래로 갈수록 넓게, 끝이 너덜너덜)
+  for (let y = 15; y < 46; y++) {
+    const half = 5 + (y - 15) * 0.3, cx = 15;
+    for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) {
+      if (y > 42 && (x * 7 + (f ? 3 : 0)) % 5 < 2) continue;
+      const rel = (x - (cx - half)) / (2 * half);
+      put(x, y, rel < 0.18 ? R0 : rel < 0.5 ? R1 : rel < 0.82 ? R2 : R3);
+    }
+  }
+  for (let y = 17; y < 43; y++) put(15, y, y % 3 ? GD : "#8a6a2a");
+  for (let x = 9; x < 22; x++) put(x, 25, GD);
+  for (let x = 6; x < 25; x++) if ((x + (f ? 1 : 0)) % 3) put(x, 42, "#8a6a2a");
+  // 소매와 손
+  if (f === 2) {
+    for (let k = 0; k < 9; k++) { put(8 - k * 0.6, 18 - k, R2); put(9 - k * 0.6, 18 - k, R1); put(22 + k * 0.6, 18 - k, R2); put(21 + k * 0.6, 18 - k, R3); }
+    ell(put, 3, 7, 2.4, 2.4, () => "#c9b8ff"); ell(put, 3, 7, 1.2, 1.2, () => "#ffffff");
+    ell(put, 27, 7, 2.4, 2.4, () => "#c9b8ff"); ell(put, 27, 7, 1.2, 1.2, () => "#ffffff");
+  } else {
+    for (let y = 17; y < 29; y++) { put(8 - (y - 17) * 0.15, y, R1); put(9 - (y - 17) * 0.15, y, R2); put(21 + (y - 17) * 0.15, y, R2); put(22 + (y - 17) * 0.15, y, R3); }
+    // 검은 등불
+    for (let y = 29; y < 37; y++) for (let x = 22; x < 28; x++) put(x, y, x === 22 || x === 27 || y === 29 || y === 36 ? "#3a3448" : (y > 31 && y < 35 && x > 23 && x < 26) ? (f ? "#c9b8ff" : "#8a70d0") : "#14101e");
+    put(24, 28, "#3a3448"); put(25, 28, "#3a3448"); put(24, 27, "#3a3448");
+  }
+  // 두건과 얼굴
+  ell(put, 15, 10, 7.2, 8, (x, y, dy, dx) => dx < -0.4 ? R1 : dy < -0.5 ? R3 : R2);
+  ell(put, 15.5, 11.5, 4.2, 4.6, () => "#07050c");
+  put(13, 11, GL); put(14, 11, "#fff6c0"); put(17, 11, GL); put(18, 11, "#fff6c0");
+  put(13, 12, "#c8862a"); put(17, 12, "#c8862a");
+  // 검은 불꽃 왕관
+  for (let k = 0; k < 5; k++) { const x = 10 + k * 2.5, hgt = 3 + ((k + (f ? 1 : 0)) % 2) * 2; for (let y = 0; y < hgt; y++) put(x, 3 - y + (hgt === 5 ? 0 : 1), y === hgt - 1 ? "#c9b8ff" : y > hgt - 3 ? "#6b55a0" : "#2a1840"); }
+}, "#07050c");
+const morvenTele = [];
+const exposed = b => b.s === "rain" || (b.exT || 0) > 0;
+AI.morven = function (b, dt) {
+  const ph = b.hp < b.max * 0.33 ? 3 : b.hp < b.max * 0.66 ? 2 : 1;
+  if (ph > (b.ph || 1)) {
+    b.ph = ph; shake = 0.6; sfx("roar");
+    if (ph === 2) showBanner("그늘왕이 장막을 두른다", "빛 안에 있을 때만 제대로 맞아. 횃불과 별등불을 놔");
+    else showBanner("그늘왕이 해를 가린다", "모든 빛을 끌어당겨. 비를 내릴 때가 기회야");
+    b.s = "hover"; b.st = 0.6;
+  }
+  b.ph = b.ph || 1;
+  const ci = idx(Math.max(0, Math.min(W - 1, Math.floor(b.x))), Math.max(0, Math.min(H - 1, Math.floor(b.y + 2.6))));
+  b.lit = srcL[ci] > 0.35;
+  b.exT = Math.max(0, (b.exT || 0) - dt);
+  b.st -= dt;
+  b.alpha = b.alpha === undefined ? 1 : b.alpha;
+  const D = BOSS.morven, my = b.y + 3.4;
+  const orb = (vx, vy, o) => shoot(Object.assign({ x: b.x, y: my, vx, vy, dmg: 55, col: "#6b55a0", col2: "#e0d0ff", r: 0.45, solid: false, trail: true, life: 4.5, mor: true }, o));
+  if (b.s === "hover") {
+    b.alpha = Math.min(1, b.alpha + dt * 3);
+    const side = b.x < pcx() ? -1 : 1;
+    flyTo(b, pcx() + side * 11, pcy() + 2.5 + Math.sin(b.t * 1.3) * 1.5, 10, b.ph === 3 ? 7.5 : 5.5, dt);
+    b.face = pcx() >= b.x ? 1 : -1;
+    if (b.st <= 0) {
+      const pool = b.ph === 1 ? [["orbs", 4], ["wave", 4], ["summon", 2]] : b.ph === 2 ? [["orbs", 3], ["blink", 3], ["rain", 3], ["wave", 2], ["summon", 1]] : [["rain", 3], ["blink", 3], ["ring", 3], ["orbs", 2]];
+      b.s = pickW(pool); b.st = b.s === "orbs" ? 0.75 : b.s === "wave" ? 1.6 : b.s === "blink" ? 0.45 : b.s === "rain" ? 3.4 : b.s === "ring" ? 2.6 : 0.6; b.k = 0; b.cast = 0;
+      if (b.s === "rain") hint("mrain", "그늘왕이 비를 내릴 땐 장막이 걷혀. 피하면서 때려!");
+      if (b.s === "wave") hint("mwave", "땅을 타고 오는 그늘 물결은 점프로 넘어");
+    }
+  } else if (b.s === "orbs") {
+    flyTo(b, b.x, b.y, 2, 1, dt); b.cast = 1;
+    if (b.st <= 0) { for (let k = -2; k <= 2; k++) { const v = aimAt(b.x, my, pcx(), pcy(), 9, k * 0.3); orb(v.vx, v.vy, { home: 0.8 }); } sfx("laser"); b.s = "hover"; b.st = b.ph === 1 ? 1.8 : 1.3; b.cast = 0; }
+  } else if (b.s === "wave") {
+    // 땅 가까이 내려와서 양옆으로 물결
+    let gy = Math.floor(player.y); for (let k = 0; k < 12 && !isSolid(Math.floor(b.x), gy - 1); k++) gy--;
+    flyTo(b, b.x, gy + 1.2, 14, 9, dt);
+    if (b.st > 0.7) morvenTele.push({ kind: "wave", x: b.x, y: gy, t: 0.05 });
+    if (b.st <= 0.7 && !b.k) {
+      b.k = 1; shake = Math.max(shake, 0.3); sfx("boom");
+      for (const dir of [-1, 1]) shoot({ x: b.x + dir, y: gy + 0.5, vx: dir * 15, vy: 0, ground: true, tall: 1.2, r: 0.55, dmg: 65, pierce: true, solid: false, life: 2.6, col: "#5a4890", col2: "#e0d0ff", trail: true, mor: true });
+    }
+    if (b.st <= 0) { b.s = "hover"; b.st = 1.4; }
+  } else if (b.s === "blink") {
+    b.alpha = Math.max(0, b.alpha - dt * 3);
+    if (b.st <= 0 && !b.k) {
+      b.k = 1; const side = b.x < pcx() ? 1 : -1;
+      b.x = Math.max(6, Math.min(W - 6, pcx() + side * 8)); b.y = Math.min(H - 7, player.y + 1.5); b.face = -side;
+      for (let i = 0; i < 24; i++) { const a = Math.random() * 6.283; parts.push({ x: b.x, y: b.y + 2.6, vx: Math.cos(a) * 5, vy: Math.sin(a) * 5, life: 0.6, max: 0.6, col: "#2a1840", size: 2, grav: 0 }); }
+      b.st = 0.45; b.exT = 1.1;
+    } else if (b.k === 1) {
+      b.alpha = Math.min(1, b.alpha + dt * 5);
+      if (b.st <= 0) { for (const o of [-0.18, 0, 0.18]) { const v = aimAt(b.x, my, pcx(), pcy(), 20, o); orb(v.vx, v.vy, { dmg: 60, r: 0.38, life: 1.6 }); } sfx("laser"); b.s = "hover"; b.st = 1.2; }
+    }
+  } else if (b.s === "rain") {
+    flyTo(b, pcx() + Math.sin(b.t) * 4, pcy() + 8, 8, 6, dt); b.cast = 2;
+    b.k -= dt;
+    if (b.k <= 0) {
+      b.k = b.ph === 3 ? 0.13 : 0.18;
+      const x = pcx() + (Math.random() - 0.5) * 28, y = pcy() + 15;
+      shoot({ x, y, vx: 0, vy: -17, dmg: 50, r: 0.4, delay: 0.55, live: false, solid: true, life: 3, col: "#6b55a0", col2: "#e0d0ff", trail: true, mor: true, rain: true });
+    }
+    if (b.st <= 0) { b.s = "hover"; b.st = 1.2; b.cast = 0; }
+  } else if (b.s === "ring") {
+    flyTo(b, b.x, b.y, 2, 1, dt); b.cast = 2;
+    // 빛을 빨아들이며 끌어당김
+    const dir = Math.sign(b.x - player.x), nx = player.x + dir * 2.4 * dt;
+    if (Math.abs(b.x - player.x) > 3 && !boxHitsSolid(nx, player.y)) player.x = nx;
+    b.k -= dt;
+    if (b.k <= 0) { b.k = 0.9; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + b.t; orb(Math.cos(a) * 7, Math.sin(a) * 7, { dmg: 48, life: 3.5 }); } sfx("laser"); }
+    if (b.st <= 0) { b.s = "hover"; b.st = 1.3; b.cast = 0; }
+  } else if (b.s === "summon") {
+    b.cast = 2;
+    if (b.st <= 0) { for (let k = 0; k < 2; k++) addMonster(k ? "dwisp" : "dskel", b.x + (k ? 3 : -3), b.y + 0.5); b.s = "hover"; b.st = 1.6; b.cast = 0; }
+  }
+  // 그늘 기운
+  if (Math.random() < dt * 30) parts.push({ x: b.x + (Math.random() - 0.5) * 3, y: b.y + Math.random() * 5, vx: (Math.random() - 0.5) * 1.5, vy: 1 + Math.random() * 2, life: 0.9, max: 0.9, col: Math.random() < 0.3 ? "#c9b8ff" : "#2a1840", size: Math.random() < 0.4 ? 2 : 1, grav: -0.5, glow: Math.random() < 0.3 });
+};
+{
+  const _db = damageBoss;
+  damageBoss = (b, dmg, src) => {
+    if (b.kind === "boar" && b.s === "stun" && !b.dead) { dmg *= 1.5; hint("boartired", "멧수가 숨을 고를 땐 1.5배로 들어가. 지금 때려!"); }
+    if (b.kind === "morven" && !b.dead) {
+      if (b.alpha !== undefined && b.alpha < 0.35) return;
+      if (b.ph >= 2 && !b.lit && !exposed(b)) { dmg *= 0.2; hint("mveil", "장막 때문에 거의 안 들어. 그늘왕을 빛 안으로 끌어들이거나, 비를 내릴 때를 노려"); }
+      else if (b.s === "rain") dmg *= 1.3;
+    }
+    _db(b, dmg, src);
+  };
+}
+{
+  const _drawB = drawBosses;
+  drawBosses = (ox, oy) => {
+    _drawB(ox, oy);
+    for (const b of bosses) {
+      if (b.kind !== "morven") continue;
+      const fl = b.hurt > 0 ? "brightness(2.2)" : (b.ph >= 2 && !b.lit && !exposed(b) ? "brightness(0.75) saturate(0.7)" : undefined);
+      const sx = ox + b.x * TS, sy = oy - (b.y + 3) * TS;
+      glowDot(sx, sy, TS * 4.5, b.ph >= 2 && !b.lit && !exposed(b) ? "rgba(40,20,80,0.9)" : "rgba(150,120,255,0.8)", 0.35);
+      ctx.globalAlpha = 1;
+      drawImgAt(bossImg("morven", b.cast === 2 ? 2 : Math.floor(b.t * 3) % 2), ox, oy, b.x, b.y + Math.sin(b.t * 2) * 0.2, b.face, { filter: fl, alpha: b.alpha });
+    }
+    // 예고 표시
+    for (let i = morvenTele.length - 1; i >= 0; i--) {
+      const t = morvenTele[i]; t.t -= 1 / 60;
+      if (t.kind === "wave") { ctx.fillStyle = "rgba(201,184,255," + (0.25 + 0.25 * Math.sin(time * 30)) + ")"; ctx.fillRect(ox + (t.x - 18) * TS, oy - (t.y + 0.25) * TS, 36 * TS, Math.max(PX * 2, TS * 0.18)); }
+      if (t.t <= 0) morvenTele.splice(i, 1);
+    }
+    for (const s of shots) if (s.rain && s.delay > 0) { ctx.fillStyle = "rgba(201,184,255,0.28)"; ctx.fillRect(ox + s.x * TS - PX, oy - s.y * TS, PX * 2, TS * 14); }
+    drawMeteors(ox, oy);
+  };
+}
+{
+  const _kb = killBoss;
+  killBoss = b => {
+    let first = false, hiddenFirst = false;
+    if (b.kind === "morven") { first = !prog.morven; RELIC_DROP.morven[1] = first ? 1 : 0.3; }
+    if (b.hidden) hiddenFirst = !prog["h_" + b.hidden];
+    const cx = b.x, cy = b.y + (BOSS[b.kind].h || 2) / 2;
+    _kb(b);
+    if (hiddenFirst) { dropItem(cx, cy, PIECE, 1); setTimeout(() => toast("봉인 서판 조각을 얻었다 (" + Math.min(3, countItem(PIECE) + 1) + "/3)"), 1200); }
+    if (b.kind === "morven") {
+      shots.length = 0;
+      if (first) dropItem(cx, cy, DAWNBLADE, 1);
+      endingT = 3; trueEnding = true; dayClock = 20;
+    }
+  };
+}
+// 유물: 보스를 잡을 때마다 못 얻으면 다음 확률이 조금씩 올라
+relicDrop = (key, x, y) => {
+  const r = RELIC_DROP[key]; if (!r) return;
+  const tries = prog["rp_" + key] || 0, chance = Math.min(1, r[1] + tries * 0.15);
+  if (countItem(r[0]) || player.acc.includes(r[0])) { if (Math.random() >= r[1] * 0.5) return; }
+  else if (Math.random() >= chance) { prog["rp_" + key] = tries + 1; return; }
+  prog["rp_" + key] = 0;
+  dropItem(x, y, r[0], 1); setTimeout(() => toast("유물이 떨어졌다: " + INFO[r[0]].name), 900);
+};
+let trueEnding = false;
+{
+  const _se = showEnding;
+  showEnding = () => {
+    _se();
+    const el = document.getElementById("ending"), h2 = el.querySelector("h2"), tag = el.querySelector(".tag");
+    if (trueEnding) {
+      h2.textContent = "진짜 새벽";
+      tag.textContent = "그늘왕 모르벤이 흩어지자 하늘을 덮던 마지막 그늘도 걷혔어. 첫 등불지기가 바랐던 꺼지지 않는 빛은, 이제 네 등불 안에 있어.";
+      document.getElementById("endStats").textContent = "그늘왕까지 쓰러뜨렸어 · 단서 " + clueCount() + "/" + CLUES.length + " · 플레이 " + Math.round(time / 60) + "분";
+      trueEnding = false;
+    } else {
+      h2.textContent = "해가 돌아왔다";
+      tag.textContent = "녹스바르가 쓰러지자 배 속에 갇혀 있던 해가 하늘로 올라갔어. 그런데 용의 숨결 속에서 낯선 그늘이 웅크리고 있어. 용을 조종한 누군가가 아직 남아 있는 것 같아.";
+    }
+  };
+}
+
+// ---------- 유성 ----------
+const mets = [];
+function spawnMeteor() {
+  const tx = Math.max(6, Math.min(W - 7, Math.floor(player.x + (Math.random() - 0.5) * 80)));
+  const ty = surface[tx] + 1, dir = Math.random() < 0.5 ? -1 : 1;
+  mets.push({ x: tx + dir * 22, y: ty + 34, tx: tx + 0.5, ty, vx: -dir * 22 / 1.3, vy: -34 / 1.3 });
+}
+function stepMeteors(dt) {
+  for (let i = mets.length - 1; i >= 0; i--) {
+    const m = mets[i];
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    for (let k = 0; k < 3; k++) parts.push({ x: m.x + (Math.random() - 0.5) * 0.6, y: m.y + (Math.random() - 0.5) * 0.6, vx: -m.vx * 0.05 + (Math.random() - 0.5) * 2, vy: -m.vy * 0.05 + (Math.random() - 0.5) * 2, life: 0.5, max: 0.5, col: k ? "#ffb04a" : "#fff2c0", size: k ? 1 : 2, grav: 0, glow: true });
+    if (m.y > m.ty) continue;
+    mets.splice(i, 1);
+    const cx = Math.floor(m.tx), cy = m.ty;
+    for (let k = 0; k < 40; k++) { const a = Math.random() * 3.14, sp = 4 + Math.random() * 10; parts.push({ x: cx + 0.5, y: cy + 0.3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.9, max: 0.9, col: k % 3 ? "#ff9a3c" : "#fff2c0", size: 2, grav: 14, glow: true }); }
+    shake = Math.max(shake, Math.hypot(player.x - cx, player.y - cy) < 30 ? 0.35 : 0.1); sfx("boom");
+    if (Math.hypot(player.x - cx, player.y + 0.9 - cy) < 3) hurt(45, cx);
+    const keep = t => t === BEDROCK || t === ALTAR || t === STELE || t === DBRICK || t === DCHEST || t === CHEST || t === WATER || t === DOOR || t === DOORO || t === TORCH || t === BENCH || t === FURNACE || t === ANVIL;
+    const list = [];
+    for (let dy = -2; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const x = cx + dx, y = cy + dy; if (!inBounds(x, y) || dx * dx + (dy + 0.5) * (dy + 0.5) > 6) continue;
+      const t = world[idx(x, y)]; if (keep(t)) continue;
+      if (dy >= 0) { if (t !== AIR) list.push([x, y, AIR]); }
+      else if (dy === -2 && Math.abs(dx) <= 1) list.push([x, y, Math.random() < 0.2 ? STARORE : EMBER]);
+      else if (t !== AIR && Math.random() < 0.5) list.push([x, y, EMBER]);
+    }
+    if (list.length) setBlocksBatch(list);
+    dropItem(cx + 0.5, cy + 0.5, EMBER, 3 + Math.floor(Math.random() * 4));
+    dropItem(cx + 0.5, cy + 0.5, CRYSTAL, 1 + Math.floor(Math.random() * 2));
+    if (Math.random() < 0.15) dropItem(cx + 0.5, cy + 0.5, STARSHARD, 1);
+  }
+}
+function drawMeteors(ox, oy) {
+  for (const m of mets) {
+    const sx = ox + m.x * TS, sy = oy - m.y * TS;
+    glowDot(sx, sy, TS * 2.2, "rgba(255,190,90,1)", 0.7); ctx.globalAlpha = 1;
+    ctx.fillStyle = "#fff6d0"; ctx.fillRect(Math.round(sx - PX * 2), Math.round(sy - PX * 2), PX * 4, PX * 4);
+  }
+}
+
+// ---------- 이벤트 ----------
+const EVENTS = {
+  meteor: { name: "유성우", text: "별이 쏟아진다! 떨어진 자리에 불씨석과 수정이 남아", night: true },
+  fog: { name: "짙은 그늘 밤", text: "그늘결이 짙어졌다. 몬스터가 많아지는 대신 전리품이 두 배야", night: true },
+  harvest: { name: "풍년", text: "숲이 풍성해졌다. 잎에서 이끼열매가 훨씬 잘 나와", night: false },
+  market: { name: "장날", text: "마을 사람들이 오늘은 30% 싸게 팔아", night: false },
+  mole: { name: "금빛 두더지", text: "땅 위 어딘가에 금빛 두더지가 나타났다! 도망가기 전에 잡으면 보물을 줘", night: false },
+};
+const EVT = { k: "", t: 0, lastPh: "", met: 0, mole: 0 };
+function shopPrice(p) { return EVT.k === "market" ? Math.max(1, Math.round(p * 0.7)) : p; }
+Object.assign(MON, {
+  goldmole: { name: "금빛 두더지", ai: "flee", w: 1.2, h: 0.9, hp: 14, dmg: 0, speed: 2.4, run: 9, animal: true, drops: [[EMBER, 1, 12], [IRONBAR, 0.6, 3], [CRYSTAL, 0.6, 3], [STARSHARD, 0.1, 1]], pc: ["#d9a62a", "#fff2b0"] },
+});
+MONART.goldmole = { w: 14, h: 10, paint(set, f) {
+  for (let y = 2; y < 10; y++) for (let x = 1; x < 13; x++) { const dx = (x - 6.5) / 6, dy = (y - 6) / 4; if (dx * dx + dy * dy <= 1) set(x, y, dy < -0.4 ? "#fff2b0" : dy > 0.5 ? "#a87a1a" : (x + y) % 5 ? "#d9a62a" : "#ffe08a"); }
+  set(12, 5, "#ffb0a0"); set(13, 6, "#ffb0a0"); set(10, 4, "#1a1408");
+  set(2 + (f ? 1 : 0), 9, "#6a4a1a"); set(5 - (f ? 1 : 0), 9, "#6a4a1a"); set(8 + (f ? 1 : 0), 9, "#6a4a1a"); set(11 - (f ? 1 : 0), 9, "#6a4a1a");
+  set(3, 3, "#ffffff"); set(7, 2, "#ffffff");
+} };
+const evtPill = document.createElement("div"); evtPill.className = "buffrow"; evtPill.hidden = true;
+document.getElementById("buffs").after(evtPill);
+function startEvent(k) {
+  endEvent(true);
+  EVT.k = k; EVT.t = 0; EVT.met = 2; EVT.mole = 1;
+  const E = EVENTS[k];
+  showBanner(E.name, E.text); toast(E.name + " · " + E.text); sfx("chest");
+  if (k === "harvest") INFO[LEAVES].rand[1] = 0.75;
+  evtPill.replaceChildren(); const sp = document.createElement("span"); sp.className = "pill evt"; sp.textContent = "이벤트 · " + E.name; evtPill.appendChild(sp); evtPill.hidden = false;
+  if (npcOpen) renderShop();
+}
+function endEvent(quiet) {
+  if (!EVT.k) return;
+  if (EVT.k === "harvest") INFO[LEAVES].rand[1] = 0.35;
+  if (EVT.k === "mole") for (const m of monsters.slice()) if (m.kind === "goldmole") monsters.splice(monsters.indexOf(m), 1);
+  if (!quiet) toast(EVENTS[EVT.k].name + "이(가) 끝났어");
+  EVT.k = ""; evtPill.hidden = true;
+  if (npcOpen) renderShop();
+}
+function spawnMole() {
+  for (let t = 0; t < 40; t++) {
+    const x = Math.floor(player.x + (Math.random() < 0.5 ? -1 : 1) * (offView() + 4 + Math.random() * 20));
+    if (x < 4 || x >= W - 4) continue;
+    const y = surface[x] + 1;
+    if (boxHitsSolid(x + 0.5, y + 0.02, 1.2, 0.9)) continue;
+    addMonster("goldmole", x + 0.5, y); const m = monsters[monsters.length - 1]; m.life = 70;
+    return true;
+  }
+  return false;
+}
+{
+  const _hc = hostileCap;
+  hostileCap = () => _hc() + (EVT.k === "fog" ? 3 : 0);
+  const _omk = onMonsterKilled;
+  onMonsterKilled = m => {
+    _omk(m);
+    const d = MON[m.kind];
+    if (EVT.k === "fog" && !d.animal) for (const [t, chance, n] of d.drops) if (Math.random() < chance) for (let k = 0; k < n; k++) drops.push({ x: m.x, y: m.y + 0.4, vx: (Math.random() - 0.5) * 3, vy: 5, type: t, t: 0 });
+    if (m.kind === "goldmole") { toast("금빛 두더지를 잡았다!"); if (Math.random() < 0.1) dropItem(m.x, m.y + 0.5, [ACC_MAGNET, ACC_HAT][Math.floor(Math.random() * 2)], 1); }
+  };
+}
+function stepEvents(dt) {
+  if (!started || net.guest) return;
+  const ph = phaseAt(((dayClock % CYCLE) + CYCLE) % CYCLE);
+  if (ph !== EVT.lastPh) {
+    const prev = EVT.lastPh; EVT.lastPh = ph;
+    if (prev) {
+      if (EVT.k && EVENTS[EVT.k].night && ph === "dawn") endEvent();
+      if (EVT.k && !EVENTS[EVT.k].night && ph === "dusk") endEvent();
+      if (dim === "over" && prog.boar && !bosses.length) {
+        if (ph === "night" && !raid && Math.random() < 0.3) startEvent(Math.random() < 0.55 ? "meteor" : "fog");
+        if (ph === "day" && Math.random() < 0.3) startEvent(["harvest", "market", "mole"][Math.floor(Math.random() * 3)]);
+      }
+    }
+  }
+  if (EVT.k === "meteor" && dim === "over") { EVT.met -= dt; if (EVT.met <= 0) { EVT.met = 5 + Math.random() * 7; spawnMeteor(); } }
+  if (EVT.k === "mole" && dim === "over") {
+    const has = monsters.some(m => m.kind === "goldmole");
+    EVT.mole -= dt; if (!has && EVT.mole <= 0) { EVT.mole = 45; spawnMole(); }
+  }
+  for (const m of monsters.slice()) if (m.kind === "goldmole") {
+    m.life = (m.life || 70) - dt;
+    if (Math.random() < dt * 8) parts.push({ x: m.x + (Math.random() - 0.5), y: m.y + Math.random(), vx: 0, vy: 1, life: 0.6, max: 0.6, col: "#fff2b0", size: 1, grav: 0, glow: true });
+    if (m.life <= 0) { monsters.splice(monsters.indexOf(m), 1); toast("금빛 두더지가 땅속으로 숨어버렸어"); for (let i = 0; i < 14; i++) parts.push({ x: m.x, y: m.y + 0.3, vx: (Math.random() - 0.5) * 5, vy: Math.random() * 5, life: 0.5, max: 0.5, col: "#8a5a3a", size: 2, grav: 18 }); }
+  }
+  stepMeteors(dt);
+}
+function stepV12(dt) {
+  stepEvents(dt);
+  if (steleAt && (Math.hypot(steleAt[0] + 0.5 - player.x, steleAt[1] + 0.5 - player.y) > REACH + 3 || player.dead)) closeStele();
+  // 안 읽은 비석은 반짝여
+  if (started && Math.random() < dt * 6) {
+    const hw = view.w / 2 / TS, hh = view.h / 2 / TS;
+    for (const [x, y, k] of steles) {
+      if (prog["c_" + k] || Math.abs(x - cam.x) > hw + 2 || Math.abs(y - cam.y) > hh + 2 || dim !== "over") continue;
+      parts.push({ x: x + 0.2 + Math.random() * 0.6, y: y + 0.3 + Math.random() * 0.6, vx: 0, vy: 0.8 + Math.random(), life: 0.9, max: 0.9, col: Math.random() < 0.5 ? "#7fe0ff" : "#e0f8ff", size: 1, grav: 0, glow: true });
+    }
+  }
+}
+{ const _s9 = stepV9; stepV9 = dt => { _s9(dt); stepV12(dt); }; }
+{ const _v9R = v9Right; v9Right = (sel, cx, cy, wx, wy) => steleRight(cx, cy) || _v9R(sel, cx, cy, wx, wy); }
+{
+  const _dw = drawWeather;
+  drawWeather = () => {
+    _dw();
+    if (EVT.k === "fog" && started && dim === "over") {
+      const w = view.w, h = view.h, g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "rgba(40,20,70,0.05)"); g.addColorStop(1, "rgba(50,24,90,0.28)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+  };
+}
+const LK12 = { STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
+
 function newGame(s) {
   generate(s);
   slots = Array.from({ length: HOT + BAG }, () => ({ type: AIR, count: 0 }));
@@ -6124,7 +6685,7 @@ function newGame(s) {
   player.hp = 100; player.hunger = 100; player.gear = { head: AIR, body: AIR, legs: AIR }; charCache.clear(); player.dead = false; player.hurtT = 0;
   document.getElementById("dead").hidden = true;
   placeFirstLamp();
-  resetProg(); resetV9(); dayClock = 15; skyF = skyAt(dayClock); lastPhase = ""; rebuildLight();
+  resetProg(); resetV9(); endEvent(true); mets.length = 0; EVT.lastPh = ""; dayClock = 15; skyF = skyAt(dayClock); lastPhase = ""; rebuildLight();
   spawn(); updateGoal();
   renderInv();
   saveDirty = true;
@@ -6170,6 +6731,7 @@ Object.defineProperties(window.__lk, Object.getOwnPropertyDescriptors(LK9));
 Object.defineProperties(window.__lk, Object.getOwnPropertyDescriptors(LK91));
 Object.defineProperties(window.__lk, Object.getOwnPropertyDescriptors(LK10));
 Object.defineProperties(window.__lk, Object.getOwnPropertyDescriptors(LK11));
+Object.defineProperties(window.__lk, Object.getOwnPropertyDescriptors(LK12));
 { const fo = document.getElementById("fxOn"); fo.checked = FX.on; fo.disabled = !FX.ok; fo.addEventListener("change", () => { FX.on = fo.checked; try { localStorage.setItem("lk_fx", FX.on ? "1" : "0"); } catch (e) {} }); }
 Object.assign(window.__lk, { AU, sfx, TRACKS, audioInit, wantTrack, SFX });
 })();
