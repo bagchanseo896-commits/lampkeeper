@@ -3551,7 +3551,7 @@ function v8Snap() {
 }
 function loadV8(d) {
   resetProg();
-  if (d.prog) for (const k of Object.keys(d.prog)) if (BOSS_KEYS.includes(k) || /^(h_|c_|rp_|m|q_|g_|o_)/.test(k)) prog[k] = +d.prog[k] || 0;
+  if (d.prog) for (const k of Object.keys(d.prog)) if (BOSS_KEYS.includes(k) || /^(h_|c_|rp_|m|q_|g_|o_|a_|ar_)/.test(k)) prog[k] = +d.prog[k] || 0;
   overGate = d.overGate && isFinite(d.overGate.x) ? { x: d.overGate.x | 0, y: d.overGate.y | 0 } : null;
   if (d.abyss && d.abyss.world) {
     const A = genAbyss(seed);
@@ -6985,7 +6985,7 @@ function stepEvents(dt) {
   stepMeteors(dt);
 }
 function stepV12(dt) {
-  stepEvents(dt); stepStructures(dt); stepEarly(dt);
+  stepEvents(dt); stepStructures(dt); stepEarly(dt); stepAch(dt);
   if (steleAt && (Math.hypot(steleAt[0] + 0.5 - player.x, steleAt[1] + 0.5 - player.y) > REACH + 3 || player.dead)) closeStele();
   // 안 읽은 비석은 반짝여
   if (started && Math.random() < dt * 6) {
@@ -7095,6 +7095,102 @@ const inRuin = () => dim === "over" && (inDungeon(player.x, player.y + 0.5) || !
     return w;
   };
 }
+// ---------- 도전과제: 뭘 할 수 있는지 알려주면서 도전할 거리 ----------
+const RELIC_IDS = INFO.map((x, i) => x.acc ? i : -1).filter(i => i > 0);
+const ownRelic = t => countItem(t) > 0 || player.acc.includes(t);
+const bossN = () => BOSS_KEYS.filter(k => prog[k]).length;
+const ACH = [
+  // [키, 이름, 설명, 조건, 분류]
+  ["wood", "첫 나무", "나무줄기를 캐", () => prog.q_wood || countItem(TRUNK) > 0, "시작"],
+  ["bench", "장인의 첫걸음", "작업대를 만들어 놓기", () => prog.q_bench, "시작"],
+  ["house", "내 집 마련", "횃불, 작업대, 문이 있는 집 짓기", () => prog.q_house || npcs.some(n => n.home), "시작"],
+  ["night", "첫 밤을 버티다", "죽지 않고 밤을 넘기기", () => prog.a_nightok, "시작"],
+  ["village", "작은 마을", "마을 사람 셋이 내 집에 살게 하기", () => npcs.filter(n => n.home).length >= 3, "마을"],
+  ["fish", "첫 입질", "물고기를 낚기", () => flags.fished, "마을"],
+  ["iron", "불의 손길", "홍철 주괴 만들기", () => countItem(IRONBAR) > 0, "장비"],
+  ["set", "맞춰 입기", "방어구 세트 3부위를 모두 입기", () => !!activeSet(), "장비"],
+  ["sunset", "해의 갑옷", "해조각 세트를 모두 입기", () => activeSet() === "sun", "장비"],
+  ["crystal", "푸른 어둠", "수정동굴까지 내려가기", () => layerAt(player.x, player.y) === "crystal" || layerAt(player.x, player.y) === "hot", "탐험"],
+  ["hot", "끓는 땅", "뜨거운 층에 닿기", () => layerAt(player.x, player.y) === "hot", "탐험"],
+  ["sky", "하늘 끝", "별부스러기 군도(높이 " + ISLE_Y + ")에 오르기", () => player.y >= ISLE_Y, "탐험"],
+  ["abyss", "잿빛 너머", "재문을 지나 잿빛 심연에 들어가기", () => dim === "abyss", "탐험"],
+  ["seal", "봉인을 풀다", "유적의 봉인문을 하나 열기", () => structs.some(s => s.seal && s.seal.length && prog["o_" + s.k]), "유적"],
+  ["seals", "모든 문이 열렸다", "사당 4곳, 성소, 요새, 신전의 봉인을 모두 열기", () => structs.filter(s => s.seal && s.seal.length).every(s => prog["o_" + s.k]), "유적"],
+  ["clues", "옛 이야기", "사당 단서 5개를 모두 읽기", () => clueCount() >= CLUES.length, "유적"],
+  ["boss1", "숲의 주인", "이끼뿔 멧수 쓰러뜨리기", () => prog.boar, "보스"],
+  ["boss4", "등불이 커진다", "보스 4마리 쓰러뜨리기", () => bossN() >= 4, "보스"],
+  ["nox", "해가 돌아왔다", "녹스바르 쓰러뜨리기", () => prog.nox, "보스"],
+  ["morven", "진짜 새벽", "그늘왕 모르벤 쓰러뜨리기", () => prog.morven, "보스"],
+  ["hidden", "제단의 부름", "히든 보스 셋을 모두 쓰러뜨리기", () => ["gboar", "mgloom", "oshell"].every(k => prog["h_" + k]), "보스"],
+  ["guards", "수문장 사냥꾼", "잿불 수문장과 별지기 쓰러뜨리기", () => prog.h_fortress && prog.h_temple, "보스"],
+  ["kill100", "그늘 사냥꾼", "몬스터 100마리 처치", () => (prog.a_kills || 0) >= 100, "전투"],
+  ["kill1000", "등불의 칼날", "몬스터 1000마리 처치", () => (prog.a_kills || 0) >= 1000, "전투"],
+  ["raid", "마을을 지키다", "그늘결 습격을 막아내기", () => flags.raidWins > 0, "전투"],
+  ["relic1", "첫 유물", "유물 하나 얻기", () => RELIC_IDS.some(t => prog["ar_" + t]), "유물"],
+  ["relic10", "수집가", "서로 다른 유물 10개 얻기", () => RELIC_IDS.filter(t => prog["ar_" + t]).length >= 10, "유물"],
+  ["relicall", "모든 유물", "유물 " + RELIC_IDS.length + "개를 전부 얻기", () => RELIC_IDS.every(t => prog["ar_" + t]), "유물"],
+  ["hp250", "넘치는 생명", "최대 생명 250 만들기", () => maxHP() >= 250, "유물"],
+];
+const achCount = () => ACH.filter(a => prog["a_" + a[0]]).length;
+let achT = 0, wasNight = false, nightDeath = false;
+function stepAch(dt) {
+  if (!started || (achT -= dt) > 0) return;
+  achT = 1;
+  for (const t of RELIC_IDS) if (!prog["ar_" + t] && ownRelic(t)) { prog["ar_" + t] = 1; saveDirty = true; }
+  const ph = phaseAt(((dayClock % CYCLE) + CYCLE) % CYCLE), night = ph === "night";
+  if (player.dead && night) nightDeath = true;
+  if (wasNight && !night && (ph === "dawn" || ph === "day") && !nightDeath && dim === "over") prog.a_nightok = 1;
+  if (night && !wasNight) nightDeath = false;
+  wasNight = night;
+  for (const a of ACH) {
+    if (prog["a_" + a[0]]) continue;
+    let ok = false; try { ok = !!a[3](); } catch (e) {}
+    if (ok) {
+      prog["a_" + a[0]] = 1; saveDirty = true;
+      showBanner("도전과제 달성: " + a[1], a[2] + " (" + achCount() + "/" + ACH.length + ")"); sfx("chest");
+      for (let i = 0; i < 24; i++) { const ang = Math.random() * 6.283; parts.push({ x: player.x, y: player.y + 1, vx: Math.cos(ang) * 4, vy: Math.abs(Math.sin(ang)) * 6, life: 1, max: 1, col: i % 2 ? "#ffd25a" : "#fff2c0", size: 1, grav: 3, glow: true }); }
+      break; // 한 번에 하나씩 보여줘
+    }
+  }
+}
+{ const _mk = onMonsterKilled; onMonsterKilled = m => { _mk(m); if (!MON[m.kind].animal) { prog.a_kills = (prog.a_kills || 0) + 1; saveDirty = true; } }; }
+const achCss = document.createElement("style");
+achCss.textContent = `
+.achs { margin-top: 10px; border-top: 1px solid var(--panel-edge); padding-top: 8px; font-size: 12.5px; }
+.achs > b { color: #ffd27a; font-weight: 400; font-family: var(--font-display); font-size: 15px; }
+.achs .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin-top: 6px; max-height: 220px; overflow-y: auto; }
+.achs .ach { border: 1px solid var(--panel-edge); border-radius: 6px; padding: 5px 7px; color: var(--muted); }
+.achs .ach.done { border-color: #8a6a2a; color: var(--fg); background: rgba(255, 210, 122, 0.07); }
+.achs .ach i { font-style: normal; display: block; color: #ffd27a; font-size: 13px; }
+.achs .ach:not(.done) i { color: var(--muted); }
+.achs .ach small { display: block; line-height: 1.35; }
+.achs .ach em { font-style: normal; font-size: 11px; opacity: 0.7; }
+`;
+document.head.appendChild(achCss);
+const achBox = document.createElement("div"); achBox.className = "achs"; helpEl.insertBefore(achBox, clueBox);
+function renderAch() {
+  achBox.replaceChildren();
+  const h = document.createElement("b"); h.textContent = "도전과제 " + achCount() + " / " + ACH.length; achBox.appendChild(h);
+  const g = document.createElement("div"); g.className = "ach-grid";
+  for (const a of ACH) {
+    const d = document.createElement("div"), done = !!prog["a_" + a[0]]; d.className = "ach" + (done ? " done" : "");
+    const i = document.createElement("i"); i.textContent = (done ? "★ " : "☆ ") + a[1];
+    const s = document.createElement("small"); s.textContent = a[2];
+    const e = document.createElement("em"); e.textContent = a[4];
+    if (a[0] === "kill100" || a[0] === "kill1000") s.textContent += " (" + Math.min(prog.a_kills || 0, a[0] === "kill100" ? 100 : 1000) + ")";
+    if (a[0] === "relic10" || a[0] === "relicall") s.textContent += " (" + RELIC_IDS.filter(t => prog["ar_" + t]).length + ")";
+    d.append(i, s, e); g.appendChild(d);
+  }
+  achBox.appendChild(g);
+}
+{ const _th = toggleHelp; toggleHelp = on => { renderAch(); _th(on); }; }
+{
+  const btn = document.createElement("button"); btn.type = "button"; btn.id = "achBtn"; btn.textContent = "도전과제 (J)";
+  const hb = document.getElementById("helpBtn"); hb.parentNode.insertBefore(btn, hb.nextSibling);
+  const openAch = () => { toggleHelp(true); setTimeout(() => achBox.scrollIntoView({ block: "start" }), 0); };
+  btn.addEventListener("click", e => { e.currentTarget.blur(); openAch(); });
+  addEventListener("keydown", e => { if (!started || OP.on || (e.target && e.target.tagName === "INPUT")) return; if (e.code === "KeyJ") { if (helpEl.hidden) openAch(); else toggleHelp(false); } });
+}
 // ---------- v0.13 밸런스: 생명이 보스마다 늘어나는 만큼 보스 공격도 단계별로 ----------
 // 기준: 그 보스를 잡을 때 쯤의 장비(방어)와 최대 생명으로 맞으면 한 대에 생명의 12~20%
 {
@@ -7109,7 +7205,7 @@ const inRuin = () => dim === "over" && (inDungeon(player.x, player.y + 0.5) || !
   shoot = o => { const s = _sh(o); if (cur && s.hostile !== false) { let m = SHOTMUL[cur.kind] || 1; if (cur.hidden && HIDDEN[cur.hidden].shotMul) m *= HIDDEN[cur.hidden].shotMul; s.dmg = Math.round(s.dmg * m); if (s.boomDmg) s.boomDmg = Math.round(s.boomDmg * m); } return s; };
   window.__bal = { SHOTMUL };
 }
-const LK12 = { maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
+const LK12 = { ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
 
 function newGame(s) {
   generate(s);
