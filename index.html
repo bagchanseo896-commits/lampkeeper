@@ -90,6 +90,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
 .bag-open .slot { cursor: pointer; }
 .slot.sel { border-color: var(--fg); box-shadow: 0 0 0 1px #000, 0 0 10px rgba(255, 207, 122, 0.35); }
 .slot.picked { border-color: var(--ember); }
+.craft h4.far { opacity: 0.55; }
+.slot.target { border-color: #7fd88a; box-shadow: 0 0 0 1px #000, 0 0 10px rgba(127, 216, 138, 0.55); }
 .slot.pop img { animation: pop 0.25s ease-out; }
 @keyframes pop { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .slot.pop img { animation: none; } }
@@ -285,7 +287,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
   <label class="srow">배경음악 <input type="range" id="musicVol" min="0" max="100"></label>
   <label class="srow">효과음 <input type="range" id="sfxVol" min="0" max="100"></label>
   <label class="srow"><input type="checkbox" id="fxOn"> 쉐이더 (햇빛 줄기, 빛 번짐, 색감)</label>
-  <p class="coop-note">음악은 낮, 밤, 동굴, 수정동굴, 뜨거운 층, 하늘섬, 잿빛 심연, 보스전마다 바뀌어.</p>
+  <p class="coop-note">음악은 낮, 밤, 동굴, 수정동굴, 뜨거운 층, 하늘섬, 잿빛 심연, 유적 안, 몹이 몰려올 때, 보스전마다 바뀌어.</p>
 </div>
 <div class="hudl">
 <div class="stats" id="stats">
@@ -340,7 +342,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
       <button id="startBtn" type="button">새로 시작</button>
       <button id="startCoop" type="button" class="ghost" hidden>친구 방 들어가기</button>
     </div>
-    <p class="note">v0.12 · 맵 1.6배, 단서 비석 14개, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
+    <p class="note">v0.13 · 장비는 옮겨서 착용, 단서는 사당 4곳 + 성소 하나로 정리, 뜨거운 층 잿불 요새와 하늘 끝 별의 신전(수문장 보스), 음악 새로 · v0.12 · 맵 1.6배, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
   </div>
 </div>
 
@@ -459,7 +461,7 @@ const biomeAt = x => BKEYS[biomeOf[Math.max(0, Math.min(W - 1, Math.floor(x)))]]
 let dim = "over";
 const ISLE_Y = 122;
 const layerAt = (x, y) => dim === "abyss" ? "abyss" : y >= ISLE_Y - 4 ? "sky" : y < HOT_Y ? "hot" : y < CRYSTAL_Y ? "crystal" : null;
-const regionName = (x, y) => { if (inDungeon(x, y)) return "잊힌 성소"; const l = layerAt(x, y); return l ? LAYERS[l].name : BIOMES[biomeAt(x)].name; };
+const regionName = (x, y) => { const sn = structName(x, y); if (sn) return sn; if (inDungeon(x, y)) return "잊힌 성소"; const l = layerAt(x, y); return l ? LAYERS[l].name : BIOMES[biomeAt(x)].name; };
 for (const t of [SOIL, STONE, EMBER, TRUNK]) INFO[t].place = true;
 INFO[STONE].hard = 1.5; INFO[EMBER].hard = 2.4;
 const placeable = t => !!INFO[t].place;
@@ -718,7 +720,7 @@ function generate(s, w) {
   addWater(rng(s + 88));
   addDungeon(rng(s + 99));
   addAltars(rng(s + 111));
-  addSteles(rng(s + 123));
+  addStructures(rng(s + 131));
   computeLight();
 }
 
@@ -1366,6 +1368,7 @@ function slotEl(i) {
     b.title = INFO[s.type].name;
   }
   b.addEventListener("mousedown", e => e.stopPropagation());
+  b.addEventListener("dblclick", () => { if (bagOpen) quickEquip(i); });
   b.addEventListener("click", () => {
     if (!bagOpen) { if (i < HOT) { selected = i; renderInv(); } return; }
     if (picked < 0) { if (slots[i].count > 0) { picked = i; renderInv(); } }
@@ -1390,7 +1393,7 @@ function nearStations() {
   }
   return found;
 }
-const nearBench = () => { const n = nearStations(); return (n.bench ? 1 : 0) + (n.furnace ? 2 : 0) + (n.anvil ? 4 : 0); };
+const nearBench = () => { const n = nearStations(); return (n.bench ? 1 : 0) + (n.furnace ? 2 : 0) + (n.anvil ? 4 : 0) + (n.pot ? 8 : 0); };
 const canCraft = (r, st) => (!r.boss || prog[r.boss]) && !!st[r.at] && r.need.every(([t, n]) => countItem(t) >= n);
 function craft(r) {
   if (!canCraft(r, nearStations())) return;
@@ -1410,8 +1413,9 @@ function renderCraft() {
     const h = document.createElement("h4");
     h.textContent = STATIONS[key].name;
     const sm = document.createElement("small");
-    sm.textContent = key === "hand" ? "어디서나" : st[key] ? "근처에 있어" : STATIONS[key].name + " 근처에서만";
+    sm.textContent = key === "hand" ? "어디서나" : st[key] ? "근처에 있어" : "가까이 가야 만들 것이 보여";
     h.appendChild(sm);
+    if (!st[key]) { h.classList.add("far"); list.push(h); continue; }
     list.push(h);
     for (const r of RECIPES.filter(r => r.at === key)) list.push(recipeEl(r, st));
   }
@@ -1439,19 +1443,39 @@ function gearEl() {
   const row = document.createElement("div");
   row.className = "gear";
   const label = document.createElement("span");
-  label.textContent = "입은 장비 (눌러서 벗기)";
+  label.textContent = "입은 장비";
   row.appendChild(label);
+  const pk = picked >= 0 && slots[picked] && slots[picked].count > 0 ? slots[picked].type : AIR;
   for (const [slot, nm] of [["head", "머리"], ["body", "몸"], ["legs", "다리"]]) {
     const t = player.gear[slot];
     const b = document.createElement("button");
-    b.type = "button"; b.className = "slot";
+    b.type = "button"; b.className = "slot" + (pk && INFO[pk].slot === slot ? " target" : "");
     const l = document.createElement("span"); l.className = "gl"; l.textContent = nm; b.appendChild(l);
     if (t) { const img = document.createElement("img"); img.src = iconURL[t]; img.alt = INFO[t].name; b.appendChild(img); b.title = INFO[t].name + " · 방어 " + INFO[t].armor; }
     b.addEventListener("mousedown", e => e.stopPropagation());
-    b.addEventListener("click", () => unequip(slot));
+    b.addEventListener("click", () => gearClick(slot));
     row.appendChild(b);
   }
   return row;
+}
+// 가방에서 집은 장비를 장비칸에 놓으면 입고, 입던 건 그 자리로
+function gearClick(slot) {
+  if (picked < 0) { unequip(slot); return; }
+  const s = slots[picked], t = s.type;
+  if (!s.count || !INFO[t].slot) { toast("여긴 방어구만 들어가"); picked = -1; renderInv(); return; }
+  if (INFO[t].slot !== slot) { toast(INFO[t].name + "은(는) " + { head: "머리", body: "몸", legs: "다리" }[INFO[t].slot] + " 칸에 넣어"); return; }
+  const old = equip(t);
+  s.count--; if (s.count <= 0) { s.type = AIR; s.count = 0; }
+  if (old) { if (s.count <= 0) { s.type = old; s.count = 1; } else invAdd(old, 1); }
+  picked = -1; sfx("craft"); saveDirty = true; renderInv();
+}
+// 가방 칸을 두 번 누르면 바로 입거나 끼기
+function quickEquip(i) {
+  const s = slots[i]; if (!s || s.count <= 0) return false;
+  const t = s.type;
+  if (INFO[t].slot) { picked = i; gearClick(INFO[t].slot); return true; }
+  if (INFO[t].acc) { picked = -1; equipAcc(s); return true; }
+  return false;
 }
 function renderInv() {
   hotbarEl.replaceChildren(...Array.from({ length: HOT }, (_, i) => slotEl(i)));
@@ -1460,7 +1484,7 @@ function renderInv() {
   if (bagOpen) renderCraft();
   document.getElementById("inv").classList.toggle("bag-open", bagOpen);
   if (bagOpen) {
-    const title = document.createElement("div"); title.className = "bag-title"; title.textContent = "가방 · 칸을 눌러 집고, 다른 칸을 누르면 자리 바꾸기";
+    const title = document.createElement("div"); title.className = "bag-title"; title.textContent = "가방 · 눌러서 집고 다른 칸에 놓기. 장비·유물은 위 칸에 놓거나 두 번 누르면 바로 착용";
     bagEl.replaceChildren(gearEl(), accRow(), title, ...Array.from({ length: BAG }, (_, i) => slotEl(HOT + i)));
   }
   const s = slots[selected];
@@ -1597,6 +1621,7 @@ function activeSet() {
   const g = player.gear, a = g.head && INFO[g.head].set;
   return a && INFO[g.body] && INFO[g.body].set === a && INFO[g.legs] && INFO[g.legs].set === a ? a : null;
 }
+function maxHP() { let n = 100 + 15 * bossCount(); for (const k of ["gboar", "mgloom", "oshell", "fortress", "temple"]) if (prog["h_" + k]) n += 10; return Math.min(250, n); }
 function totalDef() {
   const g = player.gear;
   return [g.head, g.body, g.legs].reduce((a, t) => a + (t ? INFO[t].armor : 0), 0) + (activeSet() === "iron" ? 2 : 0) + defBonus();
@@ -1628,7 +1653,7 @@ function die() {
   document.getElementById("dead").hidden = false;
 }
 function respawn() {
-  player.dead = false; player.hp = 100; player.hunger = Math.max(player.hunger, 60); player.hurtT = 1.5;
+  player.dead = false; player.hp = maxHP(); player.hunger = Math.max(player.hunger, 60); player.hurtT = 1.5;
   monsters.length = 0;
   if (dim !== "over") travel("over", undefined, undefined, true);
   spawn();
@@ -1644,23 +1669,23 @@ function stepStats(dt) {
   const wasStarv = player.starving; player.starving = player.hunger <= 0;
   if (player.starving && !wasStarv) toast("배가 고파서 기운이 없어. 몸이 약해졌어, 뭐라도 먹자");
   if (player.starving) { if (player.hp > 40) player.hp = Math.max(40, player.hp - 1 * dt); }
-  else if (player.hunger > 40 && player.sinceHurt > 4 && player.hp < 100) {
-    player.hp = Math.min(100, player.hp + 1.5 * dt); player.hunger -= 0.04 * dt;
+  else if (player.hunger > 40 && player.sinceHurt > 4 && player.hp < maxHP()) {
+    player.hp = Math.min(maxHP(), player.hp + 1.5 * dt * maxHP() / 100); player.hunger -= 0.04 * dt;
   }
 }
 const hpFill = document.getElementById("hpFill"), huFill = document.getElementById("huFill");
 const hpNum = document.getElementById("hpNum"), huNum = document.getElementById("huNum");
 let lastHud = "";
 function renderStats() {
-  const hp = Math.ceil(player.hp), hu = Math.ceil(player.hunger), key = hp + "/" + hu + (player.hurtT > 0.5) + totalDef() + activeSet();
+  const hp = Math.ceil(player.hp), hu = Math.ceil(player.hunger), mh = maxHP(), key = hp + "/" + mh + "/" + hu + (player.hurtT > 0.5) + totalDef() + activeSet();
   if (key === lastHud) return;
   lastHud = key;
-  hpFill.style.width = hp + "%"; huFill.style.width = hu + "%";
+  hpFill.style.width = (hp / mh * 100) + "%"; huFill.style.width = hu + "%";
   hpNum.textContent = hp; huNum.textContent = hu;
   const set = activeSet();
   document.getElementById("armorLine").textContent = "방어 " + totalDef();
   const sl = document.getElementById("setLine"); sl.textContent = set ? SET_BONUS[set].name + " 세트" : ""; sl.title = set ? SET_BONUS[set].text : "";
-  document.getElementById("hpBar").classList.toggle("low", hp <= 30);
+  document.getElementById("hpBar").classList.toggle("low", hp <= mh * 0.3);
   document.getElementById("huBar").classList.toggle("low", hu <= 20);
   document.getElementById("stats").classList.toggle("hurt", player.hurtT > 0.5);
 }
@@ -1751,12 +1776,13 @@ function moveBody(m, dt, grav) {
 const offView = () => view.w / 2 / TS + 2;
 function hostileCap() {
   const px = Math.floor(player.x), onTop = player.y > surface[Math.max(0, Math.min(W - 1, px))] - 6;
-  if (layerAt(player.x, player.y)) return 7;
-  if (onTop && biomeAt(player.x) === "moss") return 4;
-  return onTop ? 5 : 6;
+  const more = Math.min(3, bossCount() >> 1);
+  if (layerAt(player.x, player.y)) return 10 + more;
+  if (onTop && biomeAt(player.x) === "moss") return 6 + more;
+  return (onTop ? 7 : 9) + more;
 }
 function trySpawn(dayOnly) {
-  if (monsters.filter(m => !MON[m.kind].animal).length >= (dayOnly ? 2 : hostileCap()) - (bosses.length ? 3 : 0)) return;
+  if (monsters.filter(m => !MON[m.kind].animal).length >= (dayOnly ? 4 : hostileCap()) - (bosses.length ? 5 : 0)) return;
   for (let tries = 0; tries < 25; tries++) {
     const x = Math.floor(player.x + (Math.random() < 0.5 ? -1 : 1) * (offView() + Math.random() * 14));
     const y = Math.floor(player.y + (Math.random() - 0.5) * 24);
@@ -1781,8 +1807,8 @@ function addMonster(kind, x, y) {
 }
 function stepMonsters(dt) {
   if (!player.dead) {
-    spawnTimer -= dt; if (spawnTimer <= 0) { trySpawn(false); spawnTimer = 2.5 + Math.random() * 3; }
-    dayTimer -= dt; if (dayTimer <= 0) { trySpawn(true); dayTimer = 7 + Math.random() * 6; }
+    spawnTimer -= dt; if (spawnTimer <= 0) { trySpawn(false); spawnTimer = 1.4 + Math.random() * 1.8; }
+    dayTimer -= dt; if (dayTimer <= 0) { trySpawn(true); dayTimer = 4 + Math.random() * 4; }
     animalTimer -= dt; if (animalTimer <= 0) { trySpawnAnimal(); animalTimer = 4 + Math.random() * 4; }
   }
   const pcx = player.x, pcy = player.y + PH / 2;
@@ -2155,8 +2181,8 @@ function stepInteract(dt) {
   if (wantPlace && placeCooldown <= 0 && v9Right(sel, cx, cy, wx, wy)) { placeCooldown = 0.3; return; }
   if (wantPlace && sel.count > 0 && (INFO[sel.type].food || INFO[sel.type].heal) && placeCooldown <= 0) {
     const it = INFO[sel.type];
-    if (it.heal ? player.hp < 100 : (player.hunger < 99.5 || it.buff)) {
-      if (it.heal) player.hp = Math.min(100, player.hp + it.heal); else player.hunger = Math.min(100, player.hunger + it.food);
+    if (it.heal ? player.hp < maxHP() : (player.hunger < 99.5 || it.buff)) {
+      if (it.heal) player.hp = Math.min(maxHP(), player.hp + it.heal); else player.hunger = Math.min(100, player.hunger + it.food);
       sfx(it.heal ? "heal" : "eat"); if (it.buff) addBuff(it.buff[0], it.buff[1]);
       sel.count--; if (sel.count <= 0) { sel.type = AIR; sel.count = 0; }
       for (let i = 0; i < 6; i++) parts.push({ x: player.x + player.face * 0.3, y: player.y + 1.1, vx: (Math.random() - 0.5) * 3, vy: Math.random() * 3, life: 0.4, max: 0.4, col: "#ffcf7a", size: 1, grav: 15 });
@@ -2869,7 +2895,7 @@ function rleDec(str, len) {
 }
 const net = { db: null, room: null, user: null, uid: null, code: null, host: false, guest: false, names: {}, peers: [], show: {}, lastPres: 0, worldDirty: false, roomSavedAt: 0 };
 let saveDirty = false, lastSaveAt = 0, lastSavePos = [0, 0], cloudSave = null, localSave = null;
-function worldSnap() { const o = overArrays(); return { seed, w: W, v8: 1, v9: 1, v10: 1, v11: 1, v12: 1, st: steles.map(q => q.slice()), world: rleEnc(o.world), wall: rleEnc(o.wall), clock: Math.round(dayClock) }; }
+function worldSnap() { const o = overArrays(); return { seed, w: W, v8: 1, v9: 1, v10: 1, v11: 1, v12: 1, v13: 1, st: steles.map(q => q.slice()), sx: structs, world: rleEnc(o.world), wall: rleEnc(o.wall), clock: Math.round(dayClock) }; }
 function snapshot() {
   return { v: 1, savedAt: Date.now(), ...worldSnap(), ...v8Snap(), ...v9Snap(), slots: slots.map(s => [s.type, s.count]), gear: { ...player.gear },
     hp: Math.round(player.hp), hunger: Math.round(player.hunger), x: player.x, y: player.y, sel: selected };
@@ -2888,7 +2914,8 @@ function loadWorld(d) {
   if (!d.v9) addWater(rng(d.seed + 88));
   if (!d.v10) addDungeon(rng(d.seed + 99));
   if (!d.v11) addAltars(rng(d.seed + 111));
-  if (!d.v12) addSteles(rng(d.seed + 123));
+  if (!d.v13) { for (let i = 0; i < world.length; i++) if (world[i] === STELE) world[i] = AIR; addStructures(rng(d.seed + 131)); }
+  else if (Array.isArray(d.sx)) structs = d.sx;
   dayClock = +d.clock || 15; skyF = skyAt(dayClock);
   computeLight();
 }
@@ -2900,7 +2927,7 @@ function applySave(d) {
   slots = Array.from({ length: HOT + BAG }, (_, i) => { const s = d.slots && d.slots[i]; return s && s[0] < INFO.length && s[1] > 0 ? { type: s[0], count: Math.min(99, s[1]) } : { type: AIR, count: 0 }; });
   const g = d.gear || {};
   player.gear = { head: INFO[g.head] ? g.head : AIR, body: INFO[g.body] ? g.body : AIR, legs: INFO[g.legs] ? g.legs : AIR };
-  player.hp = Math.max(10, Math.min(100, +d.hp || 100)); player.hunger = Math.max(10, Math.min(100, +d.hunger || 100));
+  player.hp = Math.max(10, Math.min(250, +d.hp || 100)); player.hunger = Math.max(10, Math.min(100, +d.hunger || 100));
   selected = Math.max(0, Math.min(HOT - 1, d.sel | 0));
   spawn();
   if (isFinite(d.x) && isFinite(d.y) && !boxHitsSolid(d.x, d.y)) { player.x = d.x; player.y = d.y; player.px = player.rx = d.x; player.py = player.ry = d.y; cam.x = d.x; cam.y = d.y + 1.5; }
@@ -4029,7 +4056,7 @@ function stepBosses(dt) {
   if (endingT > 0) { endingT -= dt; if (endingT <= 0) showEnding(); }
   if (!started) return;
   updateGoal();
-  if (activeSet() === "sun" && !player.dead && player.hp < 100) player.hp = Math.min(100, player.hp + 3 * dt);
+  if (activeSet() === "sun" && !player.dead && player.hp < maxHP()) player.hp = Math.min(maxHP(), player.hp + 3 * dt);
   if (targonTimer > 0 && !player.dead) { targonTimer -= dt; if (targonTimer <= 0) { targonTimer = -1; if (dim === "abyss" && !prog.targon && !bosses.length) spawnBoss("targon"); } }
   if (player.dead && bosses.length) { const names = [...new Set(bosses.map(b => BOSS[b.kind].name))]; bosses.length = 0; shots.length = 0; toast(names.join(", ") + "이(가) 떠났어"); if (dim === "abyss" && !prog.targon) targonTimer = -1; }
   stepShots(dt);
@@ -4587,15 +4614,26 @@ function equipAcc(sel) {
   if (old) invAdd(old, 1);
   toast(INFO[t].name + " 유물 장착 · " + INFO[t].special); sfx("craft"); lastHud = ""; renderInv();
 }
+function accClick(i) {
+  if (picked < 0) { unequipAcc(i); return; }
+  const s = slots[picked], t = s.type;
+  if (!s.count || !INFO[t].acc) { toast("여긴 유물만 들어가"); picked = -1; renderInv(); return; }
+  if (player.acc.some((a, j) => a === t && j !== i)) { toast("이미 차고 있어"); picked = -1; renderInv(); return; }
+  const old = player.acc[i];
+  player.acc[i] = t; s.count--; if (s.count <= 0) { s.type = AIR; s.count = 0; }
+  if (old) { if (s.count <= 0) { s.type = old; s.count = 1; } else invAdd(old, 1); }
+  picked = -1; toast(INFO[t].name + " 유물 장착 · " + INFO[t].special); sfx("craft"); lastHud = ""; saveDirty = true; renderInv();
+}
 function unequipAcc(i) { const t = player.acc[i]; if (!t) return; if (invAdd(t, 1) > 0) return; player.acc[i] = AIR; lastHud = ""; renderInv(); }
 function accRow() {
   const row = document.createElement("div"); row.className = "gear";
   const label = document.createElement("span"); label.textContent = "유물"; row.appendChild(label);
   player.acc.forEach((t, i) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "slot";
+    const pk = picked >= 0 && slots[picked] && slots[picked].count > 0 ? slots[picked].type : AIR;
+    const b = document.createElement("button"); b.type = "button"; b.className = "slot" + (pk && INFO[pk].acc ? " target" : "");
     const l = document.createElement("span"); l.className = "gl"; l.textContent = i + 1; b.appendChild(l);
     if (t) { const img = document.createElement("img"); img.src = iconURL[t]; img.alt = INFO[t].name; b.appendChild(img); b.title = INFO[t].name + " · " + INFO[t].special; }
-    b.addEventListener("mousedown", e => e.stopPropagation()); b.addEventListener("click", () => unequipAcc(i));
+    b.addEventListener("mousedown", e => e.stopPropagation()); b.addEventListener("click", () => accClick(i));
     row.appendChild(b);
   });
   return row;
@@ -4951,7 +4989,7 @@ const buffEl = document.getElementById("buffs");
 function stepV9(dt) {
   if (!started) return;
   for (const k of Object.keys(player.buffs)) { player.buffs[k] -= dt; if (player.buffs[k] <= 0) delete player.buffs[k]; }
-  if (!player.dead && player.hp < 100) { const r = (hasBuff("regen") ? 2 : 0) + (hasAcc("moss") ? 0.8 : 0) + (hasAcc("heart") ? 2.5 : 0); if (r) player.hp = Math.min(100, player.hp + r * dt); }
+  if (!player.dead && player.hp < maxHP()) { const r = (hasBuff("regen") ? 2 : 0) + (hasAcc("moss") ? 0.8 : 0) + (hasAcc("heart") ? 2.5 : 0); if (r) player.hp = Math.min(maxHP(), player.hp + r * dt); }
   stepFishing(dt); stepNpcs(dt); stepRaid(dt); stepShooters(dt);
   if (npcOpen && (Math.hypot(npcOpen.x - player.x, npcOpen.y - player.y) > REACH + 2 || dim !== "over")) closeNpc();
   const key = Object.keys(player.buffs).map(k => k + Math.ceil(player.buffs[k] / 10)).join() + player.acc.join() + player.starving;
@@ -5190,7 +5228,7 @@ function musicTick() {
   const w = wantTrack(), now = c.currentTime;
   if (w !== wantName) { wantName = w; wantSince = now; }
   // 보스는 바로, 나머지는 잠깐 머문 뒤에 바꿈 (동굴 입구에서 왔다갔다 할 때 덜 바뀌게)
-  const urgent = w === "boss" || w === "final" || w === "ending" || (AU.cur && (AU.cur.name === "boss" || AU.cur.name === "final"));
+  const urgent = w === "boss" || w === "final" || w === "ending" || w === "danger" || (AU.cur && (AU.cur.name === "boss" || AU.cur.name === "final"));
   if ((!AU.cur || AU.cur.name !== w) && (urgent || now - wantSince > 2.5 || !AU.cur)) {
     if (AU.cur) { const old = AU.cur; old.g.gain.cancelScheduledValues(now); old.g.gain.setValueAtTime(old.g.gain.value, now); old.g.gain.linearRampToValueAtTime(0.0001, now + 2.5); old.stopAt = now + 2.6; setTimeout(() => old.g.disconnect(), 3500); }
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(TRACKS[w].gain || 1, now + (urgent ? 0.8 : 3)); g.connect(AU.music);
@@ -5933,7 +5971,7 @@ function stepDetail(dt) {
   DT.wasWater = inW;
   // 보스: 멧수 돌진 예고 먼지, 히든 보스 기운
   for (const b of bosses) {
-    if (b.hidden && Math.random() < dt * 30) { const D = BOSS[b.kind]; P({ x: b.x + (Math.random() - 0.5) * D.w, y: b.y + Math.random() * D.h, vx: 0, vy: 1.5, life: 0.9, col: b.hidden === "gboar" ? "#ffd25a" : b.hidden === "mgloom" ? "#a8c8ff" : "#ff6a2a", glow: true, fade: true }); }
+    if (b.hidden && Math.random() < dt * 30) { const D = BOSS[b.kind]; P({ x: b.x + (Math.random() - 0.5) * D.w, y: b.y + Math.random() * D.h, vx: 0, vy: 1.5, life: 0.9, col: b.hidden === "gboar" ? "#ffd25a" : b.hidden === "mgloom" || b.hidden === "temple" ? "#a8c8ff" : "#ff6a2a", glow: true, fade: true }); }
   }
 }
 const LK11 = { ALTAR, HIDDEN, altarKind, altarRight, spawnHidden, toggleHelp, ACC_GTUSK, ACC_CROWN, ACC_HEART };
@@ -6044,7 +6082,7 @@ function fxRender(dt) {
   const k = 1 - Math.exp(-dt * 1.5), C = FX.cur, T = FX.tgt;
   for (let i = 0; i < 3; i++) C.tint[i] += (T.tint[i] - C.tint[i]) * k;
   C.sat += (T.sat - C.sat) * k; C.rays += ((T.rays || 0) - C.rays) * (1 - Math.exp(-dt * ((T.rays || 0) < C.rays ? 6 : 1.5))); C.bloom += (T.bloom - C.bloom) * k; C.lift += (T.lift - C.lift) * k;
-  FX.hurt = Math.max(FX.hurt * Math.exp(-dt * 3), player.hurtT > 0.5 ? 1 : 0, player.hp < 30 && !player.dead ? 0.35 + 0.15 * Math.sin(time * 5) : 0);
+  FX.hurt = Math.max(FX.hurt * Math.exp(-dt * 3), player.hurtT > 0.5 ? 1 : 0, player.hp < maxHP() * 0.3 && !player.dead ? 0.35 + 0.15 * Math.sin(time * 5) : 0);
   gl.bindTexture(gl.TEXTURE_2D, FX.srcTex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
@@ -6171,79 +6209,358 @@ REWARD.nox.push([BREATH, 1]);
   lightBonus = () => _lb() * (hasAcc("dawn") ? 1.3 : 1);
 }
 
-// ---------- 단서 비석 ----------
-// [키, 놓는 곳, 글]
+// ---------- v0.13: 사당(작은 던전), 잿불 요새, 별의 신전 ----------
+// 부술 수 없는 옛 벽돌 두 가지와 봉인문
+const ANCIENT = INFO.length, AASH = INFO.length + 1, SEAL = INFO.length + 2;
+INFO.push(
+  { name: "옛 성벽", hard: -1, solid: true, drop: AIR, chip: ["#2e3148", "#1e2032", "#4a4e70"], special: "아무것도 이걸 부술 수 없어" },
+  { name: "잿불 성벽", hard: -1, solid: true, drop: AIR, chip: ["#4a3a3e", "#2a2226", "#6a5056"], special: "아무것도 이걸 부술 수 없어" },
+  { name: "봉인문", hard: -1, solid: true, drop: AIR, chip: ["#6b55a0", "#3a2f5c", "#c9b8ff"], special: "지키는 것들을 모두 쓰러뜨리면 열려" },
+);
+{
+  const tone = (src, k, rune) => makeTex(S, S, set => { const d = tileImg[src].getContext("2d").getImageData(0, 0, S, S).data; for (let i = 0; i < S * S; i++) set(i % S, (i / S) | 0, [d[i * 4] * k[0], d[i * 4 + 1] * k[1], d[i * 4 + 2] * k[2]].map(Math.round)); for (const [x, y] of [[7, 6], [8, 6], [7, 9], [8, 9], [6, 7], [9, 8]]) set(x, y, rune); });
+  tileImg[ANCIENT] = tone(DBRICK, [0.78, 0.78, 0.9], "#5a4a8a");
+  tileImg[AASH] = tone(ASHBRICK, [0.8, 0.72, 0.72], "#8a3a1a");
+  tileImg[SEAL] = makeTex(S, S, set => { for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) set(x, y, x % 4 === 1 || y === 0 || y === 15 ? "#3a2f5c" : (x + y) % 5 === 0 ? "#c9b8ff" : "#6b55a0"); for (const [x, y] of [[7, 7], [8, 7], [7, 8], [8, 8]]) set(x, y, "#f0e8ff"); });
+  for (const t of [ANCIENT, AASH, SEAL]) { iconURL[t] = tileImg[t].toDataURL(); const d = tileImg[t].getContext("2d").getImageData(0, 0, S, S).data; wallImg[t] = makeTex(S, S, set => { for (let i = 0; i < S * S; i++) set(i % S, (i / S) | 0, [d[i * 4] * 0.45, d[i * 4 + 1] * 0.45, d[i * 4 + 2] * 0.5].map(Math.round)); }); }
+  const d = tileImg[SEAL].getContext("2d").getImageData(0, 0, S, S).data; glowImg[SEAL] = makeTex(S, S, set => { for (let i = 0; i < S * S; i++) if (d[i * 4] > 180) set(i % S, (i / S) | 0, [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]); });
+  LIGHTSRC[SEAL] = 0.35;
+}
+// 단서는 다섯 개만. 사당 넷(이끼숲·서리고원·포자습지·바람언덕) 지하 묘실과 잊힌 성소 안쪽에 하나씩
 const CLUES = [
-  ["village", "moss1", "횃불과 작업대, 문이 있는 닫힌 방을 지으면 떠돌이들이 머문다. 마을이 커질수록 파는 물건도 늘어난다."],
-  ["worm", "wind", "땅이 울리면 굴의 여왕이 깨어난다. 가죽과 돌로 북을 엮어, 땅속 깊은 곳(지표에서 15칸 아래)에서 울려라."],
-  ["gloom", "moss2", "밤의 덩어리 흐림은 빛 속에서만 몸을 얻는다. 꺼진 등잔을 밤에 켜되, 주위를 횃불로 밝혀 두어라."],
-  ["shell", "frost", "고원의 늙은 거북은 녹는 얼음 심장에 눈을 뜬다. 그 껍질은 불로만 녹는다. 횃불을 들고 때려라."],
-  ["eye", "crystal", "푸른 동굴의 눈은 수정 렌즈의 빛을 따라온다. 눈은 가장 가까운 불빛을 노리니, 횃불로 속여라."],
-  ["targon", "hot", "불씨석과 심연암 조각, 용암석으로 재문을 세우면 잿빛 심연이 열린다. 문지기가 그 너머에 서 있다."],
-  ["priest", "hot", "심연의 사제 셋은 촛대의 불에 답한다. 차례가 된 하나만 상처를 입는다. 하나씩 쓰러뜨려라."],
-  ["nox", "sky", "해를 삼킨 용은 하늘 끝에서만 해의 열쇠에 답한다. 분노한 용은 배 속 해가 빛날 때만 다친다."],
-  ["altar", "swamp", "세상에 옛 제단이 셋 있다. 숲과 고원, 그리고 잊힌 성소. 그 땅의 주인을 먼저 쓰러뜨려야 제단이 깨어난다."],
-  ["fish", "swamp", "고요한 물에 미끼를 단 낚싯대를 던져라. 깊은 물은 가끔 상자를 내주고, 상자엔 유물이 숨어 있기도 하다."],
-  ["star", "wind", "별이 쏟아지는 밤엔 하늘을 보라. 별이 떨어진 자리엔 불씨석과 수정, 드물게 별조각이 남는다."],
-  ["lore1", "dungeon", "녹스바르는 스스로 해를 삼키지 않았다. 누군가 용의 귀에 그늘을 불어넣었다. 성소의 등불지기들은 그 이름을 지웠다."],
-  ["lore2", "crystal", "첫 등불지기 모르벤은 빛이 영원히 꺼지지 않기를 바랐다. 그 바람이 그를 그늘로 만들었다. 그는 봉인되었으나 사라지지 않았다."],
-  ["final", "dungeon", "봉인 서판 조각 셋은 제단의 주인들이 품고 있다. 조각을 용의 숨결로 이어 붙여 성소의 제단에 올리고, 밤의 땅 위에서 들어 올려라. 그늘왕이 내려온다."],
+  ["s_moss", "moss", "이끼숲 사당 · 옛 제단 셋", "세상엔 옛 제단이 셋 있다. 이끼숲, 서리고원, 그리고 잊힌 성소 맨 아래. 그 땅의 주인(엄니 멧수, 고원의 거북, 밤의 흐림)을 먼저 쓰러뜨려야 제단이 깨어난다. 제단을 우클릭하면 바칠 것이 보인다. 깨어난 주인들은 봉인 서판 조각을 하나씩 품고 있다."],
+  ["s_frost", "frost", "서리고원 사당 · 거북과 눈", "녹는 얼음 심장은 서리고원에서 깨워라. 거북의 껍질은 불로만 녹으니 횃불을 들고 때려라. 수정 렌즈는 수정동굴에서 쓴다. 수정눈은 가장 가까운 불빛을 노리니, 멀리 횃불을 꽂아 두고 그 틈에 쳐라."],
+  ["s_swamp", "swamp", "포자습지 사당 · 심연으로", "불씨석 25, 심연암 조각 12, 용암석 8로 재문을 세우면 잿빛 심연이 열린다. 문지기를 쓰러뜨리면 사제의 촛대를 심연에서 켜라. 사제 셋 중 차례가 된 하나만 다친다. 뜨거운 층 가장 깊은 곳, 잿불 요새엔 문지기의 형제가 잠들어 있다."],
+  ["s_wind", "wind", "바람언덕 사당 · 하늘 끝", "해의 열쇠는 하늘 끝, 별부스러기 군도에서만 답한다. 분노한 용은 배 속의 해가 빛날 때만 다친다. 군도 한가운데 떠 있는 별의 신전엔 별을 지키는 눈이 산다. 그 눈을 감기면 하늘이 더 밝아진다."],
+  ["s_final", "dungeon", "잊힌 성소 · 그늘왕", "녹스바르에게 해를 삼키라 속삭인 것은 첫 등불지기 모르벤이다. 제단의 주인 셋이 품은 봉인 서판 조각을 모아, 용의 숨결과 해조각 10으로 모루에서 이어 붙여라. 서판을 성소 제단에 올린 뒤 밤의 땅 위에서 들어 올리면 그늘왕이 내려온다. 그는 빛 속에서만 제대로 다친다."],
 ];
+for (const c of CLUES) { const t = c[3]; c[3] = c[2]; c[2] = t; } // [키, 곳, 글, 제목]
 const CLUE_BY = Object.fromEntries(CLUES.map(c => [c[0], c]));
 let steles = []; // [x, y, key]
-function addSteles(r) {
-  steles = [];
-  const ok = (x, y) => inBounds(x, y) && inBounds(x, y + 1) && world[idx(x, y)] === AIR && !steles.some(q => Math.abs(q[0] - x) < 6 && Math.abs(q[1] - y) < 6);
-  const nearAltar = x => { for (let k = -5; k <= 5; k++) { const xx = x + k; if (xx < 0 || xx >= W) continue; for (let y = surface[xx] - 2; y < surface[xx] + 4; y++) if (inBounds(xx, y) && world[idx(xx, y)] === ALTAR) return true; } return false; };
-  const put = (x, y, k) => { world[idx(x, y)] = STELE; steles.push([x, y, k]); return true; };
-  const spawnX = W >> 1;
-  const onSurf = (k, biome, minD, maxD) => {
-    for (let t = 0; t < 400; t++) {
-      const x = 6 + Math.floor(r() * (W - 12));
-      if (biomeAt(x) !== biome || nearAltar(x)) continue;
-      const d = Math.abs(x - spawnX); if (d < minD || d > maxD) continue;
-      const y = surface[x] + 1;
-      if (!ok(x, y) || !INFO[world[idx(x, y - 1)]].solid || world[idx(x, y - 1)] === WATER) continue;
-      return put(x, y, k);
-    }
+let structs = []; // {k, name, x0, y0, x1, y1, ch?: [x0,y0,x1,y1], boss?, crypt?: [x0,y0,x1,y1]}
+const structName = (x, y) => { if (dim !== "over") return ""; for (const s of structs) { if (s.name && x >= s.x0 && x <= s.x1 + 1 && y >= s.y0 && y <= s.y1 + 1) return s.name; } return ""; };
+const structAt = (x, y, f) => structs.find(s => (!f || f(s)) && x >= s.x0 && x <= s.x1 + 1 && y >= s.y0 && y <= s.y1 + 1);
+const inRect = (r, x, y) => r && x >= r[0] && x <= r[2] + 1 && y >= r[1] && y <= r[3] + 1;
+
+// 묘실을 지키는 것들(처음 들어갈 때 한 무리, 그 뒤로도 계속 나와)
+const GUARDS = { moss: ["dwisp", "gloom", "thorn", "dwisp"], frost: ["dskel", "wisp", "beetle", "dskel", "wisp"], swamp: ["dskel", "spore", "leech", "dskel", "mosq", "dwisp"], wind: ["dskel", "gust", "rock", "dskel", "gust", "dwisp"] };
+// 봉인문을 열려면 쓰러뜨려야 하는 무리 [종류, 수]
+const SHRINE_WAVE = { moss: [["gloom", 3], ["thorn", 2], ["dwisp", 1]], frost: [["bear", 1], ["wisp", 3], ["beetle", 2]], swamp: [["spore", 3], ["leech", 2], ["mosq", 3]], wind: [["rock", 2], ["gust", 3], ["dskel", 1]] };
+function addStructures(r) {
+  steles = []; structs = [];
+  const set = (x, y, t) => { if (inBounds(x, y) && world[idx(x, y)] !== BEDROCK && world[idx(x, y)] !== ALTAR) world[idx(x, y)] = t; };
+  const setW = (x, y, t) => { if (inBounds(x, y)) wall[idx(x, y)] = t; };
+  const putStele = (x, y, k) => { set(x, y, STELE); steles.push([x, y, k]); };
+  const near = (x, w) => {
+    for (const s of structs) if (x + w > s.x0 - 12 && x - w < s.x1 + 12 && s.k.startsWith("shrine")) return true;
+    const d = dungeonInfo; if (d && Math.abs(x - d.entrance[0]) < w + 10) return true;
+    for (let k = -w - 4; k <= w + 4; k++) { const xx = x + k; if (xx < 0 || xx >= W) continue; for (let y = surface[xx] - 2; y < surface[xx] + 4; y++) if (inBounds(xx, y) && world[idx(xx, y)] === ALTAR) return true; }
     return false;
   };
-  const inCave = (k, y0, y1) => {
-    for (let t = 0; t < 3000; t++) {
-      const x = 6 + Math.floor(r() * (W - 12)), y = y0 + Math.floor(r() * (y1 - y0));
-      if (!ok(x, y) || world[idx(x, y + 1)] !== AIR || !INFO[world[idx(x, y - 1)]].solid || inDungeon(x, y)) continue;
-      return put(x, y, k);
+  // ---- 사당: 지상의 홀 + 계단 + 지하 묘실 ----
+  const SHR = { moss: "이끼숲 사당", frost: "서리고원 사당", swamp: "포자습지 사당", wind: "바람언덕 사당" };
+  const shrine = (biome, key) => {
+    const spawnX = W >> 1; let best = null;
+    for (let t = 0; t < 600; t++) {
+      const x = 16 + Math.floor(r() * (W - 32));
+      if (biomeAt(x) !== biome || biomeAt(x - (t < 300 ? 12 : 6)) !== biome || biomeAt(x + (t < 300 ? 12 : 6)) !== biome) continue;
+      const d = Math.abs(x - spawnX);
+      if (biome === "moss" && (d < 45 || d > 110)) continue;
+      if (near(x, 14)) continue;
+      let lo = 1e9, hi = -1e9, wet = 0;
+      for (let k = -12; k <= 12; k++) { const s = surface[x + k]; lo = Math.min(lo, s); hi = Math.max(hi, s); if (world[idx(x + k, s + 1)] === WATER || world[idx(x + k, s)] === WATER) wet++; }
+      const score = hi - lo + wet * 3;
+      if (!best || score < best.score) best = { x, score, gy: Math.round((lo + hi) / 2) };
+      if (score <= 3 && t > 60) break;
     }
-    return false;
-  };
-  const onIsle = k => {
-    for (let t = 0; t < 2000; t++) {
-      const x = 6 + Math.floor(r() * (W - 12));
-      for (let y = H - 3; y >= ISLE_Y - 2; y--) if (INFO[world[idx(x, y)]].solid && world[idx(x, y + 1)] === AIR && ok(x, y + 1)) return put(x, y + 1, k);
+    if (!best) return;
+    const cx = best.x, gy = best.gy, B = BIOMES[biome];
+    const HW = 10, HH = 6, CW = 13, cTop = gy - 8, cBot = gy - 15;
+    // 터 고르기: 홀 바닥까지 채우고 위는 비우기
+    for (let x = cx - HW - 3; x <= cx + HW + 3; x++) {
+      for (let y = gy - 3; y <= gy; y++) if (!INFO[world[idx(x, y)]].solid || world[idx(x, y)] === WATER) set(x, y, y === gy && Math.abs(x - cx) > HW ? B.top : STONE);
+      for (let y = gy + 1; y <= gy + 12; y++) set(x, y, AIR);
+      surface[x] = gy;
     }
-    return false;
+    // 홀
+    for (let x = cx - HW; x <= cx + HW; x++) {
+      set(x, gy, BRICK);
+      for (let y = gy + 1; y <= gy + HH; y++) { setW(x, y, BRICK); if (Math.abs(x - cx) === HW) set(x, y, y <= gy + 3 ? AIR : BRICK); }
+      set(x, gy + HH + 1, DBRICK);
+    }
+    for (let k = 0; k < 4; k++) for (let x = cx - HW + 2 + k * 3; x <= cx + HW - 2 - k * 3; x++) set(x, gy + HH + 2 + k, k === 3 ? DBRICK : BRICK);
+    for (const s of [-1, 1]) { set(cx + s * (HW + 1), gy + 1, BRICK); for (let y = gy + 1; y <= gy + 4; y++) set(cx + s * 6, y, AIR); setW(cx + s * 6, gy + 5, DBRICK); setW(cx + s * 6, gy + 4, DBRICK); }
+    set(cx - 6, gy + HH, DLAMP); set(cx + 6, gy + HH, DLAMP); set(cx, gy + HH, DLAMP);
+    set(cx - 3, gy + 1, TORCH); set(cx + 3, gy + 1, TORCH);
+    // 계단 구멍 (가운데)
+    for (let y = cTop + 1; y <= gy; y++) for (let x = cx - 1; x <= cx + 1; x++) { set(x, y, AIR); setW(x, y, BRICK); }
+    for (let y = cTop + 1; y <= gy + 1; y++) { set(cx - 2, y, y >= gy ? BRICK : ANCIENT); set(cx + 2, y, y >= gy ? BRICK : ANCIENT); }
+    for (let y = cTop + 2, s = 0; y <= gy - 1; y += 2, s ^= 1) { set(s ? cx - 1 : cx + 1, y, BRICK); }
+    // 묘실
+    for (let x = cx - CW - 1; x <= cx + CW + 1; x++) for (let y = cBot - 1; y <= cTop + 1; y++) {
+      const edge = x === cx - CW - 1 || x === cx + CW + 1 || y === cBot - 1 || y === cTop + 1;
+      if (edge) { if (!(y === cTop + 1 && Math.abs(x - cx) <= 1)) set(x, y, ANCIENT); } else set(x, y, AIR);
+      setW(x, y, BRICK);
+    }
+    const seal = []; for (let x = cx - 1; x <= cx + 1; x++) { set(x, cTop + 1, SEAL); seal.push([x, cTop + 1]); }
+    // 제단도 사당 묘실 안으로 (이끼숲, 서리고원)
+    if (biome === "moss" || biome === "frost") {
+      for (let x = 0; x < W; x++) for (let y = surface[x] - 3; y < surface[x] + 6; y++) if (inBounds(x, y) && world[idx(x, y)] === ALTAR && !inDungeon(x, y) && (biomeAt(x) === "frost") === (biome === "frost")) world[idx(x, y)] = AIR;
+    }
+    // 묘실 안: 비석 단, 기둥, 가시, 등, 상자
+    for (let x = cx - 2; x <= cx + 2; x++) set(x, cBot, DBRICK);
+    putStele(cx, cBot + 1, key);
+    for (const s of [-1, 1]) {
+      for (let y = cBot; y <= cTop; y++) setW(cx + s * 4, y, DBRICK);
+      set(cx + s * 4, cTop, DLAMP); set(cx + s * 10, cTop, DLAMP);
+      for (let x = cx + s * 6; s > 0 ? x <= cx + 8 : x >= cx - 8; x += s) set(x, cBot - 1, DSPIKE);
+      for (let y = cBot + 3; y <= cTop; y++) set(cx + s * 9, y, DBRICK);
+      set(cx + s * 12, cBot, DCHEST);
+    }
+    if (biome === "moss") set(cx + 12, cBot, AIR);
+    if (biome === "moss" || biome === "frost") { set(cx + 10, cBot - 1, ANCIENT); set(cx + 10, cBot, ALTAR); set(cx + 11, cTop, DLAMP); }
+    structs.push({ k: "shrine_" + biome, name: SHR[biome], x0: cx - CW - 1, y0: cBot - 1, x1: cx + CW + 1, y1: gy + HH + 5, crypt: [cx - CW, cBot, cx + CW, cTop], guard: biome,
+      hall: [cx - HW + 1, cTop + 2, cx + HW - 1, gy + HH], spawnAt: [[cx - HW - 2, gy + 1], [cx + HW + 2, gy + 1], [cx - 6, gy + 1], [cx + 6, gy + 1]], seal, wave: SHRINE_WAVE[biome], pool: GUARDS[biome], zone: [cx - CW, cBot, cx + CW, cTop], cap: 5 });
   };
-  const inSanctum = k => {
-    const d = dungeonInfo; if (!d) return inCave(k, HOT_Y + 2, CRYSTAL_Y - 2);
-    for (let t = 0; t < 3000; t++) {
+  for (const b of ["moss", "frost", "swamp", "wind"]) shrine(b, "s_" + b);
+  // ---- 성소 안쪽 마지막 비석 ----
+  if (dungeonInfo) {
+    const d = dungeonInfo;
+    for (let t = 0; t < 4000; t++) {
       const x = d.x0 + 2 + Math.floor(r() * (d.x1 - d.x0 - 4)), y = d.y0 + 2 + Math.floor(r() * (d.y1 - d.y0 - 4));
-      if (!ok(x, y) || world[idx(x, y - 1)] !== DBRICK || world[idx(x - 1, y)] === DCHEST || world[idx(x + 1, y)] === DCHEST) continue;
-      return put(x, y, k);
+      if (world[idx(x, y)] !== AIR || world[idx(x, y + 1)] !== AIR || world[idx(x, y - 1)] !== DBRICK || world[idx(x - 1, y)] === DCHEST || world[idx(x + 1, y)] === DCHEST || world[idx(x, y)] === ALTAR) continue;
+      if (Math.abs(x - (d.x0 + d.x1) / 2) < 10 && y < d.y0 + 12) continue; // 제단 방은 피하기
+      putStele(x, y, "s_final"); set(x - 1, y, DLAMP); break;
     }
-    return false;
-  };
-  const surfB = { moss1: ["moss", 14, 40], moss2: ["moss", 40, W], wind: ["wind", 0, W], frost: ["frost", 0, W], swamp: ["swamp", 0, W] };
-  for (const [k, where] of CLUES) {
-    let done = false;
-    if (surfB[where]) done = onSurf(k, ...surfB[where]);
-    else if (where === "crystal") done = inCave(k, HOT_Y + 2, CRYSTAL_Y - 3);
-    else if (where === "hot") done = inCave(k, 4, HOT_Y - 2);
-    else if (where === "sky") done = onIsle(k);
-    else if (where === "dungeon") done = inSanctum(k);
-    if (!done) inCave(k, HOT_Y + 2, surface[W >> 1] - 20);
+    const roomTop = d.y0 + 4 + 2 * 10 + 5, dseal = [];
+    for (let x = d.x0; x <= d.x1; x++) for (let y = d.y0; y <= d.y1; y++) {
+      const t = world[idx(x, y)];
+      if (t === DBRICK) world[idx(x, y)] = ANCIENT;
+      else if (y > roomTop && (t === AIR || t === DLAMP)) { world[idx(x, y)] = SEAL; dseal.push([x, y]); }
+    }
+    const [ax, ay] = d.entrance;
+    structs.push({ k: "sanctum", name: "", x0: d.x0, y0: d.y0, x1: d.x1, y1: d.y1, seal: dseal, hall: [ax - 8, ay - 2, ax + 8, ay + 6],
+      spawnAt: [[ax - 10, ay + 1], [ax + 10, ay + 1], [ax - 5, ay + 3], [ax + 5, ay + 3]], wave: [["dskel", 4], ["dwisp", 3]], pool: ["dskel", "dskel", "dwisp"], zone: [d.x0 + 1, d.y0 + 1, d.x1 - 1, d.y1 - 1], cap: 7 });
+  }
+  // ---- 잿불 요새 (뜨거운 층) ----
+  {
+    const side = dungeonInfo && dungeonInfo.x0 < W / 2 ? 1 : -1;
+    const cx = Math.round(W / 2 + side * W * (0.22 + r() * 0.1)), FW = 64, x0 = Math.max(8, Math.min(W - FW - 9, cx - FW / 2)), x1 = x0 + FW, y0 = 4, y1 = 22;
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { set(x, y, AASH); setW(x, y, ASHBRICK); }
+    const air = (ax, ay, bx, by) => { for (let x = ax; x <= bx; x++) for (let y = ay; y <= by; y++) set(x, y, AIR); };
+    // 입구 홀
+    air(x0 + 1, y0 + 1, x0 + 16, y0 + 8);
+    set(x0 + 3, y0 + 1, DCHEST); set(x0 + 14, y0 + 1, DCHEST);
+    for (const x of [x0 + 5, x0 + 12]) set(x, y0 + 8, DLAMP);
+    for (let x = x0 + 6; x <= x0 + 11; x++) set(x, y0 + 4, ASHBRICK);
+    // 옆문 + 굴 (양쪽 바깥으로)
+    air(x0, y0 + 1, x0, y0 + 3); air(x0 - 24, y0 + 1, x0 - 1, y0 + 3);
+    air(x1, y0 + 1, x1, y0 + 3); air(x1 + 1, y0 + 1, x1 + 20, y0 + 3);
+    // 위로 올라가는 굴 (입구 홀 지붕 → 뜨거운 층 위)
+    const sx = x0 + 8;
+    for (let y = y0 + 9; y <= HOT_Y + 8; y++) { for (let x = sx; x <= sx + 2; x++) set(x, y, AIR); if (y <= y1) { set(sx - 1, y, AASH); set(sx + 3, y, AASH); } }
+    for (let y = y0 + 10, s = 0; y <= HOT_Y + 8; y += 2, s ^= 1) set(s ? sx : sx + 2, y, ASHBRICK);
+    // 가시 복도
+    air(x0 + 17, y0 + 1, x0 + 38, y0 + 4);
+    for (const [a, b] of [[x0 + 20, x0 + 22], [x0 + 27, x0 + 29], [x0 + 33, x0 + 35]]) for (let x = a; x <= b; x++) set(x, y0, DSPIKE);
+    for (const x of [x0 + 24, x0 + 31, x0 + 37]) set(x, y0 + 4, DLAMP);
+    set(x0 + 25, y0 + 1, DCHEST);
+    // 문지기의 방
+    const ch = [x0 + 40, y0 + 1, x1 - 2, y0 + 14];
+    air(x0 + 39, y0 + 1, x1 - 1, y0 + 14);
+    for (let x = x0 + 39; x <= x0 + 40; x++) for (let y = y0 + 5; y <= y0 + 14; y++) set(x, y, AASH);
+    const fseal = []; for (let y = y0 + 1; y <= y0 + 4; y++) { set(x0 + 39, y, SEAL); fseal.push([x0 + 39, y]); }
+    for (const [a, y] of [[x0 + 43, y0 + 5], [x1 - 8, y0 + 5], [x0 + 49, y0 + 9], [x0 + 46, y0 + 12], [x1 - 9, y0 + 12]]) for (let x = a; x < a + 5; x++) set(x, y, ASHBRICK);
+    for (const x of [x0 + 44, x0 + 52, x1 - 5]) set(x, y0 + 14, DLAMP);
+    for (let x = x0 + 41; x < x1 - 1; x += 3) setW(x, y0 + 13, DBRICK);
+    structs.push({ k: "fortress", name: "잿불 요새", x0, y0, x1, y1, ch, boss: "fortress", seal: fseal,
+      hall: [x0 + 17, y0 + 1, x0 + 38, y0 + 4], spawnAt: [[x0 + 30, y0 + 1], [x0 + 36, y0 + 1], [x0 + 14, y0 + 5], [x0 + 3, y0 + 5]], wave: [["cinder", 2], ["lizard", 2], ["magma", 2], ["dskel", 2]],
+      pool: ["cinder", "lizard", "magma", "dskel", "ashbird"], zone: [x0 + 1, y0 + 1, x0 + 38, y0 + 8], cap: 6 });
+  }
+  // ---- 별의 신전 (하늘섬 위) ----
+  {
+    const cx = Math.round(W / 2 + (r() < 0.5 ? -1 : 1) * W * (0.12 + r() * 0.12)), TW = 22, by = 127, x0 = cx - TW, x1 = cx + TW;
+    for (let x = x0 - 3; x <= x1 + 3; x++) for (let y = by - 3; y <= by + 26; y++) if (y < H - 1) set(x, y, AIR);
+    // 떠 있는 바닥
+    for (let x = x0 - 3; x <= x1 + 3; x++) {
+      const e = Math.min(x - x0 + 3, x1 + 3 - x);
+      for (let y = by - Math.min(3, 1 + (e >> 1)); y <= by; y++) set(x, y, y === by ? BRICK : y === by - 1 ? STONE : CLOUD);
+      if (e > 3 && (x & 3) === 0) set(x, by - 4, CLOUD);
+    }
+    const iw = 15, top = by + 14;
+    for (let x = x0; x <= x1; x++) {
+      for (let y = by + 1; y <= top; y++) setW(x, y, Math.abs(x - cx) <= iw ? BRICK : AIR);
+      if (Math.abs(x - cx) > iw && (x - x0) % 3 === 0) for (let y = by + 1; y < top; y++) setW(x, y, BRICK);
+      set(x, top, DBRICK);
+    }
+    for (let k = 0; k < 5; k++) for (let x = x0 + 3 + k * 4; x <= x1 - 3 - k * 4; x++) set(x, top + 1 + k, k === 4 ? STARORE : BRICK);
+    for (const s of [-1, 1]) {
+      for (let y = by + 1; y < top; y++) set(cx + s * iw, y, y <= by + 4 ? SEAL : ANCIENT);
+      set(cx + s * (iw + 4), top - 1, DLAMP);
+      for (let x = cx + s * 7; s > 0 ? x <= cx + 11 : x >= cx - 11; x += s) set(x, by + 5, BRICK);
+      set(cx + s * 9, top - 1, DLAMP);
+      set(cx + s * (iw + 5), by + 1, DCHEST);
+    }
+    for (let x = cx - 3; x <= cx + 3; x++) set(x, by + 9, BRICK);
+    for (let x = cx - iw; x <= cx + iw; x++) { set(x, top, ANCIENT); set(x, by, ANCIENT); set(x, by - 1, ANCIENT); }
+    set(cx, top - 1, DLAMP);
+    const tseal = []; for (const s of [-1, 1]) for (let y = by + 1; y <= by + 4; y++) tseal.push([cx + s * iw, y]);
+    structs.push({ k: "temple", name: "별의 신전", x0: x0 - 3, y0: by - 4, x1: x1 + 3, y1: top + 5, ch: [cx - iw + 1, by + 1, cx + iw - 1, top - 1], boss: "temple", seal: tseal,
+      hall: [x0, by + 1, x1, top - 1], spawnAt: [[x0 - 2, by + 6], [x1 + 2, by + 6], [x0 + 2, by + 10], [x1 - 2, by + 10]], wave: [["starjelly", 3], ["skyray", 2], ["ashbird", 2]], pool: ["starjelly", "skyray"], zone: [x0, by + 1, x1, top - 1], cap: 4 });
   }
 }
 const clueCount = () => CLUES.reduce((a, c) => a + (prog["c_" + c[0]] ? 1 : 0), 0);
+// 요새·신전의 수문장 (히든 보스와 같은 방식)
+Object.assign(HIDDEN, {
+  fortress: { base: "targon", name: "잿불 수문장", sub: "요새 깊은 방을 지키는 타르곤의 형제", hpMul: 0.75, dmgMul: 0.85, filter: "hue-rotate(-25deg) saturate(1.5) brightness(0.85) contrast(1.2)", relic: 0,
+    need: [], where: "잿불 요새", reward: [[ASHORE, 14], [MAGMA, 8], [HEALPOT, 4], [EMBER, 25]] },
+  temple: { base: "eye", name: "별지기", sub: "하늘 끝 신전을 지키는 별빛 눈", hpMul: 1.4, dmgMul: 1.2, filter: "hue-rotate(160deg) saturate(1.4) brightness(1.3)", relic: 0,
+    need: [], where: "별의 신전", reward: [[STARSHARD, 16], [CRYSTAL, 20], [HEALPOT, 4]] },
+});
+// 뒷벽 그림이 없는 블록(벽돌 등)도 뒷벽으로 쓸 수 있게
+for (const t of [BRICK, PLANK]) if (!wallImg[t] && tileImg[t]) { const d = tileImg[t].getContext("2d").getImageData(0, 0, S, S).data; wallImg[t] = makeTex(S, S, set => { for (let i = 0; i < S * S; i++) set(i % S, (i / S) | 0, [d[i * 4] * 0.38, d[i * 4 + 1] * 0.38, d[i * 4 + 2] * 0.46].map(Math.round)); }); }
+const guardCd = {};
+let guardWarn = "";
+function spawnGuardian(s) {
+  const k = s.boss, before = bosses.length;
+  spawnHidden(k);
+  const [ax, ay, bx, by] = s.ch, mx = (ax + bx + 1) / 2;
+  for (const b of bosses.slice(before)) {
+    b.guard = k;
+    if (k === "fortress") {
+      const D = BOSS.targon, dir = player.x < mx ? -1 : 1; let x = dir < 0 ? bx - D.w / 2 : ax + D.w / 2 + 1;
+      for (let t = 0; t < 30 && boxHitsSolid(x, ay + 0.01, D.w, D.h); t++) x += dir;
+      b.x = x; b.y = ay + 0.01; b.face = player.x < b.x ? -1 : 1;
+    }
+    else { b.x = player.x < mx ? bx - 5 : ax + 6; b.y = (ay + by) / 2; }
+    b.vx = 0; b.vy = 0;
+  }
+  fadeT = Math.max(fadeT, 0.4); shake = Math.max(shake, 0.6); sfx("boom");
+}
+const sealOpen = st => !st.seal || !st.seal.length || prog["o_" + st.k];
+function openSeal(st) {
+  prog["o_" + st.k] = 1; saveDirty = true;
+  for (const [x, y] of st.seal) if (getBlock(x, y) === SEAL) {
+    setBlock(x, y, AIR);
+    for (let i = 0; i < 6; i++) parts.push({ x: x + Math.random(), y: y + Math.random(), vx: (Math.random() - 0.5) * 4, vy: Math.random() * 4, life: 0.9, max: 0.9, col: i % 2 ? "#c9b8ff" : "#f0e8ff", size: 1, grav: 2, glow: true });
+  }
+  sfx("chest"); shake = Math.max(shake, 0.3);
+  showBanner("봉인문이 열렸다", st.name ? st.name + " 안쪽으로 들어갈 수 있어" : "잊힌 성소로 들어갈 수 있어");
+}
+const freeSpot = (x, y, m) => { const D = MON[m]; for (let k = 0; k < 12; k++) { const yy = y + k; if (!boxHitsSolid(x, yy + 0.01, D.w, D.h)) return yy + 0.01; } return null; };
+function spawnWave(st, n) {
+  let left = n === undefined ? st.wave.reduce((a, w) => a + w[1], 0) : n, i = 0;
+  const list = []; for (const [m, c] of st.wave) for (let k = 0; k < c; k++) list.push(m);
+  for (const m of list.slice(list.length - left)) {
+    if (!MON[m]) continue;
+    const [x, y] = st.spawnAt[i++ % st.spawnAt.length], yy = freeSpot(x + (Math.random() - 0.5) * 2, y, m);
+    if (yy === null) continue;
+    addMonster(m, x, yy); const mm = monsters[monsters.length - 1]; mm.wave = st.k; mm.ward = 1;
+    for (let k = 0; k < 10; k++) parts.push({ x, y: yy + 0.5, vx: (Math.random() - 0.5) * 5, vy: Math.random() * 5, life: 0.6, max: 0.6, col: "#c9b8ff", size: 2, grav: 4, glow: true });
+  }
+}
+const waveNeed = st => st.wave.reduce((a, w) => a + w[1], 0);
+const WV = {}; // k -> { kills, t }
+function stepStructures(dt) {
+  if (!started || player.dead || dim !== "over") return;
+  for (const k in guardCd) if (guardCd[k] > 0) guardCd[k] -= dt;
+  const px = player.x, py = player.y + 0.5;
+  for (const st of structs) {
+    const w = WV[st.k] || (WV[st.k] = { kills: 0, t: 0, amb: 3 });
+    w.t -= dt;
+    // 봉인 무리: 홀에 들어오면 깨어나고, 다 쓰러뜨리면 봉인문이 열려
+    if (st.wave && !sealOpen(st) && inRect(st.hall, px, py) && w.t <= 0) {
+      const alive = monsters.filter(m => m.wave === st.k).length, need = waveNeed(st) - w.kills - alive;
+      if (need > 0) { if (!w.kills && !alive) toast((st.name || "잊힌 성소") + "의 봉인이 깨어났어. 지키는 것들을 모두 쓰러뜨려 (" + waveNeed(st) + ")"); spawnWave(st, need); }
+      w.t = 6;
+    }
+    // 묘실·요새·성소 안에선 계속 몹이 나와
+    if (st.pool && inRect(st.zone, px, py) && sealOpen(st)) {
+      if (st.crypt && !prog["g_" + st.guard]) {
+        prog["g_" + st.guard] = 1; saveDirty = true;
+        const [ax, ay, bx] = st.crypt;
+        st.pool.forEach((m, i) => { if (!MON[m]) return; const x = i % 2 ? ax + 2 + i : bx - 2 - i, yy = freeSpot(x, ay + (MON[m].ai === "fly" ? 3 : 0), m); if (yy !== null) { addMonster(m, x, yy); monsters[monsters.length - 1].ward = 1; } });
+        toast(st.name + " 묘실에서 무언가 깨어났어");
+      }
+      w.amb -= dt;
+      if (w.amb <= 0) {
+        w.amb = 5 + Math.random() * 4;
+        if (monsters.filter(m => m.ward).length < st.cap) {
+          const [ax, ay, bx, by] = st.zone, m = st.pool[Math.floor(Math.random() * st.pool.length)];
+          for (let t = 0; t < 20 && MON[m]; t++) {
+            const x = ax + 1 + Math.random() * (bx - ax - 1), y = ay + Math.floor(Math.random() * (by - ay));
+            if (Math.abs(x - px) < 9 || boxHitsSolid(x, y + 0.01, MON[m].w, MON[m].h)) continue;
+            if (MON[m].ai !== "fly" && !isSolid(Math.floor(x), y - 1)) continue;
+            addMonster(m, x, y + 0.01); monsters[monsters.length - 1].ward = 1; break;
+          }
+        }
+      }
+    }
+    if (st.ch && st.boss && sealOpen(st) && inRect(st.ch, px, py) && !bosses.length && !(guardCd[st.boss] > 0)) {
+      guardCd[st.boss] = 8; spawnGuardian(st);
+    }
+  }
+}
+{ const _mk = onMonsterKilled; onMonsterKilled = m => { _mk(m); if (!m.wave) return; const st = structs.find(s => s.k === m.wave); if (!st || sealOpen(st)) return; const w = WV[st.k] || (WV[st.k] = { kills: 0, t: 0, amb: 3 }); w.kills++; const left = waveNeed(st) - w.kills; if (left <= 0) openSeal(st); else toast("봉인을 지키는 것 " + left + " 남았어"); }; }
+// ---------- 건축 블록 ----------
+const LADDER = INFO.length, GLASS = LADDER + 1, FENCE = LADDER + 2, PILLAR = LADDER + 3, TABLE = LADDER + 4, CHAIR = LADDER + 5, SHELF = LADDER + 6, LANTERN = LADDER + 7;
+INFO.push(
+  { name: "사다리", hard: 0.4, solid: false, drop: LADDER, chip: ["#a0703f", "#6e4a2a", "#c08a52"], place: true, special: "붙어서 W/스페이스로 오르고 S로 내려가" },
+  { name: "유리", hard: 0.3, solid: true, drop: GLASS, chip: ["#cfefff", "#8ac8e8", "#ffffff"], place: true, special: "창문으로 쓰는 투명한 블록" },
+  { name: "나무 울타리", hard: 0.4, solid: false, drop: FENCE, chip: ["#a0703f", "#6e4a2a", "#c08a52"], place: true, special: "장식. 지나갈 수 있어" },
+  { name: "돌 기둥", hard: 1.2, solid: true, drop: PILLAR, chip: ["#b8bcc8", "#7d8396", "#e0e4ee"], place: true },
+  { name: "탁자", hard: 0.4, solid: false, drop: TABLE, chip: ["#a0703f", "#6e4a2a", "#c08a52"], place: true, special: "장식. 집 안을 꾸며" },
+  { name: "의자", hard: 0.4, solid: false, drop: CHAIR, chip: ["#a0703f", "#6e4a2a", "#c08a52"], place: true, special: "장식. 집 안을 꾸며" },
+  { name: "책장", hard: 0.5, solid: false, drop: SHELF, chip: ["#8a5d36", "#4a3424", "#c84a3a"], place: true, special: "장식. 집 안을 꾸며" },
+  { name: "걸이 등", hard: 0.3, solid: false, drop: LANTERN, chip: ["#5a5a64", "#ffd27a", "#3a3a44"], place: true, special: "천장이나 벽에 거는 밝은 등" },
+);
+{
+  const W0 = "#a0703f", W1 = "#6e4a2a", W2 = "#c08a52", WO = "#4a3424";
+  tileImg[LADDER] = makeTex(S, S, set => { for (let y = 0; y < S; y++) { set(3, y, W1); set(4, y, W0); set(11, y, W0); set(12, y, W1); } for (const y of [2, 7, 12]) for (let x = 5; x < 11; x++) { set(x, y, W2); set(x, y + 1, W1); } });
+  tileImg[GLASS] = makeTex(S, S, set => { for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const e = x === 0 || y === 0 || x === 15 || y === 15; if (e) set(x, y, "#8ab8d0"); else if (x - y === 3 || x - y === 4 || x - y === -7) set(x, y, "#f4fcff"); else if ((x + y) % 2 === 0) set(x, y, "#bfe6f8"); } });
+  tileImg[FENCE] = makeTex(S, S, set => { for (const x of [2, 7, 12]) for (let y = 2; y < S; y++) { set(x, y, W0); set(x + 1, y, W1); } for (const y of [5, 11]) for (let x = 0; x < S; x++) set(x, y, x % 5 === 2 ? W2 : W0); set(2, 1, W2); set(7, 1, W2); set(12, 1, W2); });
+  tileImg[PILLAR] = makeTex(S, S, set => { for (let y = 0; y < S; y++) for (let x = 2; x < 14; x++) set(x, y, x === 2 || x === 13 ? "#7d8396" : x === 5 || x === 9 ? "#9aa1b5" : x < 5 ? "#e0e4ee" : "#b8bcc8"); for (let x = 1; x < 15; x++) { set(x, 0, "#7d8396"); set(x, 15, "#7d8396"); } });
+  tileImg[TABLE] = makeTex(S, S, set => { for (let x = 0; x < S; x++) { set(x, 6, W2); set(x, 7, W0); set(x, 8, W1); } for (let y = 9; y < S; y++) { set(2, y, W0); set(3, y, W1); set(12, y, W0); set(13, y, W1); } set(7, 5, "#d9b04a"); set(8, 5, "#fff2c0"); });
+  tileImg[CHAIR] = makeTex(S, S, set => { for (let y = 1; y < S; y++) { set(4, y, W0); set(5, y, W1); } for (let x = 4; x < 12; x++) { set(x, 9, W2); set(x, 10, W0); } for (let y = 11; y < S; y++) { set(10, y, W0); set(11, y, W1); } for (let y = 3; y < 9; y += 2) for (let x = 6; x < 8; x++) set(x, y, W2); });
+  tileImg[SHELF] = makeTex(S, S, set => { for (let y = 0; y < S; y++) for (let x = 1; x < 15; x++) set(x, y, x === 1 || x === 14 || y === 0 || y === 15 || y === 7 || y === 8 ? WO : "#2a1e16"); const C = ["#c84a3a", "#3a6ac8", "#d9b04a", "#4a9a5a", "#8a5ab0"]; let k = 0; for (const yb of [1, 9]) for (let x = 2; x < 14; x++) { if ((x * 7 + yb) % 5 === 0) continue; const h = 4 + ((x + yb) % 3); for (let y = yb + 6 - h; y < yb + 6; y++) set(x, y, C[(x + k) % 5]); k++; } });
+  tileImg[LANTERN] = makeTex(S, S, set => { for (let y = 0; y < 4; y++) set(7, y, "#3a3a44"); for (let y = 4; y < 13; y++) for (let x = 4; x < 12; x++) set(x, y, x === 4 || x === 11 || y === 4 || y === 12 ? "#3a3a44" : x === 7 || x === 8 ? "#fff6c0" : "#ffd27a"); for (let x = 5; x < 11; x++) set(x, 13, "#5a5a64"); });
+  for (const t of [LADDER, GLASS, FENCE, PILLAR, TABLE, CHAIR, SHELF, LANTERN]) iconURL[t] = tileImg[t].toDataURL();
+  const d = tileImg[LANTERN].getContext("2d").getImageData(0, 0, S, S).data; glowImg[LANTERN] = makeTex(S, S, set => { for (let i = 0; i < S * S; i++) if (d[i * 4 + 3] && d[i * 4] > 240) set(i % S, (i / S) | 0, [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]); });
+  LIGHTSRC[LANTERN] = 0.85;
+  RECIPES.push(
+    { out: LADDER, n: 4, need: [[PLANK, 3]], at: "bench" }, { out: FENCE, n: 4, need: [[PLANK, 2]], at: "bench" },
+    { out: TABLE, n: 1, need: [[PLANK, 6]], at: "bench" }, { out: CHAIR, n: 1, need: [[PLANK, 3]], at: "bench" },
+    { out: SHELF, n: 1, need: [[PLANK, 6]], at: "bench" }, { out: PILLAR, n: 2, need: [[STONE, 3]], at: "bench" },
+    { out: GLASS, n: 4, need: [[STONE, 2], [CRYSTAL, 1]], at: "furnace" }, { out: LANTERN, n: 2, need: [[IRONBAR, 1], [TORCH, 2]], at: "furnace" },
+  );
+}
+const onLadder = () => { for (const yy of [0.2, 1.0]) if (getBlock(Math.floor(player.x), Math.floor(player.y + yy)) === LADDER) return true; return false; };
+{
+  const _vm = v9Move;
+  v9Move = (dt, jumpHeld) => {
+    _vm(dt, jumpHeld);
+    if (!player.inWater && onLadder()) {
+      const down = keys.has("KeyS") || keys.has("ArrowDown");
+      player.vy = jumpHeld ? 5.5 : down ? -6 : 0; player.buffer = 0; player.ladder = true;
+    } else player.ladder = false;
+  };
+}
+// 수문장 유물
+const ACC_SEAL = INFO.length, ACC_STAR = INFO.length + 1;
+INFO.push(
+  { name: "수문장의 인장", acc: "seal", stack: 1, special: "방어 +5 (잿불 요새 수문장 유물)" },
+  { name: "별지기의 눈", acc: "star", stack: 1, special: "공격 +3, 빛 +20% (별의 신전 별지기 유물)" },
+);
+tileImg[ACC_SEAL] = accIcon(set => { for (let y = 3; y < 14; y++) for (let x = 3; x < 13; x++) { const d = Math.hypot(x - 7.5, y - 8); if (d < 5) set(x, y, d < 2.2 ? "#ffd25a" : d < 3.6 ? "#c8401a" : "#5a5058"); } set(7, 2, "#7a7078"); set(8, 2, "#7a7078"); for (let y = 0; y < 3; y++) set(7 + (y & 1), y, "#a09098"); set(7, 8, "#fff2c0"); });
+tileImg[ACC_STAR] = accIcon(set => { for (let y = 3; y < 14; y++) for (let x = 2; x < 14; x++) { const dx = (x - 7.5) / 5.5, dy = (y - 8.5) / 4, v = dx * dx + dy * dy; if (v < 1) set(x, y, v < 0.18 ? "#1a2040" : v < 0.45 ? "#7fe0ff" : "#e0f2ff"); } for (const [x, y] of [[7, 1], [8, 1], [1, 8], [14, 8], [7, 15], [8, 15]]) set(x, y, "#fff6c0"); });
+for (const t of [ACC_SEAL, ACC_STAR]) iconURL[t] = tileImg[t].toDataURL();
+HIDDEN.fortress.relic = ACC_SEAL; HIDDEN.temple.relic = ACC_STAR;
+{
+  const _def = defBonus, _dmg = dmgBonus, _lb = lightBonus;
+  defBonus = () => _def() + (hasAcc("seal") ? 5 : 0);
+  dmgBonus = () => _dmg() + (hasAcc("star") ? 3 : 0);
+  lightBonus = () => _lb() * (hasAcc("star") ? 1.2 : 1);
+}
 let lastClue = "";
 const v12css = document.createElement("style");
 v12css.textContent = `
@@ -6259,7 +6576,7 @@ v12css.textContent = `
 document.head.appendChild(v12css);
 const stelePanel = document.createElement("div");
 stelePanel.className = "coop stele"; stelePanel.id = "stelePanel"; stelePanel.hidden = true;
-stelePanel.innerHTML = '<div class="coop-head"><b>옛 비석</b><button type="button" id="steleClose" aria-label="닫기">닫기</button></div><p class="stele-text" id="steleText"></p><p class="coop-note" id="steleNote"></p>';
+stelePanel.innerHTML = '<div class="coop-head"><b id="steleTitle">옛 비석</b><button type="button" id="steleClose" aria-label="닫기">닫기</button></div><p class="stele-text" id="steleText"></p><p class="coop-note" id="steleNote"></p>';
 document.body.appendChild(stelePanel);
 stelePanel.addEventListener("mousedown", e => e.stopPropagation());
 document.getElementById("steleClose").addEventListener("click", () => closeStele());
@@ -6271,9 +6588,9 @@ function renderClues() {
   const got = CLUES.filter(c => prog["c_" + c[0]]);
   clueBox.replaceChildren();
   const h = document.createElement("b"); h.textContent = "찾은 단서 " + got.length + " / " + CLUES.length; clueBox.appendChild(h);
-  if (!got.length) { const p = document.createElement("p"); p.textContent = "아직 없어. 땅 위, 동굴, 하늘섬, 성소 곳곳의 푸르게 빛나는 옛 비석을 찾아 우클릭해."; p.style.margin = "6px 0 0"; clueBox.appendChild(p); return; }
+  if (!got.length) { const p = document.createElement("p"); p.textContent = "아직 없어. 이끼숲·서리고원·포자습지·바람언덕에 사당이 하나씩 있어. 지붕 있는 벽돌 건물 아래 묘실의 비석을 우클릭해. 마지막 하나는 잊힌 성소 안에 있어."; p.style.margin = "6px 0 0"; clueBox.appendChild(p); return; }
   const ol = document.createElement("ol");
-  for (const c of got) { const li = document.createElement("li"); li.textContent = c[2]; ol.appendChild(li); }
+  for (const c of got) { const li = document.createElement("li"); li.textContent = c[3] + ": " + c[2]; ol.appendChild(li); }
   clueBox.appendChild(ol);
 }
 { const _th = toggleHelp; toggleHelp = on => { renderClues(); _th(on); }; }
@@ -6283,8 +6600,8 @@ function steleRight(cx, cy) {
   const text = c ? c[2] : "글자가 닳아 읽을 수 없다.";
   const fresh = c && !prog["c_" + c[0]];
   if (c) { prog["c_" + c[0]] = 1; lastClue = c[0]; prog.mlast = CLUES.indexOf(c) + 1; saveDirty = true; }
-  document.getElementById("steleText").textContent = text;
-  document.getElementById("steleNote").textContent = "단서 " + clueCount() + " / " + CLUES.length + " · 찾은 단서는 조작법 창(H)에서 다시 볼 수 있어";
+  document.getElementById("steleText").textContent = text; document.getElementById("steleTitle").textContent = c ? c[3] : "옛 비석";
+  document.getElementById("steleNote").textContent = "사당 단서 " + clueCount() + " / " + CLUES.length + " · 찾은 단서는 조작법 창(H)에서 다시 볼 수 있어";
   stelePanel.hidden = false; steleAt = [cx, cy];
   sfx(fresh ? "chest" : "click");
   if (fresh) for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283; parts.push({ x: cx + 0.5, y: cy + 0.7, vx: Math.cos(a) * 3, vy: Math.abs(Math.sin(a)) * 5, life: 1, max: 1, col: i % 2 ? "#7fe0ff" : "#e0f8ff", size: 1, grav: 2, glow: true }); }
@@ -6299,14 +6616,14 @@ updateGoal = function () {
   else if (!prog.boar) txt = GOAL_EARLY.replace(/^목표:\s*/, "");
   else {
     const n = clueCount(), li = prog.mlast ? CLUES[prog.mlast - 1] : null;
-    txt = "단서 " + n + "/" + CLUES.length + " · " + (li ? "마지막 단서: " + li[2] : "옛 비석(푸르게 빛나는 돌)을 찾아 우클릭해. 땅 위, 동굴, 하늘섬, 성소 곳곳에 있어");
+    txt = "사당 단서 " + n + "/" + CLUES.length + " · " + (li ? li[3] + ": " + li[2] : "이끼숲·서리고원·포자습지·바람언덕의 사당을 찾아. 지하 묘실 비석에 다음 길이 적혀 있어. 뜨거운 층엔 잿불 요새, 하늘 끝엔 별의 신전이 있대");
     if (prog.nox && countItem(BREATH) + countItem(TABLET) > 0 && !prog.morven) txt = "용의 숨결이 떨린다. 아직 끝나지 않았어 · " + txt;
   }
   if (bossCount()) txt += " · 등불 강화 " + bossCount() + "단계";
   if (txt === goalKey) return;
   goalKey = txt; goalEl.textContent = txt;
 };
-NPCS.guide.lines = () => [prog.boar ? "이제부턴 길을 내가 다 알려줄 순 없어. 세상 곳곳의 옛 비석이 길을 알려줄 거야" : GOAL_EARLY.replace("목표: ", ""), "집은 막힌 방에 횃불이랑 작업대가 있으면 돼. 문도 달아두면 좋아", "옛 비석은 푸르게 빛나. 땅 위에도, 동굴 깊은 곳에도, 하늘섬에도 있어", "가끔 별이 쏟아지는 밤이나 장날 같은 날이 와. 놓치지 마"];
+NPCS.guide.lines = () => [prog.boar ? "이제부턴 길을 내가 다 알려줄 순 없어. 땅마다 있는 사당 지하 묘실의 비석이 길을 알려줄 거야" : GOAL_EARLY.replace("목표: ", ""), "집은 막힌 방에 횃불이랑 작업대가 있으면 돼. 문도 달아두면 좋아", "사당은 지붕 있는 벽돌 건물이야. 가운데 계단으로 내려가면 묘실이 있어. 조심해, 지키는 것들이 있어", "가끔 별이 쏟아지는 밤이나 장날 같은 날이 와. 놓치지 마"];
 
 // ---------- 제단: 주인을 먼저 잡아야 깨어나고, 서판으로 봉인을 풀어 ----------
 const ALTAR_GATE = { gboar: ["boar", "이끼뿔 멧수"], oshell: ["shell", "서리껍질"], mgloom: ["gloom", "흐림"] };
@@ -6488,7 +6805,8 @@ AI.morven = function (b, dt) {
     if (b.hidden) hiddenFirst = !prog["h_" + b.hidden];
     const cx = b.x, cy = b.y + (BOSS[b.kind].h || 2) / 2;
     _kb(b);
-    if (hiddenFirst) { dropItem(cx, cy, PIECE, 1); setTimeout(() => toast("봉인 서판 조각을 얻었다 (" + Math.min(3, countItem(PIECE) + 1) + "/3)"), 1200); }
+    if (b.guard) guardCd[b.guard] = 300;
+    if (hiddenFirst && ["gboar", "mgloom", "oshell"].includes(b.hidden)) { dropItem(cx, cy, PIECE, 1); setTimeout(() => toast("봉인 서판 조각을 얻었다 (" + Math.min(3, countItem(PIECE) + 1) + "/3)"), 1200); }
     if (b.kind === "morven") {
       shots.length = 0;
       if (first) dropItem(cx, cy, DAWNBLADE, 1);
@@ -6541,7 +6859,7 @@ function stepMeteors(dt) {
     for (let k = 0; k < 40; k++) { const a = Math.random() * 3.14, sp = 4 + Math.random() * 10; parts.push({ x: cx + 0.5, y: cy + 0.3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.9, max: 0.9, col: k % 3 ? "#ff9a3c" : "#fff2c0", size: 2, grav: 14, glow: true }); }
     shake = Math.max(shake, Math.hypot(player.x - cx, player.y - cy) < 30 ? 0.35 : 0.1); sfx("boom");
     if (Math.hypot(player.x - cx, player.y + 0.9 - cy) < 3) hurt(45, cx);
-    const keep = t => t === BEDROCK || t === ALTAR || t === STELE || t === DBRICK || t === DCHEST || t === CHEST || t === WATER || t === DOOR || t === DOORO || t === TORCH || t === BENCH || t === FURNACE || t === ANVIL;
+    const keep = t => t === BEDROCK || t === ALTAR || t === STELE || (INFO[t] && INFO[t].hard < 0) || t === DBRICK || t === DCHEST || t === CHEST || t === WATER || t === DOOR || t === DOORO || t === TORCH || t === BENCH || t === FURNACE || t === ANVIL;
     const list = [];
     for (let dy = -2; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) {
       const x = cx + dx, y = cy + dy; if (!inBounds(x, y) || dx * dx + (dy + 0.5) * (dy + 0.5) > 6) continue;
@@ -6651,7 +6969,7 @@ function stepEvents(dt) {
   stepMeteors(dt);
 }
 function stepV12(dt) {
-  stepEvents(dt);
+  stepEvents(dt); stepStructures(dt);
   if (steleAt && (Math.hypot(steleAt[0] + 0.5 - player.x, steleAt[1] + 0.5 - player.y) > REACH + 3 || player.dead)) closeStele();
   // 안 읽은 비석은 반짝여
   if (started && Math.random() < dt * 6) {
@@ -6675,7 +6993,107 @@ function stepV12(dt) {
     }
   };
 }
-const LK12 = { STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
+// ---------- v0.13 음악 새로: 낮, 밤, 위험, 유적, 보스 ----------
+{
+  const P16 = (a) => a.map(([r, t]) => [r, t]);
+  TRACKS.day = { bpm: 96, bars: 32,
+    prog: P16([[55, "maj"], [50, "maj"], [52, "min"], [48, "maj"], [55, "maj"], [50, "maj"], [48, "maj"], [50, "maj"], [52, "min"], [48, "maj"], [55, "maj"], [50, "maj"], [52, "min"], [48, "maj"], [50, "maj"], [55, "maj"]]),
+    mel: [[M(0, 74, 1), M(1, 71, .5), M(1.5, 74, .5), M(2, 79, 1.5), M(3.5, 78, .5)], [M(0, 76, 1), M(1, 74, 1), M(2, 69, 2)], [M(0, 71, 1), M(1, 74, 1), M(2, 76, 1), M(3, 79, 1)], [M(0, 78, 1.5), M(1.5, 76, .5), M(2, 72, 2)],
+      [M(0, 74, 1), M(1, 79, 1), M(2, 78, .5), M(2.5, 76, .5), M(3, 74, 1)], [M(0, 72, .5), M(.5, 74, .5), M(1, 76, 1), M(2, 74, 1), M(3, 69, 1)], [M(0, 72, 1), M(1, 76, 1), M(2, 74, 1), M(3, 72, 1)], [M(0, 74, 3), M(3, 66, 1)],
+      [M(0, 71, 1.5), M(1.5, 74, .5), M(2, 76, 2)], [M(0, 79, 1), M(1, 76, 1), M(2, 72, 2)], [M(0, 74, 1), M(1, 71, 1), M(2, 67, 1), M(3, 71, 1)], [M(0, 69, 3), M(3, 74, 1)],
+      [M(0, 76, 1), M(1, 79, 1), M(2, 83, 1.5), M(3.5, 81, .5)], [M(0, 79, 1), M(1, 76, 1), M(2, 72, 1), M(3, 76, 1)], [M(0, 74, 1), M(1, 78, 1), M(2, 81, 1), M(3, 78, 1)], [M(0, 79, 4)]],
+    bar(o, i, t, bd) {
+      const [r, ty] = this.prog[i % 16], c = chord(r + 12, ty);
+      // 붐-칙 기타
+      play("bass", t, r - 12, 0.9, bd, 1, o); play("bass", t + 2 * bd, r - 5, 0.9, bd, 0.8, o);
+      for (const [b, v] of [[1, 0.8], [1.5, 0.5], [3, 0.8], [3.5, 0.5]]) c.forEach((m, k) => play("pluck", t + b * bd + k * 0.012, m, 0.4, bd, v * 0.75, o));
+      if (i % 2 === 0) play("harp", t + 0.5 * bd, c[2] + 12, 1, bd, 0.45, o);
+      if (i % 8 === 0) c.forEach(m => play("pad", t, m - 12, 31.5, bd, 0.5, o));
+      if (i >= 8) for (const [b, m, d] of this.mel[i % 16]) play("flute", t + b * bd, m, d * 0.92, bd, 1, o);
+      if (i >= 24 && i % 2) play("bell", t + 3 * bd, c[1] + 24, 1, bd, 0.4, o);
+    } };
+  TRACKS.night = { bpm: 66, bars: 16,
+    prog: [[52, "min"], [48, "maj"], [55, "maj"], [50, "maj"], [52, "min"], [48, "maj"], [45, "min"], [47, "maj"]],
+    mel: [[M(0, 79, 1), M(1, 83, 1), M(2, 86, 2)], [M(0, 84, 2), M(2, 79, 2)], [M(0, 83, 1), M(1, 79, 1), M(2, 74, 2)], [M(0, 78, 4)],
+      [M(0, 79, 1), M(1, 83, 1), M(2, 88, 1.5), M(3.5, 86, .5)], [M(0, 84, 2), M(2, 83, 1), M(3, 79, 1)], [M(0, 81, 1), M(1, 84, 1), M(2, 83, 1), M(3, 81, 1)], [M(0, 78, 2), M(2, 75, 2)]],
+    bar(o, i, t, bd) {
+      const [r, ty] = this.prog[i % 8], c = chord(r + 12, ty);
+      c.forEach(m => play("pad", t, m - 12, 3.9, bd, 0.8, o));
+      play("bass", t, r - 12, 3.8, bd, 0.7, o);
+      [0, 1, 2, 3].forEach(b => play("harp", t + b * bd, c[(b + i) % 3] + (b === 3 ? 12 : 0), 1.2, bd, 0.5, o));
+      if (i >= 4) for (const [b, m, d] of this.mel[i % 8]) play("bell", t + b * bd, m - 12, d, bd, 0.9, o);
+      if (i >= 8 && i % 2) for (const [b, m, d] of this.mel[i % 8]) play("flute", t + b * bd, m - 24, d * 0.95, bd, 0.5, o);
+    } };
+  // 몹이 몰려올 때: 긴장되는 단조, 북과 짧게 끊는 현
+  TRACKS.danger = { bpm: 124, bars: 8, gain: 1.5,
+    prog: [[50, "min"], [50, "min"], [46, "maj"], [48, "maj"], [50, "min"], [50, "min"], [46, "maj"], [45, "maj"]],
+    bar(o, i, t, bd) {
+      const [r, ty] = this.prog[i % 8], c = chord(r, ty);
+      for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r - 12 + (k % 4 === 3 ? 12 : 0), 0.4, bd, k % 2 ? 0.7 : 1, o);
+      const os = [c[0] + 24, c[1] + 24, c[2] + 24, c[1] + 24];
+      for (let k = 0; k < 8; k++) play("pluck", t + k * bd / 2, os[k % 4] + (i % 4 === 3 && k > 3 ? 2 : 0), 0.3, bd, 0.6, o);
+      drum(o, t, "kick", 0.9); drum(o, t + 1.5 * bd, "ltom", 0.6); drum(o, t + 2 * bd, "kick", 0.7); drum(o, t + 3 * bd, "tom", 0.6);
+      for (let k = 0; k < 8; k++) drum(o, t + k * bd / 2, "hat", 0.45);
+      if (i % 4 === 3) { c.forEach(m => play("brass", t + 2 * bd, m + 12, 0.9, bd, 0.8, o)); drum(o, t + 3.5 * bd, "snare", 0.7); }
+      c.forEach(m => play("pad", t, m, 3.9, bd, 0.5, o));
+    } };
+  // 유적·사당·요새 안: 낮은 합창과 종
+  TRACKS.ruin = { bpm: 62, bars: 8, gain: 1.7,
+    prog: [[48, "min"], [44, "maj"], [48, "min"], [46, "maj"], [41, "min"], [44, "maj"], [43, "maj"], [43, "maj"]],
+    bar(o, i, t, bd) {
+      const [r, ty] = this.prog[i % 8], c = chord(r + 12, ty);
+      c.forEach(m => play("choir", t, m, 3.9, bd, 0.65, o));
+      play("pad", t, r - 12, 3.9, bd, 1, o);
+      const motif = [[0, 0], [1.5, 2], [2, 1], [3, 2]];
+      if (i % 2 === 0) motif.forEach(([b, k]) => play("bell", t + b * bd, c[k] + 12, 1, bd, 0.55, o));
+      else play("harp", t + 2 * bd, c[0] + 12, 2, bd, 0.5, o);
+      if (i % 2 === 0) drum(o, t, "ltom", 0.6);
+    } };
+  TRACKS.boss = { bpm: 152, bars: 16, gain: 1.6,
+    prog: [[45, "min"], [41, "maj"], [43, "maj"], [40, "maj"]],
+    mel: [[M(0, 76, .5), M(.5, 77, .5), M(1, 76, .5), M(1.5, 72, .5), M(2, 69, 1), M(3, 72, .5), M(3.5, 76, .5)], [M(0, 77, 1), M(1, 76, .5), M(1.5, 74, .5), M(2, 72, 1), M(3, 69, 1)],
+      [M(0, 74, .5), M(.5, 76, .5), M(1, 79, 1), M(2, 77, .5), M(2.5, 76, .5), M(3, 74, 1)], [M(0, 76, 1.5), M(1.5, 75, .5), M(2, 76, .5), M(2.5, 80, .5), M(3, 83, 1)]],
+    bar(o, i, t, bd) {
+      const [r, ty] = this.prog[i % 4], c = chord(r + 12, ty);
+      for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r - 12 + (k === 3 || k === 7 ? 12 : 0), 0.42, bd, 1, o);
+      drum(o, t, "kick"); drum(o, t + 1.5 * bd, "kick", 0.7); drum(o, t + 2 * bd, "kick"); drum(o, t + bd, "snare"); drum(o, t + 3 * bd, "snare");
+      for (let k = 0; k < 8; k++) drum(o, t + k * bd / 2, "hat", k % 2 ? 0.5 : 0.9);
+      if (i % 4 === 3) { drum(o, t + 3.25 * bd, "tom", 0.7); drum(o, t + 3.5 * bd, "tom", 0.7); drum(o, t + 3.75 * bd, "ltom", 0.8); }
+      c.forEach(m => play("brass", t, m, 0.9, bd, 0.8, o)); c.forEach(m => play("brass", t + 2.5 * bd, m, 0.9, bd, 0.6, o));
+      if (i % 16 >= 4) for (const [b, m, d] of this.mel[i % 4]) { play("lead", t + b * bd, m + (i % 16 >= 12 ? 12 : 0), d * 0.88, bd, 1, o); if (i % 16 >= 8) play("lead", t + b * bd, m - 12, d * 0.88, bd, 0.5, o); }
+      else c.forEach((m, k) => play("pluck", t + (k + 0.5) * bd, m + 12, 0.4, bd, 0.8, o));
+    } };
+}
+let dangerUntil = 0;
+const inRuin = () => dim === "over" && (inDungeon(player.x, player.y + 0.5) || !!structAt(player.x, player.y + 0.5, s => s.k !== "sanctum"));
+{
+  const _wt = wantTrack;
+  wantTrack = () => {
+    const w = _wt();
+    if (OP.on || !started || w === "ending" || w === "final" || w === "boss" || player.dead) return w;
+    if (raid) return "danger";
+    const near = monsters.filter(m => { const d = MON[m.kind]; return !d.animal && d.dmg > 0 && Math.hypot(m.x - player.x, m.y - player.y) < 16; }).length;
+    if (near >= 3 || monsters.some(m => m.wave && Math.hypot(m.x - player.x, m.y - player.y) < 30)) dangerUntil = time + 8;
+    if (time < dangerUntil) return "danger";
+    if (inRuin()) return "ruin";
+    return w;
+  };
+}
+// ---------- v0.13 밸런스: 생명이 보스마다 늘어나는 만큼 보스 공격도 단계별로 ----------
+// 기준: 그 보스를 잡을 때 쯤의 장비(방어)와 최대 생명으로 맞으면 한 대에 생명의 12~20%
+{
+  const NEW = { worm: 30, gloom: 32, shell: 38, eye: 42, targon: 46, priest: 48, nox: 60, morven: 72 };
+  const SHOTMUL = {};
+  for (const k in NEW) { SHOTMUL[k] = NEW[k] / BOSS[k].dmg; BOSS[k].dmg = NEW[k]; }
+  BOSS.targon.hp = 1200;
+  HIDDEN.fortress.hpMul = 0.6; HIDDEN.fortress.shotMul = 0.7; HIDDEN.temple.shotMul = 1;
+  let cur = null;
+  for (const k of Object.keys(AI)) { const f = AI[k]; AI[k] = function (b, dt) { cur = b; try { return f.call(this, b, dt); } finally { cur = null; } }; }
+  const _sh = shoot;
+  shoot = o => { const s = _sh(o); if (cur && s.hostile !== false) { let m = SHOTMUL[cur.kind] || 1; if (cur.hidden && HIDDEN[cur.hidden].shotMul) m *= HIDDEN[cur.hidden].shotMul; s.dmg = Math.round(s.dmg * m); if (s.boomDmg) s.boomDmg = Math.round(s.boomDmg * m); } return s; };
+  window.__bal = { SHOTMUL };
+}
+const LK12 = { maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
 
 function newGame(s) {
   generate(s);
