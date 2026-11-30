@@ -3551,7 +3551,7 @@ function v8Snap() {
 }
 function loadV8(d) {
   resetProg();
-  if (d.prog) for (const k of Object.keys(d.prog)) if (BOSS_KEYS.includes(k) || /^(h_|c_|rp_|m)/.test(k)) prog[k] = +d.prog[k] || 0;
+  if (d.prog) for (const k of Object.keys(d.prog)) if (BOSS_KEYS.includes(k) || /^(h_|c_|rp_|m|q_|g_|o_)/.test(k)) prog[k] = +d.prog[k] || 0;
   overGate = d.overGate && isFinite(d.overGate.x) ? { x: d.overGate.x | 0, y: d.overGate.y | 0 } : null;
   if (d.abyss && d.abyss.world) {
     const A = genAbyss(seed);
@@ -6608,12 +6608,28 @@ function steleRight(cx, cy) {
   goalKey = ""; updateGoal();
   return true;
 }
+// 처음 길잡이: 나무 → 작업대 → 돌 도구 → 집 → 멧수
+const EARLY = [
+  ["q_wood", "1/5 · 나무를 좌클릭 꾹 눌러 캐서 나무줄기 8개 모으기", () => countItem(TRUNK) >= 8 || countItem(PLANK) >= 16],
+  ["q_bench", "2/5 · E로 가방을 열고 판자로 작업대를 만들어 땅에 놓기 (우클릭)", () => nearStations().bench],
+  ["q_stone", "3/5 · 땅을 파서 돌을 모으고, 작업대 옆에서 돌 곡괭이와 돌 검 만들기", () => countItem(SPICK) + countItem(SSWORD) > 0],
+  ["q_house", "4/5 · 집 짓기: 벽과 지붕으로 막힌 방(가로 4칸, 높이 3칸 이상)에 횃불, 작업대, 문을 넣어. 늙은 등불지기가 와서 살아", () => findHouses().length > 0],
+  ["q_bait", "5/5 · 멧수나 동물을 잡아 고기 3개, 나뭇잎을 캐서 이끼열매 6개 모으기", () => countItem(MEAT) >= 3 && countItem(BERRY) >= 6],
+];
+function earlyGoal() { const q = EARLY.find(e => !prog[e[0]]); return q ? q[1] : GOAL_EARLY.replace(/^목표:\s*/, ""); }
+let earlyT = 0;
+function stepEarly(dt) {
+  if (!started || prog.boar || (earlyT -= dt) > 0) return;
+  earlyT = 1.5;
+  const q = EARLY.find(e => !prog[e[0]]);
+  if (q && q[2]()) { prog[q[0]] = 1; saveDirty = true; sfx("chest"); toast("목표 완료! " + q[1].replace(/^\d\/5 · /, "")); goalKey = ""; updateGoal(); }
+}
 // 목표 카드: 첫 보스(멧수)까지만 길잡이, 그 뒤엔 단서로
 const GOAL_EARLY = GOALS.boar;
 updateGoal = function () {
   let txt;
   if (prog.morven) txt = "그늘왕을 쓰러뜨렸어. 진짜 새벽이 왔어. 남은 단서와 히든 보스를 찾아봐";
-  else if (!prog.boar) txt = GOAL_EARLY.replace(/^목표:\s*/, "");
+  else if (!prog.boar) txt = earlyGoal();
   else {
     const n = clueCount(), li = prog.mlast ? CLUES[prog.mlast - 1] : null;
     txt = "사당 단서 " + n + "/" + CLUES.length + " · " + (li ? li[3] + ": " + li[2] : "이끼숲·서리고원·포자습지·바람언덕의 사당을 찾아. 지하 묘실 비석에 다음 길이 적혀 있어. 뜨거운 층엔 잿불 요새, 하늘 끝엔 별의 신전이 있대");
@@ -6969,7 +6985,7 @@ function stepEvents(dt) {
   stepMeteors(dt);
 }
 function stepV12(dt) {
-  stepEvents(dt); stepStructures(dt);
+  stepEvents(dt); stepStructures(dt); stepEarly(dt);
   if (steleAt && (Math.hypot(steleAt[0] + 0.5 - player.x, steleAt[1] + 0.5 - player.y) > REACH + 3 || player.dead)) closeStele();
   // 안 읽은 비석은 반짝여
   if (started && Math.random() < dt * 6) {
