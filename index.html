@@ -2792,7 +2792,7 @@ function ambient(dt) {
   if (parts.length > 500) return;
   const hw = view.w / 2 / TS, hh = view.h / 2 / TS, bk = biomeAt(player.x), lay = layerAt(player.x, player.y);
   const rx = () => cam.x + (Math.random() - 0.5) * hw * 2.2;
-  const emit = (rate, mk) => { let n = rate * dt; while (n > 0) { if (Math.random() < n) parts.push(mk()); n -= 1; } };
+  const emit = (rate, mk) => { let n = rate * dt * 0.3; while (n > 0) { if (Math.random() < n) parts.push(mk()); n -= 1; } };
   if (lay === "abyss") { emit(16, () => ({ x: rx(), y: cam.y + hh + 1, vx: (Math.random() - 0.5) * 0.8, vy: -1 - Math.random(), life: 10, max: 10, col: Math.random() < 0.6 ? "#8a8088" : "#5a5058", size: 1, grav: 0.01, die: true })); emit(7, () => ({ x: rx(), y: cam.y - hh + Math.random() * hh, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 3, max: 3, col: Math.random() < 0.5 ? "#ffb04a" : "#ff6b2a", size: 1, grav: -0.3, glow: true })); }
   else if (lay === "sky") emit(6, () => ({ x: rx(), y: cam.y + (Math.random() - 0.5) * hh * 2, vx: 0.3, vy: 0, life: 1.5, max: 1.5, col: Math.random() < 0.5 ? "#fff6c0" : "#e0f0ff", size: 1, grav: -0.02, glow: true }));
   else if (lay === "hot") emit(10, () => ({ x: rx(), y: cam.y - hh + Math.random() * hh * 2, vx: (Math.random() - 0.5) * 0.6, vy: 1 + Math.random(), life: 2.5, max: 2.5, col: Math.random() < 0.5 ? "#ffb04a" : "#ff6b2a", size: 1, grav: -0.3, glow: true }));
@@ -6143,7 +6143,7 @@ function stepWeather(dt) {
   WX.amt += ((kind ? 1 : 0) - WX.amt) * (1 - Math.exp(-dt * 0.8));
   WX.gust = Math.sin(time * 0.4) * 0.6 + Math.sin(time * 1.3) * 0.25;
   const vw = view.w, vh = view.h;
-  const rate = { rain: 260, snow: 70, leaf: 4, spore: 14, dust: 30, ash: 40, star: 6 }[kind] || 0;
+  const rate = { rain: 260, snow: 35, leaf: 3, spore: 5, dust: 10, ash: 12, star: 4 }[kind] || 0;
   for (let i = 0; i < rate * WX.amt * dt; i++) {
     const p = { k: kind, x: Math.random() * (vw + 200) - 100, y: -10, life: 6, r: Math.random() };
     if (kind === "rain") { p.vx = -60 + WX.gust * 40; p.vy = 820 + Math.random() * 200; }
@@ -9232,7 +9232,7 @@ for (const cl of clouds) { // 잿빛 구름 한 벌 더
   const tint = (img, col) => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c; };
   a.dayAsh = tint(a.dayOld, "rgba(62,54,58,0.62)"); a.duskAsh = tint(a.duskOld, "rgba(70,30,34,0.5)");
 }
-const ASHFALL = Array.from({ length: 70 }, (_, i) => ({ x: hash2(i, 41), y: hash2(i, 42), s: 0.4 + hash2(i, 43) * 0.8, w: hash2(i, 44) * 6 }));
+const ASHFALL = Array.from({ length: 22 }, (_, i) => ({ x: hash2(i, 41), y: hash2(i, 42), s: 0.4 + hash2(i, 43) * 0.8, w: hash2(i, 44) * 6 }));
 {
   const _bg = drawBackgroundOver;
   drawBackgroundOver = (w, h) => {
