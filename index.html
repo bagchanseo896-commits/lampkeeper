@@ -3683,10 +3683,10 @@ function spawnBoss(kind) {
     showBanner(D.name, D.sub);
   }
   shake = Math.max(shake, 0.3); sfx("roar");
-  if (kind === "gloom") hint("gloom", "흐림은 횃불 빛 안에서만 제대로 맞아. 횃불을 많이 놔!");
-  if (kind === "shell") hint("shell", "서리껍질: 횃불을 들고 때리거나 불 무기, 근처 횃불로 껍질을 녹여");
-  if (kind === "eye") hint("eye", "수정눈은 자기한테 가장 가까운 불빛을 노려. 횃불로 시선을 돌려봐");
-  if (kind === "nox") hint("nox", "녹스바르: 반쯤 다치면 배 속 해가 빛날 때만 상처를 입어");
+  if (kind === "gloom") hint("gloom", "어둠이 덩어리져 움직인다");
+  if (kind === "shell") hint("shell", "서리 냄새가 코를 찌른다");
+  if (kind === "eye") hint("eye", "어둠 속에서 무언가 불빛을 노려본다");
+  if (kind === "nox") hint("nox", "하늘이 낮게 내려앉는다");
 }
 const SUMMON = {
   boar: { ok: () => dim === "over" && biomeAt(player.x) === "moss" && onSurface(), fail: "이끼숲 땅 위에서 써야 해" },
@@ -3721,12 +3721,12 @@ function damageBoss(b, dmg, src) {
   if (b.dead) return;
   dmg += dmgBonus();
   let mul = 1;
-  if (b.kind === "gloom" && !b.lit) { mul = 0.25; hint("gloomlit", "빛이 없으면 흐림한테 거의 안 들어. 횃불 빛 안으로 끌어들여"); }
+  if (b.kind === "gloom" && !b.lit) { mul = 0.25; hint("gloomlit", "칼날이 어둠을 그냥 통과한다"); }
   if (b.kind === "shell") {
     if (src === "fire") { b.heat = Math.min(100, (b.heat || 0) + (src === "fire" ? 16 : 0)); }
-    if (!b.melted) { mul = 0.12; hint("shellhit", "얼음 껍질이 단단해. 불로 녹여야 해 (횃불 들고 때리기도 돼)"); }
+    if (!b.melted) { mul = 0.12; hint("shellhit", "칼날이 얼음 등딱지에 튕겨 나간다"); }
   }
-  if (b.kind === "priest" && b.grp.cur !== b) { mul = 0; for (let i = 0; i < 4; i++) parts.push({ x: b.x, y: b.y + 1.6, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4, life: 0.3, max: 0.3, col: "#ffe07a", size: 1, grav: 5, glow: true }); hint("priestsh", "지금은 다른 사제 차례야. 빛나는 사제를 때려"); }
+  if (b.kind === "priest" && b.grp.cur !== b) { mul = 0; for (let i = 0; i < 4; i++) parts.push({ x: b.x, y: b.y + 1.6, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4, life: 0.3, max: 0.3, col: "#ffe07a", size: 1, grav: 5, glow: true }); hint("priestsh", "불꽃의 장막이 칼날을 삼킨다"); }
   if (b.kind === "nox" && b.p2 && !b.glow) { mul = 0.08; hint("noxdark", "배 속 해가 어두울 땐 거의 안 들어. 빛날 때를 노려"); }
   const v = Math.max(0, Math.round(dmg * mul * 10) / 10);
   if (v <= 0 && mul === 0) return;
@@ -3909,7 +3909,7 @@ const AI = {
       if (near.length) {
         for (const [x, y] of near) { dropItem(x + 0.5, y + 0.5, getBlock(x, y), 1); for (let i = 0; i < 8; i++) parts.push({ x: x + 0.5, y: y + 0.6, vx: (Math.random() - 0.5) * 2, vy: Math.random() * 2, life: 0.8, max: 0.8, col: "#3a2f5c", size: 2, grav: -1, fade: true }); }
         setBlocksBatch(near.map(([x, y]) => [x, y, AIR]));
-        hint("snuff", "흐림이 횃불을 껐어! 다시 놓아"); sfx("snuff");
+        hint("snuff", "횃불이 꺼졌다"); sfx("snuff");
       }
     }
     if (b.st2 <= 0) { b.st2 = p2 ? 1.7 : 2.5; for (let k = -1; k <= 1; k++) shoot({ x: b.x, y: b.y + 1.9, ...aimAt(b.x, b.y + 1.9, pcx(), pcy(), 8.5, k * 0.28), home: 0.9, life: 4, dmg: 20, col: "#6b55a0", col2: "#c9b8ff", r: 0.4, solid: false, trail: true }); }
@@ -3921,8 +3921,8 @@ const AI = {
     const D = BOSS.shell, dx = pcx() - b.x, p2 = b.hp < b.max * 0.5;
     b.hs = (b.hs || 0) - dt;
     if (b.hs <= 0) { b.hs = 0.25; const n = Math.min(3, nearBlocks(b.x, b.y + 1.4, 3.6, HEATERS).length); if (!b.melted) b.heat = Math.min(100, (b.heat || 0) + n * 3.2); }
-    if (!b.melted) { b.heat = Math.max(0, (b.heat || 0) - 4 * dt); if (b.heat >= 98) { b.melted = true; b.mt = 7; sfx("melt"); toast("껍질이 녹았다! 지금 때려"); for (let i = 0; i < 24; i++) parts.push({ x: b.x + (Math.random() - 0.5) * 4, y: b.y + 2.5, vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 2, life: 1, max: 1, col: "#e0f0ff", size: 2, grav: -1, fade: true }); } }
-    else { b.mt -= dt; if (Math.random() < dt * 10) parts.push({ x: b.x + (Math.random() - 0.5) * 4, y: b.y + 2.6, vx: 0, vy: 1.5, life: 0.8, max: 0.8, col: "#e0f0ff", size: 1, grav: -1, fade: true }); if (b.mt <= 0) { b.melted = false; b.heat = 0; toast("껍질이 다시 얼었어"); } }
+    if (!b.melted) { b.heat = Math.max(0, (b.heat || 0) - 4 * dt); if (b.heat >= 98) { b.melted = true; b.mt = 7; sfx("melt"); toast("얼음 등딱지가 녹아내린다"); for (let i = 0; i < 24; i++) parts.push({ x: b.x + (Math.random() - 0.5) * 4, y: b.y + 2.5, vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 2, life: 1, max: 1, col: "#e0f0ff", size: 2, grav: -1, fade: true }); } }
+    else { b.mt -= dt; if (Math.random() < dt * 10) parts.push({ x: b.x + (Math.random() - 0.5) * 4, y: b.y + 2.6, vx: 0, vy: 1.5, life: 0.8, max: 0.8, col: "#e0f0ff", size: 1, grav: -1, fade: true }); if (b.mt <= 0) { b.melted = false; b.heat = 0; toast("등딱지가 다시 얼어붙는다"); } }
     b.st -= dt;
     const slow = b.melted ? 0.5 : 1;
     if (b.s === "walk") {
@@ -3961,7 +3961,7 @@ const AI = {
         else {
           let tx = pcx(), ty = pcy(), best = Math.hypot(tx - ex, ty - ey), lured = false;
           for (const [x, y] of nearBlocks(ex, ey, 14, LIGHTS)) { const d = Math.hypot(x + 0.5 - ex, y + 0.5 - ey); if (d < best) { best = d; tx = x + 0.5; ty = y + 0.5; lured = true; } }
-          if (lured) hint("lure", "수정눈이 횃불을 노린다!");
+          if (lured) hint("lure", "수정눈의 시선이 불빛으로 향한다");
           b.aim = Math.atan2(ty - ey, tx - ex); b.look = b.aim; sfx("charge"); b.s = "aim"; b.st = p2 ? 0.7 : 0.95;
         }
       }
@@ -6749,7 +6749,7 @@ AI.morven = function (b, dt) {
     if (b.st <= 0) {
       const pool = b.ph === 1 ? [["orbs", 4], ["wave", 4], ["summon", 2]] : b.ph === 2 ? [["orbs", 3], ["blink", 3], ["rain", 3], ["wave", 2], ["summon", 1]] : [["rain", 3], ["blink", 3], ["ring", 3], ["orbs", 2]];
       b.s = pickW(pool); b.st = b.s === "orbs" ? 0.75 : b.s === "wave" ? 1.6 : b.s === "blink" ? 0.45 : b.s === "rain" ? 3.4 : b.s === "ring" ? 2.6 : 0.6; b.k = 0; b.cast = 0;
-      if (b.s === "rain") hint("mrain", "그늘왕이 비를 내릴 땐 장막이 걷혀. 피하면서 때려!");
+      if (b.s === "rain") hint("mrain", "그늘왕의 장막이 걷힌다");
       if (b.s === "wave") hint("mwave", "땅을 타고 오는 그늘 물결은 점프로 넘어");
     }
   } else if (b.s === "orbs") {
@@ -6803,10 +6803,10 @@ AI.morven = function (b, dt) {
 {
   const _db = damageBoss;
   damageBoss = (b, dmg, src) => {
-    if (b.kind === "boar" && b.s === "stun" && !b.dead) { dmg *= 1.5; hint("boartired", "멧수가 숨을 고를 땐 1.5배로 들어가. 지금 때려!"); }
+    if (b.kind === "boar" && b.s === "stun" && !b.dead) { dmg *= 1.5; hint("boartired", "멧수가 거칠게 숨을 몰아쉰다"); }
     if (b.kind === "morven" && !b.dead) {
       if (b.alpha !== undefined && b.alpha < 0.35) return;
-      if (b.ph >= 2 && !b.lit && !exposed(b)) { dmg *= 0.2; hint("mveil", "장막 때문에 거의 안 들어. 그늘왕을 빛 안으로 끌어들이거나, 비를 내릴 때를 노려"); }
+      if (b.ph >= 2 && !b.lit && !exposed(b)) { dmg *= 0.2; hint("mveil", "그늘의 장막이 칼날을 삼킨다"); }
       else if (b.s === "rain") dmg *= 1.3;
     }
     _db(b, dmg, src);
@@ -7305,11 +7305,11 @@ function renderAch() {
 // ---------- v0.15 후반 보스: 체력이 줄면 단계가 올라가고, 예고가 보이는 큰 패턴을 써 ----------
 // 초반(멧수, 땅굴어미, 흐림)은 그대로 두고 서리껍질부터 단계가 붙어. 늦게 나오는 보스일수록 패턴이 빨라
 const PAT = {
-  shell:  { at: 0.4, every: 7.5, title: "서리껍질이 땅을 얼린다", sub: "바닥에 빛이 보이면 그 자리를 피해" },
-  eye:    { at: 0.4, every: 8.5, title: "수정눈이 빛을 가둔다", sub: "네 갈래 빛이 돌아. 빛줄기 사이로 움직여" },
-  targon: { at: 0.4, every: 8, title: "타르곤이 용암을 깨운다", sub: "불기둥이 줄지어 솟아. 비어 있는 틈으로" },
-  priest: { at: 1.01, every: 9, title: "마지막 사제의 심판", sub: "불기둥이 너를 따라와. 계속 움직여", last: true },
-  nox:    { at: 0.3, every: 9, title: "녹스바르가 해를 삼킨다", sub: "별이 떨어질 자리가 빛나. 고리 탄을 피하면서" },
+  shell:  { at: 0.4, every: 7.5, title: "서리껍질이 땅을 얼린다", sub: "고원이 통째로 얼어붙는다" },
+  eye:    { at: 0.4, every: 8.5, title: "수정눈이 빛을 가둔다", sub: "동굴의 모든 수정이 너를 본다" },
+  targon: { at: 0.4, every: 8, title: "타르곤이 용암을 깨운다", sub: "심연의 바닥이 끓어오른다" },
+  priest: { at: 1.01, every: 9, title: "마지막 사제의 심판", sub: "해의 불이 너를 쫓는다", last: true },
+  nox:    { at: 0.3, every: 9, title: "녹스바르가 해를 삼킨다", sub: "별들이 떨어진다" },
   morven: { at: 0.33, every: 10, title: "", sub: "" },
 };
 function pillarAt(x, delay, o) {
@@ -11855,13 +11855,13 @@ const V21 = { cur: null };
   // 화면에 잠깐 남는 폭발 (같이하기 친구 화면에서도 똑같이 터져)
   const boomAt = (x, y, rad, dmg, col) => shoot({ x, y, vx: 0, vy: 0, life: 0.02, r: 0.05, solid: false, live: false, boom: rad, boomDmg: dmg, dmg: 0, col: col || "#ff7a2a", col2: "#fff1c2" });
   const SUBS = {
-    boar: ["멧수가 날뛴다", "돌진이 두 번 이어져. 넘고 나서 바로 또 넘어"],
-    worm: ["땅굴어미가 몸부림친다", "땅이 울리는 곳에서 비켜. 떨어지는 돌은 그림자를 봐"],
-    gloom: ["흐림이 짙어진다", "탄막에 구멍이 있어. 그 틈으로 빠져나가"],
-    shell: ["서리껍질이 얼음을 부른다", "땅을 구르면 바로 점프. 바닥에 빛이 보이면 비켜"],
-    eye: ["수정눈이 빛을 가둔다", "네 갈래 빛이 돌아. 빛줄기 사이로 같이 돌아"],
-    targon: ["타르곤이 용암을 깨운다", "불기둥이 줄지어 솟아. 비어 있는 틈으로"],
-    priest: ["마지막 사제의 심판", "불기둥이 너를 따라와. 계속 움직여"],
+    boar: ["멧수가 날뛴다", "부러진 엄니에서 피거품이 끓는다"],
+    worm: ["땅굴어미가 몸부림친다", "땅속 깊은 곳에서 무언가 갈라진다"],
+    gloom: ["흐림이 짙어진다", "빛이 하나씩 삼켜진다"],
+    shell: ["서리껍질이 얼음을 부른다", "고원의 바람이 등딱지에 얼어붙는다"],
+    eye: ["수정눈이 빛을 가둔다", "동굴의 모든 수정이 너를 본다"],
+    targon: ["타르곤이 용암을 깨운다", "심연의 바닥이 끓어오른다"],
+    priest: ["마지막 사제의 심판", "해의 불이 너를 쫓는다"],
   };
   function enrage(b) {
     if (b.ph2 || !P2(b) || !SUBS[b.kind]) return false;
@@ -11872,7 +11872,7 @@ const V21 = { cur: null };
     go(b, "roar", 1.1); b.wind = 0; b.vx = 0;
     return true;
   }
-  const first = b => { if (b.v21) return; b.v21 = 1; hint("v21tele", "보스가 빨갛게 번쩍이면 공격이 와. 바닥과 공중에 보이는 표시를 피해!"); };
+  const first = b => { if (b.v21) return; b.v21 = 1;  };
 
   // ---------------- 보스별 패턴 ----------------
   const NEWAI = {
@@ -12044,7 +12044,7 @@ const V21 = { cur: null };
         if (near.length) {
           for (const [x, y] of near) { dropItem(x + 0.5, y + 0.5, getBlock(x, y), 1); for (let i = 0; i < 8; i++) parts.push({ x: x + 0.5, y: y + 0.6, vx: (Math.random() - 0.5) * 2, vy: Math.random() * 2, life: 0.8, max: 0.8, col: "#3a2f5c", size: 2, grav: -1, fade: true }); }
           setBlocksBatch(near.map(([x, y]) => [x, y, AIR]));
-          hint("snuff", "흐림이 횃불을 껐어! 다시 놓아"); sfx("snuff");
+          hint("snuff", "횃불이 꺼졌다"); sfx("snuff");
         }
       }
       if (b.st3 <= 0) { b.st3 = 7; if (monsters.filter(m => m.kind === "gloom").length < (p2 ? 3 : 2)) addMonster("gloom", b.x, b.y + 1); }
@@ -12059,8 +12059,8 @@ const V21 = { cur: null };
       const p2 = !!b.ph2;
       b.hs = (b.hs || 0) - dt;
       if (b.hs <= 0) { b.hs = 0.25; const n = Math.min(3, nearBlocks(b.x, b.y + 1.4, 3.6, HEATERS).length); if (!b.melted) b.heat = Math.min(100, (b.heat || 0) + n * 3.2); }
-      if (!b.melted) { b.heat = Math.max(0, (b.heat || 0) - 4 * dt); if (b.heat >= 98) { b.melted = true; b.mt = 7; sfx("melt"); toast("껍질이 녹았다! 지금 때려"); for (let i = 0; i < 24; i++) parts.push({ x: b.x + (Math.random() - 0.5) * 4, y: b.y + 2.5, vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 2, life: 1, max: 1, col: "#e0f0ff", size: 2, grav: -1, fade: true }); } }
-      else { b.mt -= dt; if (Math.random() < dt * 10) parts.push({ x: b.x + (Math.random() - 0.5) * 4, y: b.y + 2.6, vx: 0, vy: 1.5, life: 0.8, max: 0.8, col: "#e0f0ff", size: 1, grav: -1, fade: true }); if (b.mt <= 0) { b.melted = false; b.heat = 0; toast("껍질이 다시 얼었어"); } }
+      if (!b.melted) { b.heat = Math.max(0, (b.heat || 0) - 4 * dt); if (b.heat >= 98) { b.melted = true; b.mt = 7; sfx("melt"); toast("얼음 등딱지가 녹아내린다"); for (let i = 0; i < 24; i++) parts.push({ x: b.x + (Math.random() - 0.5) * 4, y: b.y + 2.5, vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 2, life: 1, max: 1, col: "#e0f0ff", size: 2, grav: -1, fade: true }); } }
+      else { b.mt -= dt; if (Math.random() < dt * 10) parts.push({ x: b.x + (Math.random() - 0.5) * 4, y: b.y + 2.6, vx: 0, vy: 1.5, life: 0.8, max: 0.8, col: "#e0f0ff", size: 1, grav: -1, fade: true }); if (b.mt <= 0) { b.melted = false; b.heat = 0; toast("등딱지가 다시 얼어붙는다"); } }
       b.st -= dt;
       const slow = b.melted ? 0.55 : 1, ICE = { col: "#9fd0ea", col2: "#ffffff" };
       if (b.s === "walk" || b.s === "hover") {
@@ -12118,7 +12118,7 @@ const V21 = { cur: null };
           if (k === "aim") {
             let tx = pcx(), ty = pcy(), best = Math.hypot(tx - ex, ty - ey), lured = false;
             for (const [x, y] of nearBlocks(ex, ey, 14, LIGHTS)) { const d = Math.hypot(x + 0.5 - ex, y + 0.5 - ey); if (d < best) { best = d; tx = x + 0.5; ty = y + 0.5; lured = true; } }
-            if (lured) hint("lure", "수정눈이 횃불을 노린다!");
+            if (lured) hint("lure", "수정눈의 시선이 불빛으로 향한다");
             b.aim = Math.atan2(ty - ey, tx - ex); b.look = b.aim; sfx("charge");
             const t = wind(b, "aim", p2 ? 0.7 : 0.9);
             for (const o of p2 ? [-0.32, 0, 0.32] : [0]) beam(ex, ey, b.aim + o, { warn: t, dur: 0.4, len: 42, bounce: 1, wid: 0.85, dmg: 40 });
@@ -12240,8 +12240,8 @@ const V21 = { cur: null };
   NEWAI.nox = function (b, dt) {
     first(b);
     const p2 = b.hp < b.max * 0.5, p3 = b.hp < b.max * 0.3;
-    if (p2 && !b.p2) { b.p2 = true; b.gt = 0; showBanner("녹스바르가 분노한다", "배 속의 해가 빛날 때만 상처를 입어"); shake = 0.5; sfx("roar"); go(b, "roarN", 1.2); b.wind = 0; }
-    if (p3 && !b.p3) { b.p3 = true; b.pt = 2; showBanner("녹스바르가 해를 삼킨다", "별이 떨어질 자리가 빛나. 고리 탄은 빈틈으로"); shake = 0.5; }
+    if (p2 && !b.p2) { b.p2 = true; b.gt = 0; showBanner("녹스바르가 분노한다", "배 속에 갇힌 해가 울부짖는다"); shake = 0.5; sfx("roar"); go(b, "roarN", 1.2); b.wind = 0; }
+    if (p3 && !b.p3) { b.p3 = true; b.pt = 2; showBanner("녹스바르가 하늘을 찢는다", "별들이 떨어진다"); shake = 0.5; }
     if (b.p2) { b.gt += dt; b.glow = (b.gt % 8) < 3.2; }
     const slow = b.p2 && b.glow ? 0.65 : 1;
     b.st -= dt * slow;
@@ -12354,10 +12354,10 @@ const V21 = { cur: null };
       b.drop = 10; b.weak = 0; b.fly = true;
       b.hLx = b.ax - MV.REST; b.hLy = b.ay + 5; b.hRx = b.ax + MV.REST; b.hRy = b.ay + 5; b.hLm = b.hRm = "rest";
       go(b, "intro", 2.4); b.last = "";
-      hint("mgiant", "그늘왕은 공격을 마치면 지쳐서 내려와. 빛나는 머리나 손을 그때 때려!");
+      
     }
     b.alpha = 1; b.exT = b.weak ? 99 : 0; b.lit = true;
-    if (!b.ph2 && P2(b)) { b.ph2 = true; b.p2 = true; showBanner("그늘왕이 두 손을 든다", "패턴이 쉬지 않고 이어져. 지쳐 내려올 때까지 버텨"); shake = Math.max(shake, 0.6); sfx("roar"); }
+    if (!b.ph2 && P2(b)) { b.ph2 = true; b.p2 = true; showBanner("그늘왕이 두 손을 든다", "성소의 모든 그림자가 일어선다"); shake = Math.max(shake, 0.6); sfx("roar"); }
     const p2 = !!b.ph2, sp = p2 ? 0.8 : 1;
     b.st -= dt;
     const floorY = x => { const g = floorAt(x, player.y + 0.5); return g == null ? b.ay : g; };
@@ -12453,7 +12453,7 @@ const V21 = { cur: null };
     };
     const _dmb = damageBoss;
     damageBoss = (b, dmg, src) => {
-      if (b.kind === "morven" && b.ax !== undefined && !b.weak && !b.dead) { hint("mweak", "그늘왕은 지쳐서 내려와 빛날 때만 맞아"); return; }
+      if (b.kind === "morven" && b.ax !== undefined && !b.weak && !b.dead) { hint("mweak", "칼날이 그림자를 가르고 지나간다"); return; }
       _dmb(b, dmg, src);
     };
   }
@@ -12710,7 +12710,7 @@ const V21 = { cur: null };
       ctx.strokeStyle = "rgba(255,225,140," + (0.6 + 0.4 * pulse) + ")"; ctx.lineWidth = PX * 2; ctx.beginPath(); ctx.arc(X(wx), Y(wy), TS * (2.2 + 0.3 * pulse), 0, 6.283); ctx.stroke();
       ctx.font = "bold " + Math.round(TS * 0.7) + "px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "#000"; ctx.fillStyle = "#ffe08a";
       const ty = Y(wy + 3) + Math.sin(time * 6) * PX * 3;
-      ctx.strokeText("▼ 지금 때려!", X(wx), ty); ctx.fillText("▼ 지금 때려!", X(wx), ty);
+      ctx.strokeText("▼", X(wx), ty); ctx.fillText("▼", X(wx), ty);
     }
     ctx.globalCompositeOperation = "source-over";
   }
