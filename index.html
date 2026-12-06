@@ -348,6 +348,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
       <button id="startBtn" type="button">새로 시작</button>
       <button id="startCoop" type="button" class="ghost" hidden>친구 방 들어가기</button>
     </div>
+    <p class="note">v0.25 · 구르기(Shift, 잠깐 무적), 무기 기술(F), 보스전에서 죽으면 그 자리 근처에서 부활, 후반 보스 넷 전용 음악, 단계 전환 연출, 서리 숨·용암 침·빛 격자 다듬음.</p>
     <p class="note">v0.24 · 중후반 보스가 훨씬 어렵고 길어짐: 새 패턴, 연속기, 3단계(60%·25%), 겹치는 패턴. 멧수는 그대로.</p>
     <p class="note">v0.23 · 새 시작화면, 보스 밸런스 다시 맞춤, 보스를 잡으면 그 지역이 변함, 하늘을 지나가는 녹스바르의 그림자, 보스 그림 새로(히든 보스도 전용 그림), 물길 퍼즐 던전 가라앉은 수로(두레박, 물길 부적), 용암에 블록 놓기, 모르벤은 성소 안에서만 소환 · v0.21 · 죽은 등불지기들의 목소리와 무덤 일곱(비문이 단서, L에서 기억 보기), 녹스바르 전 보스 일곱을 다 잡으면 등불지기들이 성불(최대 체력 +20), 흐르는 물과 용암, 흑요석, 모든 보스 패턴을 예고 보고 피하는 방식으로(체력 절반 아래 2페이즈), 훨씬 큰 녹스바르, 뒷배경을 채우는 거대 마법사 모르벤(패턴 뒤 딜 타임), 파티클 줄임, 보스 등장 카드와 새 체력바, 타격감(히트스톱, 데미지 숫자, 처치 슬로모션), 가벼워진 화면(파티클과 비 크게 줄임, 버벅이면 쉐이더 자동으로 끔), 보스 던전 셋(구불구불한 굴어미의 둥지, 미로 수정 심장부, 얼음 미끄럼과 화로의 호수 밑) · v0.20 · 녹스바르 처치 영상 새로(대사, 장면), 6겹 뒷배경, 더 무서운 몬스터와 보스 · v0.19 · 지역별 음악과 배경 소리, 길잡이와 일지(L), 무너진 마을 폐허, 그래픽 다듬기 · v0.18 · 잿빛 하늘과 어두운 음악, 피난처 하나뿐인 멸망한 세계, v0.17 · 녹스바르를 쓰러뜨리면 나오는 반전 영상(그늘왕 모르벤), 1200칸 세상과 새 지역 모래언덕(모래우물마을), 더위와 추위(지역 전용 옷), 활과 대검, 탐험가의 지도와 미니맵(M), 보관 상자, 중반 보스는 아무 순서로(잡을수록 다음 보스가 세져), 후반 보스 강화, 불씨석 보상과 가게 값 조정 · v0.15 · 1.5배 넓은 세상, 마을 5곳과 주민 부탁, 망루·야영지, 마을 습격·등불 축제·떠돌이 상단, 후반 보스 마지막 단계 패턴, 같이하기에서 몬스터·보스 공유 · v0.14 · 새 지역 노을들판과 필드 보스, 밤에만 나오는 몬스터, 도전과제(J), 처음 목표 5단계 · v0.13 · 장비는 옮겨서 착용, 단서는 사당 4곳 + 성소 하나로 정리, 뜨거운 층 잿불 요새와 하늘 끝 별의 신전(수문장 보스), 음악 새로 · v0.12 · 맵 1.6배, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
   </div>
@@ -13984,7 +13985,7 @@ const TITLE23 = { on: false, raf: 0, t: 0, last: 0, W: 0, H: 0, px: 3, layers: n
   const pKeys = mkPanel("조작법", keys), pNote = mkPanel("업데이트 내역", note);
   card.appendChild(pKeys); card.appendChild(pNote);
   const ver = document.createElement("div"); ver.className = "t23ver";
-  ver.textContent = ((note && note.textContent.match(/v\d+\.\d+/)) || ["v0.24"])[0];
+  ver.textContent = ((note && note.textContent.match(/v\d+\.\d+/)) || ["v0.25"])[0];
   startEl.appendChild(ver);
 
   // ---- 이어하기 정보: 며칠째, 보스 몇 ----
@@ -15545,19 +15546,21 @@ const V24 = { on: true, cur: null };
   const ICE = { col: "#9fd0ea", col2: "#ffffff" };
   START.shell = {
     frost(b, X, P) {
-      b.face = Math.sign(pcx() - b.x) || b.face; begin(b, X, "frost", 1.15); X.f = b.face;
-      const mx = b.x + X.f * 2.6, my = b.y + 1.5;
-      cone(mx, my, X.f > 0 ? 0.22 : Math.PI - 0.22, 0.3, 6.6, 1.15 + 0.9, "150,210,255"); sfx("melt");
+      b.face = Math.sign(pcx() - b.x) || b.face; begin(b, X, "frost", 1.25); X.f = b.face;
+      const mx = b.x + X.f * 2.6, my = b.y + 1.5, lim = roomLim(b);
+      let reach = 5.9; if (lim) reach = clamp((X.f > 0 ? lim[1] - mx : mx - lim[0]) - 1.6, 1.5, 5.9);
+      X.fl = reach / 13.5;
+      cone(mx, my, X.f > 0 ? 0.22 : Math.PI - 0.22, 0.3, reach + 0.5, 1.25 + 0.75, "150,210,255"); sfx("melt");
     },
   };
   RUN.shell = {
     frost(b, dt, X, P) {
       b.vx = approach(b.vx, 0, 30 * dt);
-      if (X.k === 0) { if (X.st <= 0) { X.k = 1; X.st = 0.9; X.bt = 0; } return; }
-      const p = 1 - X.st / 0.9, a0 = 0.5 * (1 - p) - 0.02, a = X.f > 0 ? a0 : Math.PI - a0;
+      if (X.k === 0) { if (X.st <= 0) { X.k = 1; X.st = 0.75; X.bt = 0; } return; }
+      const p = 1 - X.st / 0.75, a0 = 0.5 * (1 - p) - 0.02, a = X.f > 0 ? a0 : Math.PI - a0;
       X.bt -= dt;
-      if (X.bt <= 0) { X.bt = 0.05; const mx = b.x + X.f * 2.6, my = b.y + 1.5, j = (Math.random() - 0.5) * 0.05; shoot(Object.assign({ x: mx, y: my, vx: Math.cos(a + j) * 13.5, vy: Math.sin(a + j) * 13.5, dmg: 24, r: 0.36, life: 0.44, solid: true, f24: 0.22 }, ICE)); }
-      if (X.st <= 0) { if (P === 3) for (let i = 0; i < 5; i++) fall(pcx() + (i - 2) * 3.1 + rnd(-0.5, 0.5), refY(), 0.35 + i * 0.09, Object.assign({ dmg: 24, r: 0.38 }, ICE)); rec(b, X, 0.9); }
+      if (X.bt <= 0) { X.bt = 0.05; const mx = b.x + X.f * 2.6, my = b.y + 1.5, j = (Math.random() - 0.5) * 0.05; shoot(Object.assign({ x: mx, y: my, vx: Math.cos(a + j) * 13.5, vy: Math.sin(a + j) * 13.5, dmg: 24, r: 0.36, life: X.fl || 0.44, solid: true, f24: 0.22 }, ICE)); }
+      if (X.st <= 0) { if (P === 3) for (let i = 0; i < 5; i++) fall(pcx() + (i - 2) * 3.1 + rnd(-0.5, 0.5), refY(), 0.6 + i * 0.09, Object.assign({ dmg: 24, r: 0.38 }, ICE)); rec(b, X, 0.9); }
     },
   };
   OVER.shell = (b, dt, X, P) => {
@@ -15578,9 +15581,9 @@ const V24 = { on: true, cur: null };
     grid(b, dt, X, P) {
       if (X.k === 0) {
         if (X.st > 0) return;
-        const sets = P + 1, step = 3.6, c0 = pcx() + rnd(-1.8, 1.8), y0 = skyY(), lim = roomLim(b);
-        for (let w = 0; w < sets; w++) for (let x = c0 - 12.6 + (w % 2) * step / 2; x <= c0 + 12.6; x += step) { if (lim && (x < lim[0] || x > lim[1])) continue; beam(x, y0, -Math.PI / 2, { warn: 0.9 + w * 1.1, dur: 0.4, len: 30, wid: 0.5, dmg: 36, f24: 0.28 }); }
-        X.k = 1; X.st = 0.9 + (sets - 1) * 1.1 + 0.45;
+        const sets = P + 1, step = 4.2, c0 = pcx() + rnd(-2.1, 2.1), y0 = skyY(), lim = roomLim(b);
+        for (let w = 0; w < sets; w++) { const row = () => { for (let x = c0 - 12.6 + (w % 2) * step / 2; x <= c0 + 12.6; x += step) { if (lim && (x < lim[0] || x > lim[1])) continue; beam(x, y0, -Math.PI / 2, { warn: 0.9, dur: 0.35, len: 30, wid: 0.5, dmg: 36, f24: 0.28 }); } }; if (w === 0) row(); else later(X, w * 1.3, row); }
+        X.k = 1; X.st = 0.9 + (sets - 1) * 1.3 + 0.45;
       } else if (X.st <= 0) toIdle(b, X, 0.9);
     },
   };
@@ -15625,7 +15628,7 @@ const V24 = { on: true, cur: null };
         const T = 1.1, sx = b.x + b.face * 2.5, sy = b.y + 7;
         for (const [x, gy] of X.tg) {
           shoot(Object.assign({ x: sx, y: sy, vx: (x - sx) / T, vy: (gy + 0.6 - sy) / T + 0.5 * 25 * T, grav: 25, dmg: 30, r: 0.55, boom: 1.6, boomDmg: 30, trail: true, life: 4 }, FIRE, { col: "#c8401a", col2: "#ffd27a" }));
-          later(X, T + 0.05, () => { X.pools = X.pools.filter(s => shots.includes(s)); if (X.pools.length < 4) { const s = pool(x, gy + 0.5, 4 + P, Object.assign({ r: 0.8 }, FP)); if (s) X.pools.push(s); } });
+          later(X, T + 0.05, () => { X.pools = X.pools.filter(s => shots.includes(s)); if (X.pools.length < 3 && !X.pools.some(q => Math.abs(q.x - x) < 3.5)) { const s = pool(x, gy + 0.5, 2.2 + 0.4 * P, Object.assign({ r: 0.8 }, FP)); if (s) X.pools.push(s); } });
         }
         sfx("boom"); X.k = 1; X.st = 0.5;
       } else if (X.k === 1 && X.st <= 0) toIdle(b, X, 1.3);
@@ -15802,6 +15805,400 @@ const V24 = { on: true, cur: null };
     force(b, name) { const X = xs(b); V24.cur = b; try { if (b.kind === "priest") priestDive(b, X); else START[b.kind][name](b, X, ph(b)); X.prev = b.s; } finally { V24.cur = null; } },
     names: k => Object.keys(START[k] || {}),
   };
+}
+
+
+// =====================================================================
+// v0.25 움직임: 구르기(Shift, 잠깐 무적) · 무기 기술(F, 무기 종류마다 하나) · 보스전에서 죽으면 그 근처에서 다시 일어나기
+// =====================================================================
+const V25M = {
+  on: true,
+  roll: { t: 0, inv: 0, cd: 0, dir: 1, air: false, DUR: 0.32, INV: 0.25, CD: 0.9, SPD: 15 },
+  skill: { cd: 0, max: 1, act: null },
+  // 무기 종류별 기술: mul = 평타 대비 총 피해 배수, cd = 재사용(초)
+  SK: { sword: { mul: 3, cd: 7 }, gs: { mul: 3, cd: 9 }, bow: { mul: 2.5, cd: 7 }, staff: { mul: 3, cd: 7 } },
+  fight: null, retry: null, item: null, wasDead: false,
+};
+{
+  const R = V25M.roll, S = V25M.skill, SK = V25M.SK;
+  const busyUI = () => !started || player.dead || bagOpen || (typeof OP !== "undefined" && OP.on);
+  const heldDir = () => (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+
+  // ---- 1. 구르기 ----
+  function tryRoll() {
+    if (!V25M.on || busyUI() || R.cd > 0 || R.t > 0) return false;
+    if (!player.grounded && R.air) return false;
+    if (!player.grounded) { R.air = true; player.vy = Math.max(player.vy, 3); }
+    R.dir = heldDir() || player.face || 1; player.face = R.dir;
+    R.t = R.DUR; R.inv = R.INV; R.cd = R.CD;
+    sfx("swing"); if (player.grounded) dust(player.x, player.y, 3, -R.dir);
+    return true;
+  }
+  const _hu25 = hurt;
+  hurt = (amount, fromX, knock) => { if (R.inv > 0) return; return _hu25(amount, fromX, knock); };
+
+  // ---- 2. 무기 기술 ----
+  function heldInfo() { const s = slots[selected]; return s && s.count > 0 ? INFO[s.type] : null; }
+  function clsOf(h) { return !h ? null : h.tool === "sword" ? (h.reach ? "gs" : "sword") : h.tool === "bow" ? "bow" : h.tool === "staff" ? "staff" : null; }
+  function aim() { return { wx: cam.x + (mouse.x - view.w / 2) / TS, wy: cam.y - (mouse.y - view.h / 2) / TS }; }
+  // 네모 안에 든 보스·몬스터를 한 번씩 때려
+  function hitArea(x0, y0, x1, y1, dmg, src, seen) {
+    let n = 0;
+    for (const b of bosses.slice()) {
+      if (seen && seen.has(b)) continue;
+      for (const bx of bossBoxes(b)) if (bx.cx + bx.hw > x0 && bx.cx - bx.hw < x1 && bx.cy + bx.hh > y0 && bx.cy - bx.hh < y1) { damageBoss(b, dmg, src); if (seen) seen.add(b); n++; break; }
+    }
+    for (const m of monsters.slice()) {
+      if (seen && seen.has(m)) continue;
+      const d = MON[m.kind] || { w: 1, h: 1 };
+      if (m.x + d.w / 2 > x0 && m.x - d.w / 2 < x1 && m.y + d.h > y0 && m.y < y1) { hitMonster(m, dmg); if (seen) seen.add(m); n++; }
+    }
+    return n;
+  }
+  function trySkill() {
+    if (!V25M.on || busyUI() || S.cd > 0 || S.act) return false;
+    const h = heldInfo(), c = clsOf(h); if (!c) return false;
+    const { wx, wy } = aim(), k = SK[c], extra = (activeSet() === "ash" ? 2 : 0) + (activeSet() === "ember" ? 1 : 0);
+    const face = mouse.inside ? (wx >= player.x ? 1 : -1) : player.face;
+    const src = h.fire || activeSet() === "ember" ? "fire" : "melee";
+    if (c === "bow" && countItem(ARROW) <= 0) return false;
+    player.face = face; S.cd = S.max = k.cd; player.attackCd = Math.max(player.attackCd, 0.35);
+    if (c === "sword") { // 돌진 베기
+      S.act = { k: "dash", t: 0.2, dir: face, dmg: (h.dmg + extra) * k.mul, src, seen: new Set() };
+      R.inv = Math.max(R.inv, 0.2); player.swing = 0.3; sfx("swing");
+    } else if (c === "gs") { // 내려찍기
+      S.act = { k: "slam", t: 0.3, dir: face, dmg: (h.dmg + extra) * k.mul, src };
+      player.swing = 0.45; if (player.grounded) { player.vy = 9; player.grounded = false; }
+    } else { // 활·지팡이: 세 발 연사
+      const sx = player.x + face * 0.4, sy = player.y + 1.3;
+      S.act = { k: "burst", t: 0, n: 3, a: Math.atan2(wy - sy, wx - sx), cls: c, h, dmg: (h.dmg + (activeSet() === "ash" ? 2 : 0)) * k.mul / 3 };
+      if (c === "bow") removeItem(ARROW, 1);
+    }
+    return true;
+  }
+  function stepSkill(dt) {
+    S.cd -= dt;
+    const a = S.act; if (!a) return;
+    if (player.dead) { S.act = null; return; }
+    a.t -= dt;
+    if (a.k === "dash") {
+      player.vx = a.dir * 22;
+      hitArea(player.x - 1.3, player.y - 0.3, player.x + 1.3, player.y + 2.6, a.dmg, a.src, a.seen);
+      if (a.t <= 0) { player.vx = a.dir * 6; S.act = null; }
+    } else if (a.k === "slam") {
+      if (a.t <= 0) {
+        const cx = player.x + a.dir * 1.8;
+        hitArea(cx - 3.2, player.y - 1, cx + 3.2, player.y + 4.5, a.dmg, a.src, null);
+        shake = Math.max(shake, 0.18); sfx("land"); dust(cx, player.y, 6, 0);
+        S.act = null;
+      }
+    } else if (a.k === "burst") {
+      if (a.t <= 0) {
+        const h = a.h, sx = player.x + player.face * 0.4, sy = player.y + 1.3, ang = a.a + (a.n - 2) * 0.05;
+        if (a.cls === "bow") { const sp = (h.speed || 26) + 8; shoot({ x: sx, y: sy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, hostile: false, dmg: a.dmg, grav: 3, r: 0.24, life: 1.6, col: h.fire ? "#ff7a2a" : "#e8e2d0", col2: h.fire ? "#ffe07a" : "#a07040", trail: true, fire: !!h.fire, arrow: true }); }
+        else shoot({ x: sx, y: sy, vx: Math.cos(ang) * 26, vy: Math.sin(ang) * 26, hostile: false, dmg: a.dmg, fire: !!h.fire, r: 0.3, life: 1.3, col: h.fire ? "#ff7a2a" : "#7fd8ff", col2: h.fire ? "#ffe07a" : "#e0f8ff", trail: true });
+        player.swing = 0.18; sfx(a.cls === "bow" ? "swing" : h.fire ? "fire" : "crystal");
+        a.n--; a.t = 0.09; if (a.n <= 0) S.act = null;
+      }
+    }
+  }
+
+  const _sp25 = stepPlayer;
+  stepPlayer = dt => {
+    R.cd -= dt; R.inv -= dt;
+    if (!player.dead && R.t > 0) { R.t -= dt; player.vx = R.dir * (hasAcc("dash") ? R.SPD + 4 : R.SPD); if (R.t <= 0) player.vx = R.dir * 5; }
+    else if (player.dead) R.t = 0;
+    stepSkill(dt);
+    _sp25(dt);
+    if (R.t > 0) { player.sx = 1.25; player.sy = 0.6; }
+    if (player.grounded) R.air = false;
+  };
+
+  addEventListener("keydown", e => {
+    if (e.repeat || (e.target && e.target.tagName === "INPUT")) return;
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight") tryRoll();
+    else if (e.code === "KeyF") trySkill();
+  });
+
+  // ---- 재사용 표시 (생명 막대 아래 작은 칸 둘) ----
+  let cdEl = null, cdKey = "";
+  function cdUI() {
+    if (!cdEl) {
+      const host = document.getElementById("stats"); if (!host) return;
+      cdEl = document.createElement("div");
+      cdEl.style.cssText = "display:flex;gap:5px;margin-top:4px;font:700 9px sans-serif;color:#cfd6ea";
+      cdEl.innerHTML = [["구", "#8fd0ff"], ["기", "#ffb04a"]].map(([t, c]) => '<div style="position:relative;width:18px;height:18px;border:1px solid #3a4160;background:#141826;border-radius:3px;overflow:hidden;text-align:center;line-height:18px"><i style="position:absolute;left:0;bottom:0;width:100%;height:100%;background:' + c + ';opacity:.55"></i><b style="position:relative">' + t + "</b></div>").join("");
+      host.appendChild(cdEl);
+    }
+    const c = clsOf(heldInfo());
+    const r = Math.round(Math.max(0, Math.min(1, 1 - R.cd / R.CD)) * 12), s = c ? Math.round(Math.max(0, Math.min(1, 1 - S.cd / S.max)) * 18) : -1;
+    const key = r + "/" + s; if (key === cdKey) return; cdKey = key;
+    const [a, b] = cdEl.children;
+    a.firstChild.style.height = (r / 12 * 100) + "%"; a.style.opacity = r >= 12 ? 1 : 0.7;
+    b.style.visibility = s < 0 ? "hidden" : "visible";
+    if (s >= 0) { b.firstChild.style.height = (s / 18 * 100) + "%"; b.style.opacity = s >= 18 ? 1 : 0.7; }
+  }
+  const _rs25 = renderStats;
+  renderStats = () => { _rs25(); try { cdUI(); } catch (e) {} };
+
+  // ---- 3. 보스전에서 죽으면 그 근처에서 다시 ----
+  const _ts25 = trySummon;
+  trySummon = sel => {
+    const t = sel.type, c = sel.count, n = bosses.length;
+    _ts25(sel);
+    if (bosses.length > n && (sel.type !== t || sel.count < c)) V25M.item = t;
+  };
+  function dungeonRetry() {
+    if (dim !== "over" || typeof D22 === "undefined" || !D22) return null;
+    for (const k in D22) {
+      const o = D22[k]; if (!o || !o.L) continue;
+      let inside = false; try { inside = d22Near(o); } catch (e) {}
+      if (inside) { const x = Math.max(4, Math.min(W - 5, o.L.shx + 3)); return { dim: "over", x: x + 0.5, y: surface[x] + 1, dg: k }; }
+    }
+    return null;
+  }
+  const _sb25 = stepBosses;
+  stepBosses = dt => {
+    if (started && V25M.on) {
+      if (player.dead && !V25M.wasDead) { // 방금 죽음
+        if (V25M.fight) {
+          V25M.retry = V25M.fight;
+          if (V25M.item) { try { invAdd(V25M.item, 1); renderInv(); } catch (e) {} V25M.item = null; } // 소환 도구는 돌려줘
+        } else V25M.retry = dungeonRetry();
+        V25M.fight = null;
+      }
+      V25M.wasDead = player.dead;
+      if (!player.dead) {
+        if (bosses.length) {
+          if (!V25M.fight) V25M.fight = { dim, x: player.x, y: player.y, ok: player.grounded };
+          else if (!V25M.fight.ok && player.grounded && V25M.fight.dim === dim) { V25M.fight.x = player.x; V25M.fight.y = player.y; V25M.fight.ok = true; }
+        } else { V25M.fight = null; V25M.item = null; }
+      }
+    }
+    _sb25(dt);
+  };
+  function retryRespawn() {
+    const r = V25M.retry; if (!r) return false;
+    V25M.retry = null;
+    player.dead = false; player.hp = maxHP(); player.hunger = Math.max(player.hunger, 60); player.hurtT = 1.5;
+    monsters.length = 0; shots.length = 0;
+    if (dim !== r.dim) travel(r.dim, undefined, undefined, true);
+    player.x = r.x; player.y = r.y; player.vx = player.vy = 0;
+    let k = 0; while (boxHitsSolid(player.x, player.y) && k++ < 40) player.y += 1;
+    if (boxHitsSolid(player.x, player.y)) spawn();
+    player.px = player.rx = player.x; player.py = player.ry = player.y;
+    cam.x = player.x; cam.y = player.y + 1.5;
+    R.t = 0; R.cd = 0; S.act = null;
+    document.getElementById("dead").hidden = true;
+    return true;
+  }
+  document.addEventListener("click", e => {
+    if (!V25M.on || !V25M.retry || !e.target || e.target.id !== "respawnBtn") return;
+    if (retryRespawn()) e.stopPropagation();
+  }, true);
+
+  // ---- 조작법 ----
+  try {
+    for (const k of document.querySelectorAll("#help kbd")) if (k.textContent.trim() === "Shift") {
+      const sp = k.nextElementSibling; if (sp) sp.textContent = "구르기 (잠깐 무적). 질주 장화가 있으면 더 멀리";
+      const nk = document.createElement("kbd"), ns = document.createElement("span");
+      nk.textContent = "F"; ns.textContent = "무기 기술 (검 돌진 베기, 대검 내려찍기, 활·지팡이 세 발 연사)";
+      sp.after(nk); nk.after(ns);
+    }
+  } catch (e) {}
+
+  if (typeof window !== "undefined") window.__v25m = { V: V25M, summon: s => trySummon(s), dim: () => dim, tryRoll, trySkill, clsOf, heldInfo, retryRespawn, hurt: (a, x) => hurt(a, x), setSel: i => { selected = i; }, slots: () => slots, give: (t, n) => invAdd(t, n), INFO: () => INFO, mouse: () => mouse };
+}
+
+
+// =====================================================================
+// v0.25 후반 보스 넷의 전용 곡(단계가 오르면 층이 더해지고 빨라져) + 단계 전환 연출(글자 없음)
+// =====================================================================
+const V25 = { on: true, mph: 1, demo: false, tr: new Map(), last: new WeakMap(), n: 0 };
+{
+  // ---- 악기 몇 개 추가 ----
+  INST.organ = (f, dur, v) => ({ osc: [["square", 1, 0, 0.3], ["sine", 2, 0, 0.5], ["sine", 4, 3, 0.18], ["sine", 0.5, 0, 0.6]], a: 0.04, d: 0.1, s: 0.95, r: 0.4, vol: 0.045 * v, dur, lp: 1700, verb: 0.7 });
+  INST.tick = (f, dur, v) => ({ osc: [["square", 1, 0]], a: 0.001, d: 0.03, s: 0.05, r: 0.03, vol: 0.028 * v, dur, lp: 5200, verb: 0.25 });
+  INST.growl = (f, dur, v) => ({ osc: [["sawtooth", 1, -11], ["sawtooth", 1, 11], ["square", 0.5, 0, 0.55]], a: 0.015, d: 0.3, s: 0.55, r: 0.2, vol: 0.085 * v, dur, lp: 260, lpEnd: 820, lpT: 0.22, q: 4, verb: 0.3 });
+  const phNow = t => V25.demo ? (t < 8 ? 1 : t < 16 ? 2 : 3) : V25.mph;
+  const tempo = (base, step) => ({ get() { return V25.demo ? base : base + (V25.mph - 1) * step; }, enumerable: true });
+  const big = (o, t, v) => { drum(o, t, "kick", 1.2 * v); drum(o, t, "ltom", 1.1 * v); };
+
+  // 타르곤: 느리고 무거운 전쟁 북, 낮은 금관이 한 음을 고집해
+  TRACKS.b25targon = { bars: 8, gain: 1.8,
+    prog: [38, 38, 39, 36, 38, 38, 41, 39],
+    mel: [[M(0, 62, 1.5), M(1.5, 63, .5), M(2, 62, 2)], [M(0, 60, 1), M(1, 58, 1), M(2, 62, 2)], [M(0, 65, 1.5), M(1.5, 63, .5), M(2, 62, 1), M(3, 63, 1)], [M(0, 56, 2), M(2, 57, 2)]],
+    bar(o, i, t, bd) {
+      const P = phNow(t), r = this.prog[i % 8];
+      [0, 0.75, 1.5, 2, 3].forEach((b, k) => play("growl", t + b * bd, r, k === 4 ? 0.9 : 0.6, bd, k ? 0.8 : 1.1, o));
+      big(o, t, 1); drum(o, t + 0.75 * bd, "ltom", 0.7); drum(o, t + 1.5 * bd, "kick", 0.8); drum(o, t + 2 * bd, "ltom", 0.9); big(o, t + 3 * bd, 0.9);
+      [r + 12, r + 19].forEach(m => play("brass", t, m, 3.6, bd, 1, o));
+      if (i % 4 === 3) play("brass", t + 2 * bd, r + 13, 1.8, bd, 0.9, o);
+      if (P >= 2) {
+        [r + 24, r + 30].forEach(m => play("choir", t, m, 3.9, bd, 0.7, o));
+        for (let k = 0; k < 4; k++) drum(o, t + (3.5 + k * 0.125) * bd, k % 2 ? "ltom" : "tom", 0.5 + k * 0.1);
+        drum(o, t + 2.5 * bd, "tom", 0.7);
+      }
+      if (P >= 3) {
+        drum(o, t + bd, "snare", 0.9); drum(o, t + 3 * bd, "snare", 0.9);
+        for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r + (k % 4 === 3 ? 1 : 0), 0.4, bd, 0.9, o);
+        for (const [b, m, d] of this.mel[i % 4]) play("lead", t + b * bd, m, d * 0.9, bd, 0.9, o);
+      }
+    } };
+  Object.defineProperty(TRACKS.b25targon, "bpm", tempo(88, 7));
+
+  // 사제: 차가운 읊조림과 어긋난 합창, 째깍이는 맥박
+  TRACKS.b25priest = { bars: 8, gain: 2.4,
+    prog: [45, 44, 45, 42, 45, 46, 44, 42],
+    chant: [[0, 1, 0, -2], [0, 0, 1, 0], [3, 1, 0, 1], [0, -2, -1, 0]],
+    bar(o, i, t, bd) {
+      const P = phNow(t), r = this.prog[i % 8];
+      [r + 12, r + 15, r + 18, r + 23].forEach((m, k) => play("choir", t, m, 3.9, bd, k === 2 ? 0.6 : 0.85, o));
+      play("pad", t, r - 12, 3.9, bd, 1.5, o);
+      const n = P >= 2 ? 16 : 8;
+      for (let k = 0; k < n; k++) play("tick", t + k * bd * 4 / n, 96 + (k % 4 === 0 ? 7 : 0), 0.1, bd, k % (n / 4) ? 0.6 : 1.3, o);
+      this.chant[i % 4].forEach((d, k) => play("choir", t + k * bd, 69 + d, 0.95, bd, 1.5, o));
+      if (i % 2 === 0) play("bell", t, r + 37, 3, bd, 0.9, o);
+      if (P >= 2) { [0, 0.35, 2, 2.35].forEach((b, k) => drum(o, t + b * bd, "kick", k % 2 ? 0.6 : 1)); play("organ", t, r, 3.9, bd, 0.9, o); }
+      if (P >= 3) {
+        for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r - 12 + (k === 5 ? 1 : 0), 0.4, bd, 1, o);
+        drum(o, t + bd, "snare", 0.8); drum(o, t + 3 * bd, "snare", 0.8); drum(o, t + 3.5 * bd, "ltom", 0.7);
+        this.chant[i % 4].forEach((d, k) => play("lead", t + k * bd, 81 + d, 0.9, bd, 0.7, o));
+      }
+    } };
+  Object.defineProperty(TRACKS.b25priest, "bpm", tempo(98, 8));
+
+  // 녹스바르: 쉬지 않고 몰아치는 단조 반복, 두 마디마다 큰 저음 타격
+  TRACKS.b25nox = { bars: 16, gain: 1.7,
+    prog: [40, 40, 43, 39],
+    ost: [0, 0, 12, 0, 0, 13, 0, 10],
+    mel: [[M(0, 76, .5), M(.5, 79, .5), M(1, 77, 1), M(2, 76, .5), M(2.5, 72, .5), M(3, 71, 1)], [M(0, 76, 1.5), M(1.5, 77, .5), M(2, 76, 2)], [M(0, 79, .5), M(.5, 82, .5), M(1, 81, 1), M(2, 79, .5), M(2.5, 78, .5), M(3, 74, 1)], [M(0, 75, 1), M(1, 74, 1), M(2, 70, 1), M(3, 71, 1)]],
+    bar(o, i, t, bd) {
+      const P = phNow(t), r = this.prog[i % 4];
+      this.ost.forEach((d, k) => play("gbass", t + k * bd / 2, r + d, 0.42, bd, k % 2 ? 0.8 : 1.1, o));
+      [0, 1.5, 2, 3.5].forEach((b, k) => drum(o, t + b * bd, "kick", k % 2 ? 0.7 : 1)); drum(o, t + bd, "snare"); drum(o, t + 3 * bd, "snare");
+      for (let k = 0; k < 8; k++) drum(o, t + k * bd / 2, "hat", k % 2 ? 0.5 : 0.9);
+      if (i % 2 === 0) { big(o, t, 1.2); [r, r + 7, r + 13].forEach(m => play("brass", t, m + 12, 3, bd, 1, o)); }
+      if (i % 16 >= 4 || P >= 2) for (const [b, m, d] of this.mel[i % 4]) play("lead", t + b * bd, m - (P >= 3 ? 0 : 12), d * 0.85, bd, 0.95, o);
+      if (P >= 2) {
+        const c = [r + 24, r + 27, r + 31];
+        for (let k = 0; k < 16; k++) play("pluck", t + k * bd / 4, c[k % 3] + (k % 8 === 7 ? 1 : 0), 0.2, bd, k % 4 ? 0.4 : 0.75, o);
+        [r + 24, r + 30].forEach(m => play("choir", t, m, 3.9, bd, 0.6, o));
+      }
+      if (P >= 3) {
+        if (i % 2) for (let k = 0; k < 4; k++) drum(o, t + (3 + k * 0.25) * bd, k % 2 ? "ltom" : "tom", 0.6 + k * 0.1);
+        for (const [b, m, d] of this.mel[i % 4]) play("brass", t + b * bd, m - 12, d * 0.85, bd, 0.7, o);
+        drum(o, t + 2.5 * bd, "kick", 0.7);
+      }
+    } };
+  Object.defineProperty(TRACKS.b25nox, "bpm", tempo(158, 8));
+
+  // 모르벤: 느린 공포. 뭉개진 오르간 화음과 심장 박동, 반음씩 기어오르는 선율
+  TRACKS.b25morven = { bars: 16, gain: 2.2,
+    prog: [44, 43, 41, 42],
+    bar(o, i, t, bd) {
+      const P = phNow(t), r = this.prog[i % 4];
+      [r + 12, r + 15, r + 18, r + 22].forEach((m, k) => play("organ", t, m, 3.95, bd, k === 3 ? 0.6 : 0.9, o));
+      play("organ", t, r, 3.95, bd, 1.2, o); play("pad", t, r - 12, 3.9, bd, 1.5, o);
+      [0, 0.3, 2, 2.3].forEach((b, k) => drum(o, t + b * bd, "kick", k % 2 ? 0.6 : 1));
+      if (i % 2 === 0) play("bell", t, r + 37, 4, bd, 1, o);
+      if (i % 16 >= 8 || P >= 2) { const m = r + 24 + (i % 8); play("organ", t, m, 1.9, bd, 0.9, o); play("organ", t + 2 * bd, m + 1, 1.9, bd, 0.9, o); }
+      if (P >= 2) {
+        for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r - 12, 0.4, bd, k % 2 ? 0.6 : 1, o);
+        [r + 30, r + 36].forEach(m => play("choir", t, m, 3.9, bd, 0.8, o));
+        drum(o, t + 3 * bd, "snare", 0.7); drum(o, t + 3.5 * bd, "ltom", 0.7);
+      }
+      if (P >= 3) {
+        for (let k = 0; k < 4; k++) drum(o, t + (k + 0.5) * bd, "kick", 0.7);
+        for (let k = 0; k < 16; k++) drum(o, t + k * bd / 4, "hat", k % 4 ? 0.4 : 0.8);
+        drum(o, t + bd, "snare", 0.8);
+        [0, 1, 2, 3].forEach(k => play("lead", t + k * bd, r + 43 - k - (i % 2 ? 4 : 0), 0.95, bd, 0.85, o));
+      }
+    } };
+  Object.defineProperty(TRACKS.b25morven, "bpm", tempo(76, 9));
+
+  // ---- 곡 고르기: 후반 보스가 있으면 그 보스의 곡 ----
+  const MINE = { morven: "b25morven", nox: "b25nox", priest: "b25priest", targon: "b25targon" };
+  const pick = () => { for (const k of ["morven", "nox", "priest", "targon"]) if (bosses.some(b => b.kind === k && !b.dead)) return MINE[k]; return null; };
+  {
+    const _wt = wantTrack;
+    wantTrack = () => {
+      const w = _wt();
+      if (!V25.on || OP.on || !bosses.length || (w !== "bossLate" && w !== "final" && w !== "morven" && w !== "boss" && w !== "bossMid")) return w;
+      return pick() || w;
+    };
+  }
+  const hpPhase = b => {
+    if (b.kind === "priest") { const n = bosses.filter(o => o.kind === "priest" && !o.dead).length; return n >= 3 ? 1 : n === 2 ? 2 : 3; }
+    const r = b.hp / b.max; return r < 0.25 ? 3 : r < 0.6 ? 2 : 1;
+  };
+  {
+    const _mt = musicTick;
+    musicTick = function () {
+      const c = AU.ctx; if (!c) return _mt();
+      let m = 1; for (const b of bosses) if (MINE[b.kind] && !b.dead) m = Math.max(m, hpPhase(b));
+      V25.mph = m;
+      const w = wantTrack(), isNew = /^b25/.test(w) && (!AU.cur || AU.cur.name !== w);
+      if (isNew) { wantName = w; wantSince = -99; } // 보스 곡은 기다리지 않고 바로
+      _mt();
+      if (isNew && AU.cur && AU.cur.name === w) { const g = AU.cur.g.gain, now = c.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(0.0001, now); g.linearRampToValueAtTime(TRACKS[w].gain || 1, now + 0.8); }
+    };
+  }
+
+  // ---- 단계 전환 연출: 잠깐 멈춤, 흔들림, 번쩍임과 퍼지는 고리, 낮은 타격음. 그동안 보스는 멈추고 무적 ----
+  const KINDS = new Set(["worm", "gloom", "shell", "eye", "targon", "priest", "nox", "morven"]);
+  const DUR = 0.8;
+  function lowHit() {
+    const c = AU.ctx; if (!c || !AU.sfx) return;
+    try { const t = c.currentTime; sfxTone(t, "sine", 95, 26, 0.9, 0.9); sfxTone(t, "triangle", 48, 30, 0.7, 0.5, 300); sfxNoise(t, "lowpass", 420, 0.7, 0.5, 0.45, 80); } catch (e) {}
+  }
+  function trigger(b, P) {
+    V25.n++;
+    V25.tr.set(b, { t: b.remote ? 0 : DUR, a0: performance.now(), P });
+    shake = Math.max(shake, 0.6);
+    UI21.hs = Math.max(UI21.hs, 0.12); UI21.slow = Math.max(UI21.slow, 0.4);
+    UI21.flash = { t: 0, dur: 0.45, col: b.kind === "morven" ? [170, 110, 255] : b.kind === "shell" || b.kind === "eye" ? [150, 220, 255] : [255, 120, 60], a: 0.3 };
+    lowHit();
+  }
+  for (const k of Object.keys(AI)) {
+    if (!KINDS.has(k)) continue;
+    const f = AI[k];
+    AI[k] = function (b, dt) {
+      if (!V25.on) return f.call(this, b, dt);
+      const P = hpPhase(b), L = V25.last.get(b);
+      if (L == null) V25.last.set(b, P);
+      else if (P > L) { V25.last.set(b, P); if (b.hp > 0 && !b.dead) trigger(b, P); }
+      const T = V25.tr.get(b);
+      if (T && T.t > 0 && !b.remote) { T.t -= dt; if (b.kind !== "worm") { b.vx = 0; if (!b.grounded || k !== "targon" && k !== "shell") b.vy = 0; } return; }
+      return f.call(this, b, dt);
+    };
+  }
+  const frozen = b => { const T = V25.tr.get(b); return !!(T && T.t > 0 && !b.remote); };
+  {
+    const _db = damageBoss;
+    damageBoss = function (b, dmg, src) { if (V25.on && frozen(b)) return; return _db.apply(this, arguments); };
+    const _bb = bossBoxes;
+    bossBoxes = function (b) { const r = _bb.apply(this, arguments); return V25.on && frozen(b) ? r.map(x => Object.assign({}, x, { dmg: 0 })) : r; };
+    const _dr = drawBosses;
+    drawBosses = function (ox, oy) {
+      _dr.apply(this, arguments);
+      if (!V25.tr.size) return;
+      const now = performance.now();
+      for (const [b, T] of V25.tr) {
+        const k = (now - T.a0) / 700;
+        if (k >= 1 || !bosses.includes(b)) { if (T.t <= 0 || !bosses.includes(b)) V25.tr.delete(b); continue; }
+        const D = BOSS[b.kind] || {}, x = ox + b.x * TS, y = oy - (b.y + (D.h || 3) / 2) * TS, e = 1 - (1 - k) * (1 - k);
+        const col = b.kind === "morven" ? "190,140,255" : b.kind === "shell" || b.kind === "eye" ? "170,230,255" : "255,150,80";
+        ctx.save();
+        ctx.lineWidth = Math.max(1, 7 * (1 - k)); ctx.strokeStyle = "rgba(" + col + "," + (0.75 * (1 - k)).toFixed(3) + ")";
+        ctx.beginPath(); ctx.arc(x, y, (1.5 + e * 11) * TS, 0, 6.283); ctx.stroke();
+        if (k < 0.6) { ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255," + (0.5 * (1 - k / 0.6)).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(x, y, (0.8 + e * 6) * TS, 0, 6.283); ctx.stroke(); }
+        ctx.restore();
+      }
+    };
+  }
+  if (typeof window !== "undefined") window.__v25s = { V25, hpPhase, pick, trigger, frozen, MINE,
+    render: async (name, secs) => { V25.demo = true; try { return await renderTrack(name, secs); } finally { V25.demo = false; } } };
 }
 
 const LK12 = { PERF21, get FXon() { return FX.on; }, killBossX: b => killBoss(b), get progX() { return prog; }, get worldX() { return world; }, KEEPERS, K7, GRAVE, GRAVE_LIT, get GR21() { return GR21; }, playCut21, VOICE_LINES, REST_LINES, GHOSTS21, showGhost21, maxHP: () => maxHP(), BG20,  toggleJournal, renderJournal, JOURNAL, GUIDE_CAMP, get npcsX() { return npcs; }, AMB, renderTrack, EARLY, wornColor, SKY, SKY_ASH, get villagesX() { return villages; }, get folkX() { return folk; }, playNoxCut, NOXCUT_LINES, get cutPause() { return cutPause; }, simStep: dt => { stepPlayer(dt); stepBosses(dt); stepMonsters(dt); player.hurtT -= dt; player.attackCd -= dt; }, bossBoxesX: b => bossBoxes(b), ACC_MAP, STORE, openStore, closeStore, get storeMap() { return storeMap; }, get explored() { return explored; }, paintMap, HIDE, canCraft, SAND, SANDSTONE, AMBERORE, CACTUS, AMBER, CFIBER, SNOWFUR, FUR_HELM, FUR_BODY, FUR_LEGS, SND_HELM, SND_BODY, SND_LEGS, D_CACTUS, D_WARM, ARROW, BOW_W, BOW_I, BOW_F, BOW_A, GS_I, GS_F, GS_A, TEMP, stepTemp, fireBow, biomeAt, get NEWDESERT() { return NEWDESERT; }, midCount, applyOrder, qValue, lockText,  startEventX: k => startEvent(k), computeLightX: () => computeLight(), villages: () => villages, folk: () => folk, folkQuest, questOf, acceptQuest, finishQuest, openFolk, VR, startVRaid, LETTER, TMAP, addVillages,  damageBossX: (b, d, s) => damageBoss(b, d, s), hitMonsterX: (m, d) => hitMonster(m, d), PAT, CO, coApply, coPres, coMsg, coGuestStep, withPlayerAt, bossPhase, crossBeam, pillarAt, get bosses() { return bosses; }, get shots() { return shots; }, spawnBoss: k => spawnBoss(k), stepBossesX: dt => stepBosses(dt), stepMonstersX: dt => stepMonsters(dt), stepNetX: () => stepNet(), BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
