@@ -348,6 +348,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); c
       <button id="startBtn" type="button">새로 시작</button>
       <button id="startCoop" type="button" class="ghost" hidden>친구 방 들어가기</button>
     </div>
+    <p class="note">v0.26 · 하늘에 떠다니던 점 없앰, 질주 장화는 구르기를 강화, 죽은 자리에 내 무덤(재료 일부를 되찾음), 보스마다 처치 연출, 중반 보스 넷 전용 음악.</p>
     <p class="note">v0.25 · 구르기(Shift, 잠깐 무적), 무기 기술(F), 보스전에서 죽으면 그 자리 근처에서 부활, 후반 보스 넷 전용 음악, 단계 전환 연출, 서리 숨·용암 침·빛 격자 다듬음.</p>
     <p class="note">v0.24 · 중후반 보스가 훨씬 어렵고 길어짐: 새 패턴, 연속기, 3단계(60%·25%), 겹치는 패턴. 멧수는 그대로.</p>
     <p class="note">v0.23 · 새 시작화면, 보스 밸런스 다시 맞춤, 보스를 잡으면 그 지역이 변함, 하늘을 지나가는 녹스바르의 그림자, 보스 그림 새로(히든 보스도 전용 그림), 물길 퍼즐 던전 가라앉은 수로(두레박, 물길 부적), 용암에 블록 놓기, 모르벤은 성소 안에서만 소환 · v0.21 · 죽은 등불지기들의 목소리와 무덤 일곱(비문이 단서, L에서 기억 보기), 녹스바르 전 보스 일곱을 다 잡으면 등불지기들이 성불(최대 체력 +20), 흐르는 물과 용암, 흑요석, 모든 보스 패턴을 예고 보고 피하는 방식으로(체력 절반 아래 2페이즈), 훨씬 큰 녹스바르, 뒷배경을 채우는 거대 마법사 모르벤(패턴 뒤 딜 타임), 파티클 줄임, 보스 등장 카드와 새 체력바, 타격감(히트스톱, 데미지 숫자, 처치 슬로모션), 가벼워진 화면(파티클과 비 크게 줄임, 버벅이면 쉐이더 자동으로 끔), 보스 던전 셋(구불구불한 굴어미의 둥지, 미로 수정 심장부, 얼음 미끄럼과 화로의 호수 밑) · v0.20 · 녹스바르 처치 영상 새로(대사, 장면), 6겹 뒷배경, 더 무서운 몬스터와 보스 · v0.19 · 지역별 음악과 배경 소리, 길잡이와 일지(L), 무너진 마을 폐허, 그래픽 다듬기 · v0.18 · 잿빛 하늘과 어두운 음악, 피난처 하나뿐인 멸망한 세계, v0.17 · 녹스바르를 쓰러뜨리면 나오는 반전 영상(그늘왕 모르벤), 1200칸 세상과 새 지역 모래언덕(모래우물마을), 더위와 추위(지역 전용 옷), 활과 대검, 탐험가의 지도와 미니맵(M), 보관 상자, 중반 보스는 아무 순서로(잡을수록 다음 보스가 세져), 후반 보스 강화, 불씨석 보상과 가게 값 조정 · v0.15 · 1.5배 넓은 세상, 마을 5곳과 주민 부탁, 망루·야영지, 마을 습격·등불 축제·떠돌이 상단, 후반 보스 마지막 단계 패턴, 같이하기에서 몬스터·보스 공유 · v0.14 · 새 지역 노을들판과 필드 보스, 밤에만 나오는 몬스터, 도전과제(J), 처음 목표 5단계 · v0.13 · 장비는 옮겨서 착용, 단서는 사당 4곳 + 성소 하나로 정리, 뜨거운 층 잿불 요새와 하늘 끝 별의 신전(수문장 보스), 음악 새로 · v0.12 · 맵 1.6배, 최종보스 그늘왕, 이벤트 5종(유성우·짙은 그늘 밤·풍년·장날·금빛 두더지), 밸런스 조정 · v0.11 · 히든 보스 제단, 조작법 창(H), 더 많은 파티클 · 음성 오프닝, 쉐이더(햇빛 줄기, 빛 번짐), 날씨, 물 반사, 지하 던전 잊힌 성소, 나무 통과 · 유물, 마을 사람, 낚시와 요리, 그늘결 습격 · 보스 8마리, 잿빛 심연, 하늘섬, 엔딩까지 · 왼쪽은 바람언덕과 서리고원, 오른쪽은 포자습지. 깊이 파면 수정동굴과 뜨거운 층이 나와.</p>
@@ -4793,7 +4794,7 @@ function findHouses() {
       for (const j of [i - 1, i + 1, i - W, i + W]) {
         if (vis.has(j)) continue;
         const t = world[j];
-        if (INFO[t].solid || t === DOOR || t === DOORO) continue;
+        if (t === undefined || INFO[t].solid || t === DOOR || t === DOORO) continue;
         vis.add(j); q.push(j);
         if (vis.size > 110) { leak = true; break; }
       }
@@ -13985,7 +13986,7 @@ const TITLE23 = { on: false, raf: 0, t: 0, last: 0, W: 0, H: 0, px: 3, layers: n
   const pKeys = mkPanel("조작법", keys), pNote = mkPanel("업데이트 내역", note);
   card.appendChild(pKeys); card.appendChild(pNote);
   const ver = document.createElement("div"); ver.className = "t23ver";
-  ver.textContent = ((note && note.textContent.match(/v\d+\.\d+/)) || ["v0.25"])[0];
+  ver.textContent = ((note && note.textContent.match(/v\d+\.\d+/)) || ["v0.26"])[0];
   startEl.appendChild(ver);
 
   // ---- 이어하기 정보: 며칠째, 보스 몇 ----
@@ -16199,6 +16200,531 @@ const V25 = { on: true, mph: 1, demo: false, tr: new Map(), last: new WeakMap(),
   }
   if (typeof window !== "undefined") window.__v25s = { V25, hpPhase, pick, trigger, frozen, MINE,
     render: async (name, secs) => { V25.demo = true; try { return await renderTrack(name, secs); } finally { V25.demo = false; } } };
+}
+
+
+// =====================================================================
+// v0.26 자잘한 손질: 떠다니는 점 줄이기, 구르기와 질주 장화 합치기, 죽은 자리에 내 무덤
+// =====================================================================
+const V26 = { on: true, grave: null, SHARE: 0.25, WXMUL: { rain: 1, snow: 0.6, leaf: 0.12, spore: 0.2, dust: 0.3, ash: 0.35, star: 0.4 } };
+{
+  // ---- 1. 날씨 알갱이: 예전엔 프레임마다 적어도 하나씩 생겨서 낙엽이 초당 60개였어. 원래 값대로, 그리고 더 적게.
+  const RATE = { rain: 55, snow: 12, leaf: 1, spore: 2, dust: 3, ash: 4, star: 2 };
+  const _sw26 = stepWeather;
+  stepWeather = dt => {
+    for (const p of WX.list) p.o26 = 1;
+    _sw26(dt);
+    if (!V26.on) return;
+    const want = (RATE[WX.kind] || 0) * WX.amt * dt * (V26.WXMUL[WX.kind] == null ? 1 : V26.WXMUL[WX.kind]);
+    let fresh = 0; for (const p of WX.list) if (!p.o26) fresh++;
+    if (!fresh) return;
+    const keep = Math.min(1, want / fresh);
+    WX.list = WX.list.filter(p => p.o26 || Math.random() < keep);
+  };
+
+  // ---- 3. 질주 장화는 구르기를 더 멀리 보내줄 뿐, Shift 대시는 따로 안 나가
+  const _vm26 = v9Move;
+  v9Move = (dt, jumpHeld) => { if (V26.on) dashCd = 9; return _vm26(dt, jumpHeld); };
+  try { for (const o of INFO) if (o && o.acc === "dash") o.special = "구르기가 더 빠르고 멀리 나가"; } catch (e) {}
+  try { for (const k of document.querySelectorAll("#help kbd")) if (k.textContent.trim() === "Shift") { const sp = k.nextElementSibling; if (sp) sp.textContent = "구르기 (잠깐 무적). 질주 장화를 차면 더 멀리"; } } catch (e) {}
+
+  // ---- 12. 내 무덤: 죽으면 재료 묶음의 1/4을 그 자리에 두고 가. 돌아와서 우클릭하면 되찾아.
+  const lootable = t => { const o = INFO[t]; return !!o && t !== AIR && !o.tool && !o.slot && !o.acc && !o.summon && !o.keep && !o.buffItem && stackOf(t) >= 20; };
+  function leaveGrave() {
+    const items = [];
+    for (const s of slots) {
+      if (s.count < 4 || !lootable(s.type)) continue;
+      const n = Math.floor(s.count * V26.SHARE); if (n <= 0) continue;
+      s.count -= n; const e = items.find(q => q[0] === s.type); if (e) e[1] += n; else items.push([s.type, n]);
+    }
+    let x = Math.max(2, Math.min(W - 3, player.x)), y = player.y;
+    for (let k = 0; k < 30 && y > 2 && !isSolid(Math.floor(x), Math.floor(y - 0.05)); k++) y -= 1;
+    y = Math.floor(y - 0.05) + 1; if (!isSolid(Math.floor(x), y - 1)) y = player.y;
+    V26.grave = { dim, x, y, items }; // 예전 무덤은 사라져
+    saveDirty = true; try { renderInv(); } catch (e) {}
+  }
+  const _die26 = die;
+  die = () => { const was = player.dead; _die26(); if (V26.on && !was && player.dead && started) { try { leaveGrave(); } catch (e) { console.warn("v26 grave", e); } } };
+  function takeGrave() {
+    const g = V26.grave; if (!g) return false;
+    const left = [];
+    for (const [t, n] of g.items) { if (!INFO[t]) continue; const r = invAdd(t, n); if (r > 0) left.push([t, r]); }
+    if (left.length) { g.items = left; toast("가방이 가득 찼어"); }
+    else { V26.grave = null; if (g.items.length) toast("두고 간 걸 되찾았어"); }
+    sfx("click"); saveDirty = true;
+    return true;
+  }
+  const _vr26 = v9Right;
+  v9Right = (sel, cx, cy, wx, wy) => {
+    const g = V26.grave;
+    if (V26.on && g && g.dim === dim && Math.abs(wx - g.x) < 1 && wy > g.y - 0.4 && wy < g.y + 1.8 && Math.hypot(g.x - player.x, g.y - player.y) <= REACH + 1) return takeGrave();
+    return _vr26(sel, cx, cy, wx, wy);
+  };
+  const _db26 = drawBosses;
+  drawBosses = function (ox, oy) {
+    const g = V26.grave;
+    if (V26.on && g && g.dim === dim) {
+      const u = TS / 8, x = Math.round(ox + g.x * TS - 4 * u), y = Math.round(oy - g.y * TS - 9 * u);
+      const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a * u, y + b * u, w * u, h * u); };
+      R("#3a3f52", 2, 1, 4, 8); R("#3a3f52", 1, 2, 6, 7); R("#565c74", 2, 2, 4, 6); R("#2a2e3e", 3, 3, 2, 1); R("#2a2e3e", 3.5, 2.5, 1, 3); R("#2a2420", 0, 8, 8, 1);
+      if (g.items.length) { const a = 0.55 + 0.35 * Math.sin(time * 3); ctx.fillStyle = "rgba(255,196,110," + a.toFixed(2) + ")"; ctx.fillRect(x + 3.5 * u, y - 1.5 * u, u, u); }
+      if (Math.abs(player.x - g.x) < 4 && Math.abs(player.y - g.y) < 4) { ctx.font = "600 " + Math.max(10, Math.round(TS * 0.55)) + "px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillText("내 무덤", x + 4 * u + 1, y - 3 * u + 1); ctx.fillStyle = "#e8dcc8"; ctx.fillText("내 무덤", x + 4 * u, y - 3 * u); ctx.textAlign = "left"; }
+    }
+    return _db26.apply(this, arguments);
+  };
+  const _pm26 = paintMap;
+  paintMap = function (can, x0, y0, w, h) {
+    _pm26.apply(this, arguments);
+    const g = V26.grave; if (!V26.on || !g || g.dim !== dim || !can) return;
+    try { const c = can.getContext("2d"), r = Math.max(3, Math.round(w / 300)); c.fillStyle = "#e8dcc8"; c.fillRect(Math.round(g.x - x0 - r / 2), Math.round(h - 1 - (g.y + 1 - y0) - r / 2), r, r); } catch (e) {}
+  };
+  const _sn26 = snapshot;
+  snapshot = () => { const d = _sn26(); const g = V26.grave; if (g) d.pg26 = { dim: g.dim, x: g.x, y: g.y, items: g.items.map(q => [q[0], q[1]]) }; return d; };
+  const _rr26 = resetRun;
+  resetRun = () => { _rr26(); V26.grave = null; };
+  const _as26 = applySave;
+  applySave = d => {
+    _as26(d);
+    const g = d && d.pg26;
+    V26.grave = g && isFinite(g.x) && isFinite(g.y) && Array.isArray(g.items) ? { dim: g.dim === "abyss" ? "abyss" : "over", x: +g.x, y: +g.y, items: g.items.filter(q => Array.isArray(q) && INFO[q[0]] && q[1] > 0).map(q => [q[0], Math.min(999, q[1] | 0)]) } : null;
+  };
+  if (typeof window !== "undefined") window.__v26 = { V: V26, WX, lootable, leaveGrave, takeGrave, right: (wx, wy) => v9Right(slots[selected], Math.floor(wx), Math.floor(wy), wx, wy), die: () => die(), dim: () => dim, slots: () => slots, give: (t, n) => invAdd(t, n), dashCd: () => dashCd, hasAcc: k => hasAcc(k), acc: () => player.acc, snapshot: () => snapshot(), applySave: d => applySave(d) };
+}
+
+
+// =====================================================================
+// v0.26 중반 보스 넷(땅굴어미, 흐림, 서리껍질, 수정눈)의 전용 곡. 단계가 오르면 층이 더해지고 빨라져.
+// =====================================================================
+const V26M = { on: true, mph: 1 };
+{
+  INST.drone26 = (f, dur, v) => ({ osc: [["square", 1, -14, 0.35], ["square", 1, 13, 0.35], ["sine", 1.5, 0, 0.3], ["sine", 0.5, 0, 0.5]], a: 0.5, d: 0.5, s: 0.85, r: 1.2, vol: 0.05 * v, dur, lp: 620, q: 3, vib: [0.7, 16], verb: 0.7 });
+  INST.clang26 = (f, dur, v) => ({ osc: [["sine", 1, 0], ["sine", 2.41, 0, 0.55], ["sine", 3.87, 0, 0.35], ["square", 5.93, 0, 0.1]], a: 0.002, d: 0.7, s: 0.04, r: 0.6, vol: 0.085 * v, dur, lp: 3600, verb: 0.75 });
+  INST.glass26 = (f, dur, v) => ({ osc: [["sine", 1, 0], ["sine", 2, 9, 0.35], ["triangle", 3.01, 0, 0.12]], a: 0.002, d: 0.22, s: 0.05, r: 0.25, vol: 0.075 * v, dur, lp: 6000, verb: 0.6 });
+  INST.grind26 = (f, dur, v) => ({ osc: [["sawtooth", 1, -6], ["sawtooth", 1.003, 6], ["square", 0.5, 0, 0.5]], a: 0.03, d: 0.25, s: 0.7, r: 0.15, vol: 0.075 * v, dur, lp: 380, lpEnd: 180, lpT: 0.3, q: 5, verb: 0.2 });
+  INST.pulse26 = (f, dur, v) => ({ osc: [["sine", 1, 0], ["triangle", 0.5, 0, 0.7], ["square", 1, 0, 0.12]], a: 0.004, d: 0.16, s: 0.15, r: 0.1, vol: 0.2 * v, dur, lp: 300, q: 2 });
+  const phNow = t => V25.demo ? (t < 8 ? 1 : t < 16 ? 2 : 3) : V26M.mph;
+  const tempo = (base, step) => ({ get() { return V25.demo ? base : base + (V26M.mph - 1) * step; }, enumerable: true });
+
+  // 땅굴어미: 땅속에서 기어오는 낮은 맥박, 어긋난 박자의 둔탁한 타격, 숨 막히는 반음
+  TRACKS.b26worm = { bars: 8, gain: 2.0,
+    prog: [35, 35, 36, 35, 35, 38, 36, 34],
+    thump: [[0, 1.25, 2.75], [0, 0.75, 2, 3.25], [0, 1.5, 2.5], [0, 0.5, 1.75, 3.5]],
+    bar(o, i, t, bd) {
+      const P = phNow(t), r = this.prog[i % 8];
+      for (let k = 0; k < 8; k++) play("pulse26", t + k * bd / 2, r + (k === 5 ? 1 : 0), 0.4, bd, k % 2 ? 0.55 : 1, o);
+      this.thump[i % 4].forEach((b, k) => { drum(o, t + b * bd, "ltom", k ? 0.8 : 1.1); if (!k) drum(o, t, "kick", 1); });
+      play("drone26", t, r + 12, 3.9, bd, 1.1, o); play("drone26", t, r + 18, 3.9, bd, 0.7, o);
+      if (i % 2) play("growl", t + 2.5 * bd, r + 1, 1.4, bd, 0.8, o);
+      if (P >= 2) {
+        for (let k = 0; k < 16; k++) if (k % 4 !== 0) drum(o, t + k * bd / 4, "hat", k % 2 ? 0.3 : 0.5);
+        [0, 1.5, 3].forEach((b, k) => play("growl", t + b * bd, r + (k === 2 ? 1 : 0), 0.9, bd, 0.9, o));
+        play("choir", t, r + 25, 3.9, bd, 0.7, o);
+        drum(o, t + 3.75 * bd, "tom", 0.7);
+      }
+      if (P >= 3) {
+        drum(o, t + bd, "snare", 0.8); drum(o, t + 3 * bd, "snare", 0.9);
+        for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r + 12 + (k % 4 === 3 ? 1 : 0), 0.4, bd, 0.85, o);
+        [0, 1, 2, 3].forEach(k => play("lead", t + k * bd, r + 36 + [0, 1, 0, -2][(k + i) % 4], 0.9, bd, 0.75, o));
+      }
+    } };
+  Object.defineProperty(TRACKS.b26worm, "bpm", tempo(104, 8));
+
+  // 흐림: 속이 빈 어긋난 지속음, 뒤를 밟는 듯한 베이스 걸음
+  TRACKS.b26gloom = { bars: 8, gain: 1.9,
+    prog: [41, 41, 40, 37, 41, 42, 40, 37],
+    walk: [0, null, 3, 0, null, 6, 5, null],
+    bar(o, i, t, bd) {
+      const P = phNow(t), r = this.prog[i % 8];
+      [r + 12, r + 18, r + 23].forEach((m, k) => play("drone26", t, m, 3.95, bd, k === 1 ? 0.8 : 1.1, o));
+      this.walk.forEach((d, k) => { if (d != null) play("bass", t + k * bd / 2, r + d - 12, 0.45, bd, 0.8, o); });
+      drum(o, t, "kick", 0.9); drum(o, t + 2.5 * bd, "kick", 0.6);
+      if (i % 2 === 1) play("bell", t + 3 * bd, r + 30, 2, bd, 0.8, o);
+      if (i % 4 === 3) play("choir", t + 2 * bd, r + 25, 1.9, bd, 0.9, o);
+      if (P >= 2) {
+        for (let k = 0; k < 8; k++) drum(o, t + k * bd / 2, "hat", k % 2 ? 0.6 : 0.3);
+        [r + 24, r + 30].forEach(m => play("choir", t, m, 3.9, bd, 0.75, o));
+        this.walk.forEach((d, k) => { if (d != null) play("gbass", t + k * bd / 2, r + d, 0.4, bd, 0.75, o); });
+        drum(o, t + 3 * bd, "snare", 0.6);
+      }
+      if (P >= 3) {
+        drum(o, t + bd, "snare", 0.8); drum(o, t + 1.5 * bd, "kick", 0.7); drum(o, t + 3.5 * bd, "ltom", 0.8);
+        [[0, 12, 1.5], [1.5, 13, 0.5], [2, 12, 1], [3, 9, 1]].forEach(([b, d, len]) => play("lead", t + b * bd, r + 24 + d - (i % 2 ? 2 : 0), len * 0.9, bd, 0.8, o));
+        play("organ", t, r, 3.9, bd, 0.8, o);
+      }
+    } };
+  Object.defineProperty(TRACKS.b26gloom, "bpm", tempo(92, 9));
+
+  // 서리껍질: 차가운 쇳소리 타격, 느리게 갈리는 반복 저음
+  TRACKS.b26shell = { bars: 8, gain: 2.3,
+    prog: [37, 37, 40, 36, 37, 37, 43, 42],
+    hits: [[0, 19], [1.5, 26], [2.5, 20], [3.5, 25]],
+    bar(o, i, t, bd) {
+      const P = phNow(t), r = this.prog[i % 8];
+      [0, 1, 1.5, 2, 3, 3.5].forEach((b, k) => play("grind26", t + b * bd, r + (k === 5 ? 1 : 0), k % 3 === 0 ? 0.9 : 0.45, bd, k % 3 === 0 ? 1.1 : 0.8, o));
+      this.hits.forEach(([b, d], k) => { if (P >= 2 || k % 2 === 0 || i % 2) play("clang26", t + b * bd, r + 24 + d, 1.2, bd, k ? 0.8 : 1.1, o); });
+      drum(o, t, "kick", 1.1); drum(o, t, "ltom", 0.9); drum(o, t + 2 * bd, "ltom", 0.8);
+      play("pad", t, r - 12, 3.9, bd, 1.4, o);
+      if (P >= 2) {
+        drum(o, t + bd, "snare", 0.6); drum(o, t + 3 * bd, "snare", 0.7); drum(o, t + 2.5 * bd, "kick", 0.7);
+        [r + 12, r + 18].forEach(m => play("brass", t, m, 3.6, bd, 0.9, o));
+        for (let k = 0; k < 8; k++) play("tick", t + k * bd / 2, 101, 0.1, bd, k % 2 ? 0.7 : 1.1, o);
+      }
+      if (P >= 3) {
+        for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r + (k % 4 === 2 ? 1 : 0), 0.4, bd, 0.9, o);
+        for (let k = 0; k < 4; k++) drum(o, t + (3 + k * 0.25) * bd, k % 2 ? "ltom" : "tom", 0.5 + k * 0.12);
+        [0, 0.75, 1.5, 2.25, 3].forEach((b, k) => play("clang26", t + b * bd, r + 48 + [0, 1, 0, 6, 1][k], 0.6, bd, 0.6, o));
+        [r + 24, r + 30].forEach(m => play("choir", t, m, 3.9, bd, 0.7, o));
+      }
+    } };
+  Object.defineProperty(TRACKS.b26shell, "bpm", tempo(84, 8));
+
+  // 수정눈: 유리처럼 높은 불협 분산화음, 초조한 째깍임
+  TRACKS.b26eye = { bars: 8, gain: 1.9,
+    prog: [45, 45, 44, 47, 45, 45, 48, 44],
+    arp: [24, 30, 31, 37, 36, 30, 25, 31],
+    bar(o, i, t, bd) {
+      const P = phNow(t), r = this.prog[i % 8], n = P >= 2 ? 16 : 8;
+      for (let k = 0; k < n; k++) play("glass26", t + k * bd * 4 / n, r + this.arp[(k + (i % 2 ? 3 : 0)) % 8] + (P >= 3 && k % 8 === 7 ? 12 : 0), 0.3, bd, k % (n / 4) ? 0.6 : 1, o);
+      for (let k = 0; k < 16; k++) if (k % 8 !== 6) play("tick", t + k * bd / 4, 103 + (k % 4 === 0 ? 6 : 0), 0.08, bd, k % 4 ? 0.5 : 1.1, o);
+      play("drone26", t, r + 12, 3.9, bd, 0.9, o); play("pad", t, r, 3.9, bd, 1.2, o);
+      [0, 2.5].forEach((b, k) => play("bass", t + b * bd, r - 12, k ? 0.9 : 1.8, bd, 0.8, o));
+      drum(o, t, "kick", 0.8);
+      if (P >= 2) {
+        [0, 1.5, 2, 3.5].forEach((b, k) => drum(o, t + b * bd, "kick", k % 2 ? 0.6 : 0.9)); drum(o, t + bd, "snare", 0.55); drum(o, t + 3 * bd, "snare", 0.65);
+        [r + 24, r + 30, r + 35].forEach(m => play("choir", t, m, 3.9, bd, 0.6, o));
+        for (let k = 0; k < 8; k++) play("gbass", t + k * bd / 2, r + (k === 6 ? 1 : 0), 0.4, bd, 0.7, o);
+      }
+      if (P >= 3) {
+        for (let k = 0; k < 8; k++) drum(o, t + k * bd / 2, "hat", k % 2 ? 0.8 : 0.4);
+        [[0, 36, 1], [1, 37, 0.5], [1.5, 36, 0.5], [2, 42, 1], [3, 41, 1]].forEach(([b, d, len]) => play("lead", t + b * bd, r + d - (i % 4 === 3 ? 1 : 0), len * 0.9, bd, 0.75, o));
+        if (i % 2) for (let k = 0; k < 4; k++) drum(o, t + (3.5 + k * 0.125) * bd, "tom", 0.5 + k * 0.1);
+      }
+    } };
+  Object.defineProperty(TRACKS.b26eye, "bpm", tempo(132, 9));
+
+  // ---- 곡 고르기: 후반 보스 곡이 먼저. 그게 아니면 중반 보스의 곡 (히든 변종은 kind가 같아서 같은 곡) ----
+  const MINE = { eye: "b26eye", shell: "b26shell", gloom: "b26gloom", worm: "b26worm" };
+  const pick = () => { for (const k of ["eye", "shell", "gloom", "worm"]) if (bosses.some(b => b.kind === k && !b.dead)) return MINE[k]; return null; };
+  const hpPhase = b => { const r = b.hp / b.max; return r < 0.25 ? 3 : r < 0.6 ? 2 : 1; };
+  {
+    const _wt = wantTrack;
+    wantTrack = () => {
+      const w = _wt();
+      if (!V26M.on || OP.on || !bosses.length || (w !== "boss" && w !== "bossMid")) return w;
+      return pick() || w;
+    };
+    const _mt = musicTick;
+    musicTick = function () {
+      const c = AU.ctx; if (!c) return _mt();
+      let m = 1; for (const b of bosses) if (MINE[b.kind] && !b.dead) m = Math.max(m, hpPhase(b));
+      V26M.mph = m;
+      const w = wantTrack(), isNew = /^b26/.test(w) && (!AU.cur || AU.cur.name !== w);
+      if (isNew) { wantName = w; wantSince = -99; }
+      _mt();
+      if (isNew && AU.cur && AU.cur.name === w) { const g = AU.cur.g.gain, now = c.currentTime; g.cancelScheduledValues(now); g.setValueAtTime(0.0001, now); g.linearRampToValueAtTime(TRACKS[w].gain || 1, now + 0.8); }
+    };
+  }
+  if (typeof window !== "undefined") window.__v26s = { V26M, pick, hpPhase, MINE, want: () => wantTrack() };
+}
+
+
+// =====================================================================
+// v0.26 보스 쓰러지는 장면: 보스마다 다르게, 글자 없이, 큰 도형 몇 개와 흔들림·빛으로만.
+// 처치 판정(전리품, 진행, 이야기)은 예전 그대로 즉시 처리하고, 남은 "허물"만 1~2초 그려.
+// 허물은 bosses 목록에 없어서 피해를 주지도 받지도 않아.
+// =====================================================================
+const V26K = { on: true, seqs: [], n: 0, pos: new WeakMap() };
+{
+  const DUR = { boar: 0.8, worm: 1.8, gloom: 1.6, shell: 1.7, eye: 1.6, targon: 2.0, priest: 0.7, priestLast: 1.8, nox: 2.2, morven: 2.2 };
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const ease = k => 1 - (1 - k) * (1 - k);
+  const now = () => performance.now() / 1000;
+  const rgba = (c, a) => "rgba(" + c + "," + clamp01(a).toFixed(3) + ")";
+  const COL = { boar: "255,190,120", worm: "255,150,80", gloom: "255,240,200", shell: "170,230,255", eye: "150,225,255", targon: "255,120,50", priest: "255,170,70", nox: "255,200,110", morven: "190,140,255" };
+
+  function snd(kind, last) {
+    const c = AU.ctx; if (!c || !AU.on || !AU.sfx) return;
+    try {
+      const t = c.currentTime + 0.01;
+      if (kind === "worm") { for (let i = 0; i < 6; i++) sfxNoise(t + i * 0.22, "lowpass", 500 - i * 40, 0.8, 0.22, 0.4, 90); sfxTone(t + 1.3, "sine", 80, 28, 0.6, 0.8); }
+      else if (kind === "gloom") { sfxNoise(t, "bandpass", 300, 2, 1.2, 0.35, 1800); sfxTone(t, "sine", 70, 34, 1.3, 0.7); }
+      else if (kind === "shell") { for (let i = 0; i < 3; i++) sfxNoise(t + i * 0.35, "highpass", 2400, 1, 0.12, 0.35); sfxTone(t + 1.0, "triangle", 90, 30, 0.7, 0.8, 400); }
+      else if (kind === "eye") { sfxTone(t, "sine", 900, 1500, 1.0, 0.18); sfxNoise(t + 1.05, "highpass", 3000, 1, 0.35, 0.5); sfxTone(t + 1.05, "sine", 110, 30, 0.6, 0.8); }
+      else if (kind === "targon") { sfxTone(t, "sawtooth", 70, 30, 1.6, 0.5, 260); sfxNoise(t + 0.9, "lowpass", 300, 0.7, 0.9, 0.5, 60); }
+      else if (kind === "priest") { sfxNoise(t, "lowpass", 900, 0.7, last ? 0.9 : 0.4, 0.3, 100); if (last) sfxTone(t + 0.5, "sine", 60, 28, 1.0, 0.7); }
+      else if (kind === "nox") { sfxTone(t, "sawtooth", 160, 40, 1.1, 0.4, 500); sfxTone(t + 1.1, "sine", 75, 22, 1.0, 1.0); sfxNoise(t + 1.1, "lowpass", 500, 0.7, 0.8, 0.7, 60); }
+      else if (kind === "morven") { sfxTone(t, "sine", 55, 120, 2.0, 0.6); sfxTone(t, "triangle", 110, 240, 2.0, 0.25, 900); sfxNoise(t, "bandpass", 400, 1.5, 2.0, 0.25, 2400); }
+      else sfxTone(t, "sine", 90, 40, 0.4, 0.5);
+    } catch (e) {}
+  }
+
+  function groundBelow(x, y) {
+    const tx = Math.floor(x); let ty = Math.floor(y);
+    for (let k = 0; k < 70; k++, ty--) if (isSolid(tx, ty)) return ty + 1;
+    return null;
+  }
+
+  // ---- 처치 가로채기: 판정은 그대로, 허물만 남겨 ----
+  {
+    const _kb = killBoss;
+    killBoss = function (b) {
+      if (!V26K.on || !b || b.dead) return _kb.apply(this, arguments);
+      let c = null;
+      try {
+        const D = BOSS[b.kind] || {}, P = V26K.pos.get(b);
+        c = Object.assign({}, b);
+        if (P && Math.hypot(P.x - b.x, P.y - b.y) > 3 && b.kind !== "morven") { c.x = P.x; c.y = P.y; } // 손님 화면: 처치 직전 자리
+        if (b.segs) c.segs = b.segs.map(s => Object.assign({}, s));
+        c.dead = false; c.hurt = 0; c.wind = 0; c.weak = 0; c.remote = false; c.vx = 0; c.vy = 0; c.v26 = true;
+        c.w = D.w || 2; c.h = D.h || 2;
+      } catch (e) { c = null; }
+      const n0 = parts.length, _sb = showBanner, held = [];
+      let r;
+      showBanner = (t, sub) => { held.push([t, sub]); }; // 처치 알림은 장면이 끝난 뒤에
+      try { r = _kb.apply(this, arguments); } finally { showBanner = _sb; }
+      if (!c) { for (const h of held) showBanner(h[0], h[1]); return r; }
+      try {
+        if (parts.length > n0) parts.length = n0; // 터지는 점들 대신 장면으로
+        const last = !bosses.some(o => !o.dead);
+        const kind = c.kind, dur = kind === "priest" ? (bosses.some(o => o.kind === "priest") ? DUR.priest : DUR.priestLast) : (DUR[kind] || 1.2);
+        const S = { c, kind, t0: now(), dur, lastP: kind === "priest" && dur === DUR.priestLast, x0: c.x, y0: c.y, n0: c.segs ? c.segs.length : 0, hit: false, segsAll: c.segs ? c.segs.map(q => ({ x: q.x, y: q.y })) : null };
+        if (kind === "nox") { const g = groundBelow(c.x, c.y); S.gy = g == null ? c.y - 40 : g - 1; S.rot = (c.face || 1) * 0.5; }
+        if (kind === "priest" || kind === "eye" || kind === "gloom") { const g = groundBelow(c.x, c.y + 1); S.gy = g == null ? c.y - 6 : g; }
+        V26K.seqs.push(S); V26K.n++;
+        if (last) for (let i = shots.length - 1; i >= 0; i--) if (shots[i].hostile) shots.splice(i, 1); // 남은 탄은 지워
+        if (UI21.flash && UI21.flash.a > 0.3) UI21.flash.a = 0.3;
+        snd(kind, S.lastP);
+        if (held.length) setTimeout(() => { for (const h of held) showBanner(h[0], h[1]); }, dur * 1000);
+      } catch (e) { for (const h of held) showBanner(h[0], h[1]); if (!V26K.err) { V26K.err = 1; console.error(e); } }
+      return r;
+    };
+  }
+
+  // 허물 하나를 원래 그리기 함수로 그려 (bosses를 잠깐 바꿔치기)
+  function withCorpse(c, fn) {
+    const saved = bosses.splice(0, bosses.length); bosses.push(c);
+    try { fn(); } finally { bosses.length = 0; for (const b of saved) bosses.push(b); }
+  }
+
+  // ---- 몸통 그리기 ----
+  {
+    const _dr = drawBosses;
+    drawBosses = function (ox, oy) {
+      for (const b of bosses) if (!b.remote || true) { const P = V26K.pos.get(b); if (P) { P.x = b.x; P.y = b.y; } else V26K.pos.set(b, { x: b.x, y: b.y }); }
+      _dr.apply(this, arguments);
+      if (!V26K.seqs.length) return;
+      const T = now();
+      for (let i = V26K.seqs.length - 1; i >= 0; i--) {
+        const S = V26K.seqs[i], k = (T - S.t0) / S.dur;
+        if (k >= 1 || k < 0) { V26K.seqs.splice(i, 1); continue; }
+        try { body(S, k, ox, oy, _dr); } catch (e) { try { ctx.restore(); } catch (e2) {} V26K.seqs.splice(i, 1); if (!V26K.err2) { V26K.err2 = 1; console.error(e); } }
+      }
+    };
+  }
+
+  function body(S, k, ox, oy, _dr) {
+    const c = S.c, kind = S.kind, X = x => ox + x * TS, Y = y => oy - y * TS;
+    const draw = () => withCorpse(c, () => _dr(ox, oy));
+    const cx = X(c.x), feet = Y(c.y), mid = Y(c.y + c.h / 2), W = c.w * TS, H = c.h * TS;
+    if (kind === "morven") { // 손(앞쪽)은 먼저 사라져
+      if (c.ax === undefined) return;
+      const a = 1 - clamp01(k / 0.45);
+      if (a > 0.02) { ctx.save(); ctx.globalAlpha = a; ctx.translate(0, -k * TS * 3); draw(); ctx.restore(); }
+      return;
+    }
+    if (kind === "worm") { // 꼬리부터 머리까지 하나씩 터져
+      const left = Math.max(0, Math.ceil(S.n0 * (1 - clamp01(k / 0.85))));
+      if (c.segs.length > left) c.segs.length = left;
+      if (left > 0) { ctx.save(); const j = (1 - k) * 2; ctx.translate((Math.random() - 0.5) * j, (Math.random() - 0.5) * j); draw(); ctx.restore(); }
+      return;
+    }
+    if (kind === "boar") { // 옆으로 쓰러져
+      ctx.save(); ctx.globalAlpha = 1 - clamp01((k - 0.6) / 0.4);
+      ctx.translate(cx, feet); ctx.rotate((c.face || 1) * ease(clamp01(k / 0.5)) * 1.2); ctx.translate(-cx, -feet); draw(); ctx.restore(); return;
+    }
+    if (kind === "gloom") { // 그림자가 둘로 찢어져
+      const sp = ease(k) * W * 0.55, a = 1 - clamp01((k - 0.45) / 0.55);
+      for (const s of [-1, 1]) {
+        ctx.save(); ctx.globalAlpha = a;
+        ctx.beginPath(); ctx.rect(s < 0 ? cx - W * 3 : cx, mid - H * 3, W * 3, H * 6); ctx.clip();
+        ctx.translate(s * sp, s * k * TS * 0.6); draw(); ctx.restore();
+      }
+      return;
+    }
+    if (kind === "shell") { // 금이 가고 얼음 판이 미끄러져 내려
+      const n = 4, a = 1 - clamp01((k - 0.7) / 0.3);
+      for (let i = 0; i < n; i++) {
+        const st = 0.15 + i * 0.13, q = clamp01((k - st) / 0.5), x0 = cx - W * 0.9 + (W * 1.8 / n) * i;
+        ctx.save(); ctx.globalAlpha = a;
+        ctx.beginPath(); ctx.moveTo(x0 + TS * 0.4, feet - H * 2); ctx.lineTo(x0 + W * 1.8 / n + TS * 0.4, feet - H * 2); ctx.lineTo(x0 + W * 1.8 / n - TS * 0.4, feet + TS); ctx.lineTo(x0 - TS * 0.4, feet + TS); ctx.closePath(); ctx.clip();
+        ctx.translate((i - 1.5) * q * TS * 0.5, q * q * H * 0.75); draw(); ctx.restore();
+      }
+      return;
+    }
+    if (kind === "eye") { // 떨다가 깨져
+      if (k < 0.66) { const j = k * 5; ctx.save(); ctx.translate((Math.random() - 0.5) * j, (Math.random() - 0.5) * j); draw(); ctx.restore(); }
+      else { const q = (k - 0.66) / 0.34, sc = 1 + q * 0.7; ctx.save(); ctx.globalAlpha = 1 - q; ctx.translate(cx, mid); ctx.scale(sc, sc); ctx.translate(-cx, -mid); draw(); ctx.restore(); }
+      return;
+    }
+    if (kind === "targon") { // 불이 꺼지고 무릎 꿇고 무너져
+      const kneel = ease(clamp01(k / 0.45)) * 0.22, fall = clamp01((k - 0.5) / 0.5), sy = (1 - kneel) * (1 - fall * fall * 0.85);
+      ctx.save(); ctx.globalAlpha = 1 - clamp01((k - 0.8) / 0.2);
+      ctx.filter = "brightness(" + (1 - clamp01(k / 0.6) * 0.65).toFixed(2) + ")";
+      ctx.translate(cx, feet); ctx.scale(1 + fall * 0.25, sy); ctx.translate(-cx, -feet); draw(); ctx.restore(); return;
+    }
+    if (kind === "priest") { // 불이 꺼지고 빈 옷이 떨어져
+      const q = clamp01(k / (S.lastP ? 0.55 : 0.7)), drop = S.gy != null ? Math.max(0, c.y - S.gy) : 0, sy = 1 - ease(clamp01((k - 0.25) / 0.5)) * 0.82;
+      ctx.save(); ctx.globalAlpha = 1 - clamp01((k - 0.75) / 0.25);
+      ctx.filter = "brightness(" + (1 - clamp01(k / 0.3) * 0.35).toFixed(2) + ")";
+      const fy = feet + q * q * drop * TS;
+      ctx.translate(cx, fy); ctx.scale(1 + (1 - sy) * 0.3, sy); ctx.translate(-cx, -feet); draw(); ctx.restore(); return;
+    }
+    if (kind === "nox") { // 하늘에서 떨어져 땅을 울려
+      const q = clamp01(k / 0.5), fy = S.y0 + (S.gy - S.y0) * q * q;
+      c.y = fy; c.x = S.x0;
+      if (q >= 1 && !S.hit) { S.hit = true; shake = Math.max(shake, 1.1); UI21.hs = Math.max(UI21.hs, 0.08); }
+      const ncx = X(c.x), ncy = Y(c.y + c.h / 2);
+      ctx.save(); ctx.globalAlpha = 1 - clamp01((k - 0.72) / 0.28);
+      ctx.translate(ncx, ncy); ctx.rotate(S.rot * Math.min(1, q * 1.3)); if (q >= 1) ctx.scale(1 + (k - 0.5) * 0.12, 1 - (k - 0.5) * 0.3); ctx.translate(-ncx, -ncy); draw(); ctx.restore(); return;
+    }
+    ctx.save(); ctx.globalAlpha = 1 - k; draw(); ctx.restore();
+  }
+
+  // ---- 모르벤 큰 몸: 아래부터 위로 풀려 올라가 ----
+  {
+    const _dbg = drawBackground;
+    drawBackground = function (w, h) {
+      _dbg.apply(this, arguments);
+      for (const S of V26K.seqs) {
+        if (S.kind !== "morven" || S.c.ax === undefined) continue;
+        const k = (now() - S.t0) / S.dur; if (k >= 1 || k < 0) continue;
+        try {
+          const oy = Math.round((h / 2 + cam.y * TS) / PX) * PX, c = S.c;
+          const ry = c.ay - (c.drop || 0), base = oy - (ry - 4) * TS, top = oy - (ry + 14) * TS, line = base + (top - base) * clamp01(k / 0.9); // 이 선 위만 남아
+          ctx.save(); ctx.globalAlpha = 1 - clamp01((k - 0.7) / 0.3) * 0.9;
+          ctx.beginPath(); ctx.rect(0, 0, w, Math.max(0, line));
+          // 선 아래로는 가는 세로 띠만 잠깐 남아 (풀려 올라가는 느낌)
+          const n = 9, bw = w / n; for (let i = 0; i < n; i++) { const hh = (0.25 + 0.75 * ((i * 37) % 10) / 10) * TS * 5 * (1 - k); ctx.rect(i * bw + bw * 0.3, line, bw * 0.22, hh); }
+          ctx.clip();
+          withCorpse(c, () => _dbg.call(this, w, h));
+          ctx.restore();
+        } catch (e) { try { ctx.restore(); } catch (e2) {} if (!V26K.err3) { V26K.err3 = 1; console.error(e); } }
+      }
+    };
+  }
+
+  // ---- 어둠 위에 얹는 빛: 고리, 빛줄기, 금 ----
+  {
+    const _fx = drawBossFx;
+    drawBossFx = function (ox, oy, w, h) {
+      _fx.apply(this, arguments);
+      if (!V26K.seqs.length) return;
+      const T = now();
+      for (const S of V26K.seqs) {
+        const k = (T - S.t0) / S.dur; if (k >= 1 || k < 0) continue;
+        try { ctx.save(); light(S, k, ox, oy, w, h); } catch (e) { if (!V26K.err4) { V26K.err4 = 1; console.error(e); } } finally { ctx.restore(); ctx.globalCompositeOperation = "source-over"; }
+      }
+    };
+  }
+  function ringAt(x, y, r, a, col, lw) { if (a <= 0.01 || r <= 0) return; ctx.lineWidth = lw; ctx.strokeStyle = rgba(col, a); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.stroke(); }
+  function light(S, k, ox, oy, w, h) {
+    const c = S.c, kind = S.kind, col = COL[kind] || "255,220,160", X = x => ox + x * TS, Y = y => oy - y * TS;
+    const cx = X(S.x0), cy = Y(S.y0 + c.h / 2);
+    if (kind === "worm") {
+      // 터진 마디 자리마다 고리 하나
+      const segs = S.segsAll || [];
+      const n = segs.length; if (!n) return;
+      for (let i = 0; i < n; i++) {
+        const tp = (n - 1 - i) / n * 0.85, q = (k - tp) / 0.22;
+        if (q < 0 || q > 1) continue;
+        ringAt(X(segs[i].x), Y(segs[i].y), TS * (0.4 + q * 1.8), 0.8 * (1 - q), col, Math.max(1, 5 * (1 - q)));
+      }
+      if (k > 0.82) { const q = (k - 0.82) / 0.18; ringAt(X(segs[0].x), Y(segs[0].y), TS * (1 + q * 7), 0.7 * (1 - q), "255,230,180", 6 * (1 - q) + 1); }
+      return;
+    }
+    if (kind === "gloom") { // 찢어진 틈으로 빛
+      const a = Math.sin(clamp01(k) * 3.1416), bw = ease(k) * c.w * TS * 0.5;
+      ctx.globalCompositeOperation = "lighter";
+      const g = ctx.createLinearGradient(cx - bw, 0, cx + bw, 0);
+      g.addColorStop(0, rgba(col, 0)); g.addColorStop(0.5, rgba(col, 0.55 * a)); g.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = g; ctx.fillRect(cx - bw, cy - TS * 9, bw * 2, TS * 18);
+      return;
+    }
+    if (kind === "shell") { // 금
+      const a = 1 - clamp01((k - 0.55) / 0.3), W = c.w * TS, H = c.h * TS, feet = Y(S.y0);
+      if (a > 0.01) {
+        ctx.strokeStyle = rgba("235,250,255", a); ctx.lineWidth = Math.max(1, PX);
+        for (let i = 1; i < 4; i++) {
+          const q = clamp01((k - (i - 1) * 0.12) / 0.14); if (q <= 0) continue;
+          const x0 = cx - W * 0.9 + (W * 1.8 / 4) * i;
+          ctx.beginPath(); ctx.moveTo(x0 + TS * 0.4, feet - H * 1.05); ctx.lineTo(x0 + TS * 0.4 - TS * 0.8 * q * 0.5 + (i % 2 ? 1 : -1) * TS * 0.25, feet - H * (1.05 - 0.55 * q)); ctx.lineTo(x0 + TS * 0.4 - TS * 0.8 * q, feet - H * (1.05 - 1.05 * q)); ctx.stroke();
+        }
+      }
+      if (k > 0.75) { const q = (k - 0.75) / 0.25; ringAt(cx, feet, TS * (1 + q * 6), 0.5 * (1 - q), col, 4 * (1 - q) + 1); }
+      return;
+    }
+    if (kind === "eye") { // 새는 빛줄기, 그리고 큰 조각 몇 개
+      ctx.globalCompositeOperation = "lighter";
+      if (k < 0.7) {
+        const n = 5, q = k / 0.66;
+        for (let i = 0; i < n; i++) {
+          const st = i / n * 0.6; if (q < st) continue;
+          const a = i * 1.2566 + 0.4 + k * 0.6, len = TS * (2 + (q - st) * 16);
+          ctx.strokeStyle = rgba(col, 0.55); ctx.lineWidth = PX * (1 + (q - st) * 2);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); ctx.stroke();
+        }
+      } else {
+        const q = (k - 0.66) / 0.34;
+        ringAt(cx, cy, TS * (1 + q * 8), 0.8 * (1 - q), "235,250,255", 6 * (1 - q) + 1);
+        ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = rgba("190,235,255", 0.85 * (1 - q));
+        for (let i = 0; i < 6; i++) {
+          const a = i * 1.047 + 0.3, d = TS * (0.6 + q * (3 + (i % 3))), px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d + q * q * TS * 2, sz = TS * (0.55 - 0.1 * (i % 2));
+          ctx.beginPath(); ctx.moveTo(px + Math.cos(a) * sz, py + Math.sin(a) * sz); ctx.lineTo(px + Math.cos(a + 2.3) * sz * 0.6, py + Math.sin(a + 2.3) * sz * 0.6); ctx.lineTo(px + Math.cos(a - 2.3) * sz * 0.6, py + Math.sin(a - 2.3) * sz * 0.6); ctx.closePath(); ctx.fill();
+        }
+      }
+      return;
+    }
+    if (kind === "targon") { // 꺼져 가는 불씨 몇 점
+      ctx.globalCompositeOperation = "lighter";
+      const core = 1 - clamp01(k / 0.55);
+      if (core > 0.02) glowDot(cx, cy, TS * (1 + core * 1.6), "rgba(255,110,40,1)", 0.6 * core);
+      if (k > 0.45) {
+        const q = (k - 0.45) / 0.55;
+        for (let i = 0; i < 8; i++) { const px = cx + ((i * 53) % 17 - 8) / 8 * c.w * TS * 0.6, py = Y(S.y0) - q * TS * (1.5 + (i % 4) * 1.1); glowDot(px, py, TS * 0.28, "rgba(255,150,60,1)", 0.7 * (1 - q)); }
+      }
+      return;
+    }
+    if (kind === "priest") { // 꺼지는 불과 연기 세 가닥
+      ctx.globalCompositeOperation = "lighter";
+      const f = 1 - clamp01(k / 0.25); if (f > 0.02) glowDot(cx, cy + TS * 0.2, TS * (0.6 + f * 1.4), "rgba(255,170,70,1)", 0.8 * f);
+      ctx.globalCompositeOperation = "source-over";
+      for (let i = 0; i < 3; i++) { const q = clamp01((k - 0.15 - i * 0.08) / 0.7); if (q <= 0 || q >= 1) continue; ctx.fillStyle = rgba("150,140,135", 0.28 * (1 - q)); ctx.beginPath(); ctx.arc(cx + (i - 1) * TS * 0.35 + Math.sin(q * 5 + i) * TS * 0.25, cy - q * TS * 3.2, TS * (0.3 + q * 0.7), 0, 6.283); ctx.fill(); }
+      if (S.lastP && k > 0.55) { const q = (k - 0.55) / 0.45; ringAt(cx, Y(S.gy != null ? S.gy : S.y0), TS * (1 + q * 9), 0.6 * (1 - q), col, 5 * (1 - q) + 1); }
+      return;
+    }
+    if (kind === "nox") { // 떨어진 자리에서 퍼지는 충격
+      if (k < 0.5) return;
+      const q = (k - 0.5) / 0.5, gx = cx, gy = Y(S.gy);
+      ctx.globalCompositeOperation = "lighter";
+      glowDot(gx, gy, TS * (5 + q * 5), "rgba(255,190,100,1)", 0.5 * (1 - q));
+      ctx.globalCompositeOperation = "source-over";
+      for (const m of [1, 0.6]) { ctx.lineWidth = Math.max(1, 9 * (1 - q) * m); ctx.strokeStyle = rgba(col, 0.75 * (1 - q)); ctx.beginPath(); ctx.ellipse(gx, gy, TS * (2 + ease(q) * 24 * m), TS * (0.6 + ease(q) * 5 * m), 0, 0, 6.283); ctx.stroke(); }
+      return;
+    }
+    if (kind === "morven") { // 위로 올라가는 빛 띠
+      if (c.ax === undefined) return;
+      ctx.globalCompositeOperation = "lighter";
+      const ry = c.ay - (c.drop || 0), mx = X(c.ax), base = Y(ry - 4), top = Y(ry + 14), line = base + (top - base) * clamp01(k / 0.9), a = Math.sin(clamp01(k) * 3.1416);
+      const g = ctx.createLinearGradient(0, line - TS * 2.5, 0, line + TS * 1.5);
+      g.addColorStop(0, rgba(col, 0)); g.addColorStop(0.6, rgba(col, 0.42 * a)); g.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = g; ctx.fillRect(mx - TS * 16, line - TS * 2.5, TS * 32, TS * 4);
+      for (let i = 0; i < 6; i++) { const px = mx + ((i * 71) % 23 - 11) * TS * 1.2, ph = TS * (3 + (i % 3) * 2), py = line - ((k * 2.2 + i * 0.37) % 1) * TS * 9; ctx.fillStyle = rgba(col, 0.2 * a); ctx.fillRect(px, py - ph, PX * 2, ph); }
+      return;
+    }
+    if (kind === "boar") { if (k > 0.45) { const q = (k - 0.45) / 0.55; ringAt(cx, Y(S.y0), TS * (0.6 + q * 2.4), 0.4 * (1 - q), col, 3); } }
+  }
+
+  if (typeof window !== "undefined") window.__v26k = { V26K, DUR };
 }
 
 const LK12 = { PERF21, get FXon() { return FX.on; }, killBossX: b => killBoss(b), get progX() { return prog; }, get worldX() { return world; }, KEEPERS, K7, GRAVE, GRAVE_LIT, get GR21() { return GR21; }, playCut21, VOICE_LINES, REST_LINES, GHOSTS21, showGhost21, maxHP: () => maxHP(), BG20,  toggleJournal, renderJournal, JOURNAL, GUIDE_CAMP, get npcsX() { return npcs; }, AMB, renderTrack, EARLY, wornColor, SKY, SKY_ASH, get villagesX() { return villages; }, get folkX() { return folk; }, playNoxCut, NOXCUT_LINES, get cutPause() { return cutPause; }, simStep: dt => { stepPlayer(dt); stepBosses(dt); stepMonsters(dt); player.hurtT -= dt; player.attackCd -= dt; }, bossBoxesX: b => bossBoxes(b), ACC_MAP, STORE, openStore, closeStore, get storeMap() { return storeMap; }, get explored() { return explored; }, paintMap, HIDE, canCraft, SAND, SANDSTONE, AMBERORE, CACTUS, AMBER, CFIBER, SNOWFUR, FUR_HELM, FUR_BODY, FUR_LEGS, SND_HELM, SND_BODY, SND_LEGS, D_CACTUS, D_WARM, ARROW, BOW_W, BOW_I, BOW_F, BOW_A, GS_I, GS_F, GS_A, TEMP, stepTemp, fireBow, biomeAt, get NEWDESERT() { return NEWDESERT; }, midCount, applyOrder, qValue, lockText,  startEventX: k => startEvent(k), computeLightX: () => computeLight(), villages: () => villages, folk: () => folk, folkQuest, questOf, acceptQuest, finishQuest, openFolk, VR, startVRaid, LETTER, TMAP, addVillages,  damageBossX: (b, d, s) => damageBoss(b, d, s), hitMonsterX: (m, d) => hitMonster(m, d), PAT, CO, coApply, coPres, coMsg, coGuestStep, withPlayerAt, bossPhase, crossBeam, pillarAt, get bosses() { return bosses; }, get shots() { return shots; }, spawnBoss: k => spawnBoss(k), stepBossesX: dt => stepBosses(dt), stepMonstersX: dt => stepMonsters(dt), stepNetX: () => stepNet(), BAND14, FGRASS, ACC_BISON, stepField, get NEWFIELD() { return NEWFIELD; }, ACH, achCount, RELIC_IDS, maxHP, LADDER, GLASS, LANTERN, onLadder, hitMonster, getBlock, regionName, openSeal, sealOpen, WV, SEAL, ANCIENT, AASH, get structs() { return structs; }, structName, stepStructures, guardCd, ACC_SEAL, ACC_STAR, addStructures, STELE, PIECE, BREATH, TABLET, ACC_DAWN, DAWNBLADE, CLUES, get steles() { return steles; }, steleRight, clueCount, startEvent, endEvent, EVT, spawnMeteor, mets, spawnMole, get W() { return W; }, shopPrice, renderClues, get trueEnding() { return trueEnding; }, setBlocksBatch };
